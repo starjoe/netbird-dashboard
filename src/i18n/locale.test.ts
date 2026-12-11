@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { translate, translateRich } from "./locale";
+import { loadLocaleMessages, translate, translateRich } from "./locale";
 
 describe("Dashboard translations", () => {
   it("uses the chosen language for a translated message", () => {
@@ -34,4 +34,30 @@ describe("Dashboard translations", () => {
       "路由 <strong>Dev &lt;lab&gt;</strong>（域名 <code>example.test</code>）已删除",
     );
   });
+
+  it.each([
+    ["zh-TW", "新增網路"],
+    ["es", "Añadir red"],
+    ["fr", "Ajouter un réseau"],
+    ["de", "Netzwerk hinzufügen"],
+    ["pt-BR", "Adicionar rede"],
+    ["ja", "ネットワークを追加"],
+    ["ko", "네트워크 추가"],
+  ] as const)(
+    "loads the %s catalog with intact message variables",
+    async (locale, addNetwork) => {
+      const messages = await loadLocaleMessages(locale);
+      expect(translate(locale, "Add Network")).toBe(addNetwork);
+      expect(
+        translate(locale, "Peer {name} approved", { name: "{name}<Test>" }),
+      ).toContain("{name}<Test>");
+      expect(translate(locale, "Untranslated")).toBe("Untranslated");
+
+      const variables = (message: string) =>
+        [...new Set(message.match(/\{\w+\}/g))].sort();
+      for (const [key, translation] of Object.entries(messages)) {
+        expect(variables(translation), key).toEqual(variables(key));
+      }
+    },
+  );
 });

@@ -1002,7 +1002,7 @@ function PeerConnectionInfo({ meta }: { meta: any }) {
     );
     if (!country) return t("Unknown");
     const countryName =
-      locale === "zh-CN"
+      locale !== "en"
         ? new Intl.DisplayNames(locale, { type: "region" }).of(
             country.country_code,
           ) ?? country.country_name

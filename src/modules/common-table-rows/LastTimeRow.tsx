@@ -5,7 +5,6 @@ import {
   TooltipTrigger,
 } from "@components/Tooltip";
 import dayjs from "dayjs";
-import "dayjs/locale/zh-cn";
 import { History } from "lucide-react";
 import { useLocale } from "@/i18n/locale";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
@@ -47,7 +46,9 @@ export default function LastTimeRow({
           >
             <span className={"text-xs"}>{t(text)}</span>
             <span className={"text-nb-gray-200 dark:text-neutral-200"}>
-              {dayjs(date).format(t("D MMMM, YYYY [at] h:mm A"))}
+              {dayjs(date)
+                .locale(locale.toLowerCase())
+                .format(t("D MMMM, YYYY [at] h:mm A"))}
             </span>
           </div>
         </TooltipContent>

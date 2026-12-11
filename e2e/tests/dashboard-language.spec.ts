@@ -1,6 +1,44 @@
 import { navigateTo } from "../helpers/auth";
 import { expect, test } from "../helpers/fixtures";
 
+test("loads an additional language and retains it on a fresh page", async ({
+  dashboardAsOwner: page,
+}) => {
+  await page.route("**/api/networks", (route) => route.fulfill({ json: [] }));
+  await navigateTo(page, "/networks");
+  await page.evaluate(() => localStorage.setItem("netbird-locale", "en"));
+  await page.reload();
+
+  const account = page.getByTestId("user-dropdown");
+  await account.click();
+  await page.getByRole("menuitem", { name: "Language", exact: true }).hover();
+  await page
+    .getByRole("menuitemradio", { name: "Français", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Réseaux", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTestId("add-network")).toHaveText("Ajouter un réseau");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(
+    page.getByRole("heading", { name: "Créer un réseau", exact: true }),
+  ).toBeVisible();
+
+  await account.click();
+  await page.getByRole("menuitem", { name: "Langue", exact: true }).hover();
+  await page
+    .getByRole("menuitemradio", { name: "日本語", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "ネットワークリソース", exact: true }),
+  ).toBeVisible();
+  await page.getByTestId("add-network").click();
+  await expect(page.getByTestId("submit-network")).toHaveText(
+    "ネットワークを追加",
+  );
+});
+
 test("translates networks, the empty state, and the new network form", async ({
   dashboardAsOwner: page,
 }) => {

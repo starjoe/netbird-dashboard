@@ -24,7 +24,7 @@ const ActionIcons: Record<ActionColor, React.ReactNode> = {
 };
 
 export const ActivityEntryRow = ({ event }: { event: ActivityEvent }) => {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const { users } = useUsers();
 
   const getActivityUser = () => {
@@ -125,7 +125,9 @@ export const ActivityEntryRow = ({ event }: { event: ActivityEvent }) => {
             className={"flex gap-2 items-center text-nb-gray-400 text-xs mr-1"}
           >
             <div className={"h-1 w-1 bg-nb-gray-700 rounded-full"}></div>
-            {dayjs(event?.timestamp).format(t("MMM D, YYYY [at] h:mm:s A"))}
+            {dayjs(event?.timestamp)
+              .locale(locale.toLowerCase())
+              .format(t("MMM D, YYYY [at] h:mm:s A"))}
           </span>
         </div>
 

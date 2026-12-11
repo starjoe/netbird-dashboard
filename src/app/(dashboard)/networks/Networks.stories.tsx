@@ -40,7 +40,7 @@ export const Empty: Story = {
   },
 };
 
-const chinese = {
+const localized = {
   parameters: { api: { "GET /networks": [] } },
   render: () => (
     <LocaleProvider>
@@ -60,15 +60,27 @@ async function selectChinese() {
   await screen.findByRole("heading", { name: "创建网络" });
 }
 
-export const EmptyChinese: Story = { ...chinese, play: selectChinese };
+export const EmptyChinese: Story = { ...localized, play: selectChinese };
 
 export const AddNetworkChinese: Story = {
-  ...chinese,
+  ...localized,
   play: async () => {
     await selectChinese();
     await clickSelector("[data-testid='add-network']");
     await findDialog();
     await screen.findByPlaceholderText("例如：办公室网络");
+  },
+};
+
+export const EmptyFrench: Story = {
+  ...localized,
+  play: async () => {
+    await clickSelector("[data-testid='user-dropdown']");
+    await user.hover(await screen.findByRole("menuitem", { name: "Language" }));
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "Français" }),
+    );
+    await screen.findByRole("heading", { name: "Créer un réseau" });
   },
 };
 

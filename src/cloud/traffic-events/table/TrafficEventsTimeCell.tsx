@@ -10,7 +10,8 @@ type Props = {
 };
 
 export const TrafficEventsTimeCell = ({ timestamp, className }: Props) => {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const time = dayjs(timestamp).locale(locale.toLowerCase());
   return (
     <div
       className={cn(
@@ -26,10 +27,10 @@ export const TrafficEventsTimeCell = ({ timestamp, className }: Props) => {
           )}
         >
           <span className={"text-nb-gray-200 flex gap-2 items-center"}>
-            {dayjs(timestamp).format(t("MMM D, YYYY"))}
+            {time.format(t("MMM D, YYYY"))}
           </span>
           <span className={"text-nb-gray-400"}>
-            {dayjs(timestamp).format(t("h:mm:ss A"))}
+            {time.format(t("h:mm:ss A"))}
           </span>
         </div>
       </div>

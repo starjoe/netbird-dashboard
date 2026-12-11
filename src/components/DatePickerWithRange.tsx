@@ -11,7 +11,19 @@ import { debounce } from "lodash";
 import { Calendar as CalendarIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
-import { zhCN } from "react-day-picker/locale";
+import { de, es, fr, ja, ko, ptBR, zhCN, zhTW } from "react-day-picker/locale";
+
+const calendarLocales = {
+  en: undefined,
+  de,
+  es,
+  fr,
+  ja,
+  ko,
+  "pt-BR": ptBR,
+  "zh-CN": zhCN,
+  "zh-TW": zhTW,
+};
 
 interface Props {
   value?: DateRange;
@@ -102,7 +114,7 @@ export function DatePickerWithRange({
 
     const preset = dateRangePresetLabel(value);
     if (preset) return t(preset);
-    if (locale === "zh-CN") {
+    if (locale !== "en") {
       const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
       return (
         [value.from, value.to]
@@ -202,7 +214,7 @@ export function DatePickerWithRange({
             </div>
           </div>
           <Calendar
-            locale={locale === "zh-CN" ? zhCN : undefined}
+            locale={calendarLocales[locale]}
             initialFocus
             mode="range"
             defaultMonth={value?.from}

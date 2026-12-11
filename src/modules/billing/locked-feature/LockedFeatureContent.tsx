@@ -88,7 +88,7 @@ const AvailableOnPlanText = ({
   plan: PlanTier;
 }) => {
   const { locale, t } = useLocale();
-  if (locale === "zh-CN") {
+  if (locale !== "en") {
     const planText = t(
       plan === "team" ? "Team plan or higher" : "Business plan",
     );

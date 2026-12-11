@@ -56,12 +56,12 @@ export const TrafficEventDescription = ({
   const { isAggregated } = getTrafficEventCounts(event);
   const eventWindow = useMemo(() => {
     if (!event.window_start || !event.window_end) return undefined;
-    const first = dayjs(event.window_start);
-    const last = dayjs(event.window_end);
+    const first = dayjs(event.window_start).locale(locale.toLowerCase());
+    const last = dayjs(event.window_end).locale(locale.toLowerCase());
     if (!first.isValid() || !last.isValid()) return undefined;
     if (first.isSame(last)) return undefined;
     return { first, last };
-  }, [event.window_start, event.window_end]);
+  }, [event.window_start, event.window_end, locale]);
 
   const info = useMemo(() => {
     const isP2P =
@@ -295,7 +295,9 @@ export const TrafficEventDescription = ({
             </span>
           ) : (
             <span>
-              {dayjs(timestamp).format(t("MMM D, YYYY [at] h:mm:ss A"))}
+              {dayjs(timestamp)
+                .locale(locale.toLowerCase())
+                .format(t("MMM D, YYYY [at] h:mm:ss A"))}
             </span>
           )}
         </span>
