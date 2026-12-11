@@ -1,5 +1,11 @@
 # NetBird Dashboard
 
+## 自托管事件版
+
+在右上角头像菜单中选择 **Language / 界面语言 → 简体中文**。常用管理页面、设备审批、流量和审计事件支持中文，浏览器会记住选择。
+
+[配套 Server 仓库](https://github.com/starjoe/netbird-selfhost-server)提供独立事件服务。构建与部署参见 [自托管说明](https://github.com/starjoe/netbird-selfhost-server/blob/selfhost-traffic/SELFHOST.md)。
+
 This project is the UI for NetBird's Management service.
 
 **Hosted version:** https://app.netbird.io/
