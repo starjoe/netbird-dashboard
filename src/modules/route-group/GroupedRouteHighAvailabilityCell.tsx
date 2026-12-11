@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import PeerIcon from "@/assets/icons/PeerIcon";
 import { GroupedRoute } from "@/interfaces/Route";
 import { useAddRoutingPeer } from "@/modules/routes/RouteAddRoutingPeerProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   groupedRoute: GroupedRoute;
@@ -16,6 +17,8 @@ type Props = {
 export default function GroupedRouteHighAvailabilityCell({
   groupedRoute,
 }: Props) {
+  const { t } = useLocale();
+
   const router = useRouter();
   const isActive = useMemo(() => {
     return groupedRoute.high_availability_count > 1;
@@ -24,23 +27,23 @@ export default function GroupedRouteHighAvailabilityCell({
   const disabledText = useMemo(
     () => (
       <>
-        High availability is currently{" "}
-        <span className={"text-red-500 font-medium"}>disabled</span> for this
-        route.
+        {t("High availability is currently")}{" "}
+        <span className={"text-red-500 font-medium"}>{t("disabled")}</span> for
+        this route.
       </>
     ),
-    [],
+    [t],
   );
 
   const enabledText = useMemo(
     () => (
       <>
-        High availability is{" "}
-        <span className={"text-green-500 font-medium"}>enabled</span> for this
-        route.
+        {t("High availability is")}{" "}
+        <span className={"text-green-500 font-medium"}>{t("enabled")}</span> for
+        this route.
       </>
     ),
-    [],
+    [t],
   );
 
   const { openAddRoutingPeerModal } = useAddRoutingPeer();
@@ -101,12 +104,12 @@ export default function GroupedRouteHighAvailabilityCell({
           {isActive ? (
             <>
               <div className={"h-2 w-2 rounded-full bg-green-500"}></div>
-              {groupedRoute.high_availability_count} Peer(s)
+              {groupedRoute.high_availability_count} {t("Peer(s)")}
             </>
           ) : (
             <>
               <div className={"h-2 w-2 rounded-full bg-nb-gray-700"}></div>
-              Disabled
+              {t("Disabled")}
             </>
           )}
           <HelpCircle size={12} />
@@ -132,7 +135,7 @@ export default function GroupedRouteHighAvailabilityCell({
             onClick={() => openAddRoutingPeerModal(groupedRoute)}
           >
             <PlusCircle size={12} />
-            Add Peer
+            {t("Add Peer")}
           </Button>
         )}{" "}
       </div>

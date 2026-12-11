@@ -9,6 +9,7 @@ import * as React from "react";
 import { lazy, Suspense } from "react";
 import { useUsers } from "@/contexts/UsersProvider";
 import type { Peer } from "@/interfaces/Peer";
+import { useLocale } from "@/i18n/locale";
 
 const AccessiblePeersTable = lazy(
   () => import("@/modules/peer/MinimalPeersTable"),
@@ -18,6 +19,8 @@ type Props = {
   peerID: string;
 };
 export const AccessiblePeersSection = ({ peerID }: Props) => {
+  const { t } = useLocale();
+
   const { data: peers, isLoading } = useFetchApi<Peer[]>(
     `/peers/${peerID}/accessible-peers`,
   );
@@ -43,7 +46,7 @@ export const AccessiblePeersSection = ({ peerID }: Props) => {
                 href={"https://docs.netbird.io/how-to/manage-network-access"}
                 target={"_blank"}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>

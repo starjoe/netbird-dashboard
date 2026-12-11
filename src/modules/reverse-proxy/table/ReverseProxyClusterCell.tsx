@@ -12,6 +12,7 @@ import {
 import FullTooltip from "@components/FullTooltip";
 import { isNetBirdCloud } from "@/utils/netbird";
 import InlineLink from "@components/InlineLink";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   reverseProxy: ReverseProxy;
@@ -22,6 +23,8 @@ export default function ReverseProxyClusterCell({
   reverseProxy,
   compact,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { domains } = useReverseProxies();
 
   const hasCluster = !!reverseProxy.proxy_cluster;
@@ -38,7 +41,7 @@ export default function ReverseProxyClusterCell({
         content={
           <span className={"text-xs"}>
             <span className={"text-nb-gray-400"}>Cluster: </span>
-            <span className={"text-nb-gray-100"}>All</span>
+            <span className={"text-nb-gray-100"}>{t("All")}</span>
           </span>
         }
       >
@@ -46,14 +49,14 @@ export default function ReverseProxyClusterCell({
           className={"inline-flex items-center gap-1.5 truncate cursor-help"}
         >
           <Globe size={11} className={"shrink-0"} />
-          All
+          {t("All")}
         </span>
       </FullTooltip>
     ) : (
       <div className="flex items-center gap-2" data-cluster-cell>
         <Badge variant="gray" className="font-normal">
           <Globe size={12} />
-          All
+          {t("All")}
         </Badge>
       </div>
     );
@@ -93,8 +96,8 @@ export default function ReverseProxyClusterCell({
       content={
         isNetBirdCloud() ? (
           <div className={"text-xs max-w-xs"}>
-            Cluster {reverseProxy.proxy_cluster} is offline. Please try again in
-            a few minutes. If the issue persists, check{" "}
+            {t("Cluster")} {reverseProxy.proxy_cluster} is offline. Please try
+            again in a few minutes. If the issue persists, check{" "}
             <InlineLink href={"https://status.netbird.io/"} target={"_blank"}>
               NetBird Status
             </InlineLink>{" "}
@@ -105,8 +108,9 @@ export default function ReverseProxyClusterCell({
           </div>
         ) : (
           <div className={"flex flex-col gap-1 text-xs max-w-xs"}>
-            Cluster {reverseProxy.proxy_cluster} is offline. Make sure the proxy
-            server is running and connected to the right management address.
+            {t("Cluster")} {reverseProxy.proxy_cluster} is offline. Make sure
+            the proxy server is running and connected to the right management
+            address.
           </div>
         )
       }

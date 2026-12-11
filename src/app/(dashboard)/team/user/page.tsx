@@ -45,6 +45,7 @@ import UserBlockCell from "@/modules/users/table-cells/UserBlockCell";
 import UserStatusCell from "@/modules/users/table-cells/UserStatusCell";
 import { UserPeersSection } from "@/modules/users/UserPeersSection";
 import { UserRoleSelector } from "@/modules/users/UserRoleSelector";
+import { useLocale } from "@/i18n/locale";
 
 export default function UserPage() {
   const queryParameter = useSearchParams();
@@ -89,6 +90,8 @@ type Props = {
 };
 
 function UserOverview({ user, initialGroups }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const router = useRouter();
   const userRequest = useApiCall<User>("/users");
   const isServiceUser = !!user?.is_service_user;
@@ -119,7 +122,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
 
     notify({
       title: user.name,
-      description: "Changes successfully saved.",
+      description: translate("Changes successfully saved."),
       promise: userRequest
         .put(
           {
@@ -134,7 +137,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
           mutate(`/integrations/msp/switcher`);
           updateChangesRef([role, selectedGroups]);
         }),
-      loadingMessage: "Saving changes...",
+      loadingMessage: translate("Saving changes..."),
     });
   };
 
@@ -155,7 +158,9 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
         <Breadcrumbs>
           <Breadcrumbs.Item
             href={isServiceUser ? "/team/service-users" : "/team/users"}
-            label={isServiceUser ? "Service Users" : "Users"}
+            label={
+              isServiceUser ? translate("Service Users") : translate("Users")
+            }
             disabled={!permission.users.read}
             icon={
               isServiceUser ? <IconSettings2 size={17} /> : <User2 size={16} />
@@ -175,11 +180,13 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
                 style={
                   isServiceUser
                     ? undefined
-                    : getAvatarStyle(user?.name
+                    : getAvatarStyle(
+                        user?.name
                           ? generateColorFromString(
                               user?.name || user?.id || "System User",
                             )
-                          : "#808080")
+                          : "#808080",
+                      )
                 }
               >
                 {isServiceUser ? (
@@ -204,7 +211,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
                     : router.push("/team/users");
                 }}
               >
-                Cancel
+                {translate("Cancel")}
               </Button>
 
               <Button
@@ -214,7 +221,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
                 onClick={save}
                 data-testid={"save-changes"}
               >
-                Save Changes
+                {translate("Save Changes")}
               </Button>
             </div>
           )}
@@ -225,9 +232,11 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
           <div className={"flex flex-col gap-8 w-1/2 "}>
             {!isServiceUser && isOwnerOrAdmin && (
               <div>
-                <Label>Auto-assigned groups</Label>
+                <Label>{translate("Auto-assigned groups")}</Label>
                 <HelpText>
-                  Groups will be assigned to peers added by this user.
+                  {translate(
+                    "Groups will be assigned to peers added by this user.",
+                  )}
                 </HelpText>
                 <PeerGroupSelector
                   disabled={isUser}
@@ -239,11 +248,15 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
               </div>
             )}
             <div>
-              <Label>User Role</Label>
+              <Label>{translate("User Role")}</Label>
               <HelpText>
                 {cannotChangeOwnerRole
-                  ? "Only the account owner can change the owner's role."
-                  : "Set a role for the user to assign access permissions."}
+                  ? translate(
+                      "Only the account owner can change the owner's role.",
+                    )
+                  : translate(
+                      "Set a role for the user to assign access permissions.",
+                    )}
               </HelpText>
               {/* 320px: enough for the longest role name and for the tab row
                   in the dropdown, without stretching across the column. */}
@@ -277,7 +290,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
           {showPeers && (
             <TabsTrigger value={"peers"} data-testid={"user-tab-peers"}>
               <MonitorSmartphoneIcon size={16} />
-              Peers
+              {translate("Peers")}
             </TabsTrigger>
           )}
           {showAccessTokens && (
@@ -286,7 +299,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
               data-testid={"user-tab-access-tokens"}
             >
               <KeyRoundIcon size={16} />
-              Access Tokens
+              {translate("Access Tokens")}
             </TabsTrigger>
           )}
         </TabsList>
@@ -301,9 +314,9 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
               <div className={"max-w-6xl"}>
                 <div className={"flex justify-between items-center"}>
                   <div>
-                    <h2>Access Tokens</h2>
+                    <h2>{translate("Access Tokens")}</h2>
                     <Paragraph>
-                      Access tokens give access to NetBird API.
+                      {translate("Access tokens give access to NetBird API.")}
                     </Paragraph>
                   </div>
                   <div className={"inline-flex gap-4 justify-end"}>
@@ -315,7 +328,7 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
                           disabled={!permission.pats.create}
                         >
                           <IconCirclePlus size={16} />
-                          Create Access Token
+                          {translate("Create Access Token")}
                         </Button>
                       </CreateAccessTokenModal>
                     </div>
@@ -332,6 +345,8 @@ function UserOverview({ user, initialGroups }: Readonly<Props>) {
 }
 
 function UserInformationCard({ user }: Readonly<{ user: User }>) {
+  const { t } = useLocale();
+
   const isServiceUser = user.is_service_user || false;
   const neverLoggedIn = dayjs(user.last_login).isBefore(
     dayjs().subtract(1000, "years"),
@@ -345,7 +360,7 @@ function UserInformationCard({ user }: Readonly<{ user: User }>) {
           label={
             <>
               <User2 size={16} />
-              {user.name ? "Name" : "User ID"}
+              {user.name ? t("Name") : t("User ID")}
             </>
           }
           value={user.name || user.id}
@@ -356,7 +371,7 @@ function UserInformationCard({ user }: Readonly<{ user: User }>) {
             label={
               <>
                 <Mail size={16} />
-                E-Mail
+                {t("E-Mail")}
               </>
             }
             value={user.email || "-"}
@@ -368,7 +383,7 @@ function UserInformationCard({ user }: Readonly<{ user: User }>) {
           label={
             <>
               <GalleryHorizontalEnd size={16} />
-              Status
+              {t("Status")}
             </>
           }
           value={<UserStatusCell user={user} />}
@@ -386,7 +401,7 @@ function UserInformationCard({ user }: Readonly<{ user: User }>) {
                   label={
                     <>
                       <Ban size={16} />
-                      Block User
+                      {t("Block User")}
                     </>
                   }
                   value={<UserBlockCell user={user} isUserPage={true} />}
@@ -397,7 +412,7 @@ function UserInformationCard({ user }: Readonly<{ user: User }>) {
               label={
                 <>
                   <History size={16} />
-                  Last login
+                  {t("Last login")}
                 </>
               }
               value={

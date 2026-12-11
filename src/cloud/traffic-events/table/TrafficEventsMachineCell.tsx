@@ -28,6 +28,7 @@ import { stripZeroPort } from "@/cloud/traffic-events/utils/parseAddress";
 import { useCountries } from "@/contexts/CountryProvider";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { OSLogo } from "@/modules/peers/PeerOSCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   event: TrafficEvent;
@@ -37,6 +38,7 @@ export const TrafficEventsMachineCell = ({
   event,
   isSource = false,
 }: Props) => {
+  const { t } = useLocale();
   const router = useRouter();
   const machine = isSource ? event.source : event.destination;
   const isPeer = machine.type === TrafficEventMachineType.PEER;
@@ -102,7 +104,7 @@ export const TrafficEventsMachineCell = ({
                   message={"IP has been copied to your clipboard"}
                   alwaysShowIcon={true}
                 >
-                  {machine.name || "Unknown"}
+                  {machine.name || t("Unknown")}
                 </CopyToClipboardText>
               }
             />
@@ -111,11 +113,11 @@ export const TrafficEventsMachineCell = ({
           {machine.dns_label && (
             <ListItem
               icon={<GlobeIcon size={14} />}
-              label={"Domain"}
+              label={t("Domain")}
               value={
                 <CopyToClipboardText
                   iconAlignment={"right"}
-                  message={"Domain has been copied to your clipboard"}
+                  message={t("Domain has been copied to your clipboard")}
                   alwaysShowIcon={true}
                 >
                   {machine.dns_label}
@@ -142,11 +144,11 @@ export const TrafficEventsMachineCell = ({
               {event?.user.email && (
                 <ListItem
                   icon={<MailIcon size={14} />}
-                  label={"User E-Mail"}
+                  label={t("User E-Mail")}
                   value={
                     <CopyToClipboardText
                       iconAlignment={"right"}
-                      message={"E-Mail has been copied to your clipboard"}
+                      message={t("E-Mail has been copied to your clipboard")}
                       alwaysShowIcon={true}
                     >
                       {event?.user.email}
@@ -159,7 +161,7 @@ export const TrafficEventsMachineCell = ({
 
           <ListItem
             icon={<MapPin size={14} />}
-            label={isSource ? "Source" : "Destination"}
+            label={isSource ? t("Source") : t("Destination")}
             value={
               <CopyToClipboardText
                 iconAlignment={"right"}
@@ -173,7 +175,7 @@ export const TrafficEventsMachineCell = ({
 
           <ListItem
             icon={<FlagIcon size={14} />}
-            label={"Region"}
+            label={t("Region")}
             value={
               <>
                 {isGeoDataLoading ? (
@@ -181,7 +183,7 @@ export const TrafficEventsMachineCell = ({
                 ) : (
                   <CopyToClipboardText
                     iconAlignment={"right"}
-                    message={"Region has been copied to your clipboard"}
+                    message={t("Region has been copied to your clipboard")}
                     alwaysShowIcon={true}
                   >
                     <div className={"flex gap-2 items-center"}>
@@ -241,6 +243,7 @@ export const MachineCard = ({
   onClick,
   showUser = false,
 }: MachineCardProps) => {
+  const { t } = useLocale();
   const isPeer = machine.type === TrafficEventMachineType.PEER;
 
   return (
@@ -288,7 +291,7 @@ export const MachineCard = ({
           }
         >
           <TextWithTooltip
-            text={machine.name || "Unknown"}
+            text={machine.name || t("Unknown")}
             maxChars={20}
             hideTooltip={true}
           />

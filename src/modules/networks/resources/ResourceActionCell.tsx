@@ -8,12 +8,7 @@ import {
 } from "@components/DropdownMenu";
 import { notify } from "@components/Notification";
 import { useApiCall } from "@utils/api";
-import {
-  MoreVertical,
-  PowerIcon,
-  SquarePenIcon,
-  Trash2,
-} from "lucide-react";
+import { MoreVertical, PowerIcon, SquarePenIcon, Trash2 } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
@@ -21,11 +16,14 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   resource: NetworkResource;
 };
 export const ResourceActionCell = ({ resource }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { deleteResource, network, openResourceModal } = useNetworksContext();
   const { mutate } = useSWRConfig();
@@ -38,11 +36,12 @@ export const ResourceActionCell = ({ resource }: Props) => {
   const toggleEnabled = async () => {
     const nextEnabled = !resource.enabled;
     notify({
-      title: `Update Resource`,
-      description: `'${resource?.name}' is now ${
-        nextEnabled ? "enabled" : "disabled"
-      }`,
-      loadingMessage: "Updating resource...",
+      title: t("Update Resource"),
+      description: t("'{value}' is now {value1}", {
+        value: resource?.name,
+        value1: nextEnabled ? "enabled" : "disabled",
+      }),
+      loadingMessage: t("Updating resource..."),
       duration: 1200,
       promise: update({
         ...resource,
@@ -73,7 +72,7 @@ export const ResourceActionCell = ({ resource }: Props) => {
             disabled={
               !permission.networks.update && !permission.networks.delete
             }
-            aria-label={"Resource actions"}
+            aria-label={t("Resource actions")}
           >
             <MoreVertical size={16} className={"shrink-0"} />
           </Button>
@@ -88,7 +87,7 @@ export const ResourceActionCell = ({ resource }: Props) => {
           >
             <div className={"flex gap-3 items-center"}>
               <SquarePenIcon size={14} className={"shrink-0"} />
-              Edit
+              {t("Edit")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -100,7 +99,7 @@ export const ResourceActionCell = ({ resource }: Props) => {
           >
             <div className={"flex gap-3 items-center"}>
               <PowerIcon size={14} className={"shrink-0"} />
-              {resource.enabled ? "Disable" : "Enable"}
+              {resource.enabled ? t("Disable") : t("Enable")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -114,7 +113,7 @@ export const ResourceActionCell = ({ resource }: Props) => {
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

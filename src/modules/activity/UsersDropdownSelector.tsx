@@ -14,6 +14,7 @@ import * as React from "react";
 import { useMemo, useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
+import { useLocale } from "@/i18n/locale";
 
 interface Props {
   value?: string;
@@ -49,6 +50,7 @@ export function UsersDropdownSelector({
   popoverWidth = 250,
   options,
 }: Readonly<Props>) {
+  const { t } = useLocale();
   const [filteredItems, search, setSearch] = useSearch(
     options.concat({
       id: "all-users",
@@ -120,7 +122,9 @@ export function UsersDropdownSelector({
                     selectedUser?.email === "NetBird"
                       ? "#808080"
                       : generateColorFromString(
-                          selectedUser?.name || selectedUser?.id || "System User",
+                          selectedUser?.name ||
+                            selectedUser?.id ||
+                            "System User",
                         ),
                   )}
                 >
@@ -134,7 +138,7 @@ export function UsersDropdownSelector({
                   <TextWithTooltip
                     text={
                       selectedUser?.email === "NetBird"
-                        ? "System"
+                        ? t("System")
                         : selectedUser?.name
                     }
                     maxChars={20}
@@ -225,7 +229,7 @@ export function UsersDropdownSelector({
                       >
                         <TextWithTooltip
                           text={
-                            isSystemUser ? "System" : user?.name || user?.id
+                            isSystemUser ? t("System") : user?.name || user?.id
                           }
                           maxChars={20}
                         />
@@ -244,7 +248,7 @@ export function UsersDropdownSelector({
                     {user.external && (
                       <span className={"flex items-center ml-auto relative"}>
                         <SmallBadge
-                          text={"External"}
+                          text={t("External")}
                           variant={"sky"}
                           className={
                             "text-[8.5px] py-[0.15rem] px-[.32rem] leading-none rounded-full -top-0"

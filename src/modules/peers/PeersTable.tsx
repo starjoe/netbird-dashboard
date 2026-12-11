@@ -44,6 +44,7 @@ import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
+import { useLocale } from "@/i18n/locale";
 import PeerProvider from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
@@ -306,6 +307,7 @@ export default function PeersTable({
   kind,
   onKindChange,
 }: Readonly<Props>) {
+  const { t } = useLocale();
   const { mutate } = useSWRConfig();
   const { permission } = usePermissions();
   const path = usePathname();
@@ -428,7 +430,7 @@ export default function PeersTable({
     const defs: TableFilterDef[] = [
       {
         id: "connected",
-        label: "Status",
+        label: t("Status"),
         renderPicker: (p) => (
           <StatusPicker
             value={p.value as boolean | undefined}
@@ -456,7 +458,7 @@ export default function PeersTable({
     if (!isUser) {
       defs.push({
         id: "group_names",
-        label: "Groups",
+        label: t("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -471,7 +473,7 @@ export default function PeersTable({
     if (kind === "users" && !isUser && tableUsers.length > 0) {
       defs.push({
         id: "user_email",
-        label: "Users",
+        label: t("Users"),
         renderPicker: (p) => (
           <UsersPicker
             value={p.value as string | undefined}
@@ -484,7 +486,7 @@ export default function PeersTable({
       });
     }
     return defs;
-  }, [isUser, kind, osOptions, tableGroups, tableUsers]);
+  }, [t, isUser, kind, osOptions, tableGroups, tableUsers]);
 
   return (
     <>
@@ -497,14 +499,14 @@ export default function PeersTable({
         rowSelection={selectedRows}
         setRowSelection={setSelectedRows}
         useRowId={true}
-        text={"Peers"}
+        text={t("Peers")}
         sorting={sorting}
         setSorting={setSorting}
         initialPageSize={25}
         showResetFilterButton={false}
         columns={PeersTableColumns}
         data={showBrowserPeers ? browserPeers : regularPeers}
-        searchPlaceholder={"Search by name, IP, MAC, owner or group..."}
+        searchPlaceholder={t("Search by name, IP, MAC, owner or group...")}
         columnVisibility={{
           select: permission.groups.read,
           connected: false,
@@ -557,7 +559,7 @@ export default function PeersTable({
                   onKindChange?.(kind === "users" ? undefined : "users");
                 }}
               >
-                User Devices
+                {t("User Devices")}
               </ButtonGroup.Button>
               <ButtonGroup.Button
                 // Drop the left border so it doesn't stack with the first
@@ -569,7 +571,7 @@ export default function PeersTable({
                   onKindChange?.(kind === "servers" ? undefined : "servers");
                 }}
               >
-                Servers
+                {t("Servers")}
               </ButtonGroup.Button>
             </ButtonGroup>
 
@@ -633,7 +635,7 @@ export default function PeersTable({
                       Non-Compliant
                     </>
                   ) : (
-                    "Pending Approvals"
+                    t("Pending Approvals")
                   )}
                   <NotificationCountBadge count={pendingApprovalCount} />
                 </Button>

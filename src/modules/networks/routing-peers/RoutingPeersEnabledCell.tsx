@@ -7,11 +7,14 @@ import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { NetworkRouter } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   router: NetworkRouter;
 };
 export const RoutingPeersEnabledCell = ({ router }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const { network } = useNetworksContext();
@@ -22,9 +25,11 @@ export const RoutingPeersEnabledCell = ({ router }: Props) => {
 
   const toggle = async (enabled: boolean) => {
     notify({
-      title: "Network Routing Peer",
-      description: `Routing peer is now ${enabled ? "enabled" : "disabled"}`,
-      loadingMessage: "Updating routing peer...",
+      title: t("Network Routing Peer"),
+      description: t("Routing peer is now {value}", {
+        value: enabled ? "enabled" : "disabled",
+      }),
+      loadingMessage: t("Updating routing peer..."),
       promise: update({
         ...router,
         enabled,

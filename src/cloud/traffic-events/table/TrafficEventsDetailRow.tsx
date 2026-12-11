@@ -7,6 +7,7 @@ import {
   TrafficEventType,
 } from "@/cloud/traffic-events/interfaces/TrafficEvent";
 import { TrafficEventDescription } from "@/cloud/traffic-events/table/TrafficEventDescription";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   event: TrafficEvent;
@@ -130,6 +131,7 @@ const PolicyListItem = ({
   policy?: { id: string; name: string };
   isBlocked: boolean;
 }) => {
+  const { rich } = useLocale();
   return (
     <ListItem
       topLine={true}
@@ -139,18 +141,25 @@ const PolicyListItem = ({
       <span
         className={"whitespace-nowrap leading-none flex items-center gap-2"}
       >
-        Policy
-        <Link href={`/access-control?id=${policy?.id}`}>
-          <span
-            className={
-              "flex gap-1 underline underline-offset-4 decoration-dotted text-nb-gray-100 hover:text-nb-gray-50 dark:hover:text-white"
-            }
-          >
-            {policy?.name}
-            <ArrowUpRightIcon size={14} />
-          </span>
-        </Link>
-        {isBlocked ? "blocked" : "allowed"} the connection
+        {rich(
+          isBlocked
+            ? "Policy {policy} blocked the connection"
+            : "Policy {policy} allowed the connection",
+          {
+            policy: (
+              <Link href={`/access-control?id=${policy?.id}`}>
+                <span
+                  className={
+                    "flex gap-1 underline underline-offset-4 decoration-dotted text-nb-gray-100 hover:text-nb-gray-50 dark:hover:text-white"
+                  }
+                >
+                  {policy?.name}
+                  <ArrowUpRightIcon size={14} />
+                </span>
+              </Link>
+            ),
+          },
+        )}
       </span>
     </ListItem>
   );

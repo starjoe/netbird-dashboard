@@ -59,6 +59,7 @@ import UserRoleCell from "@/modules/users/table-cells/UserRoleCell";
 import UserStatusCell from "@/modules/users/table-cells/UserStatusCell";
 import UserInviteModal from "@/modules/users/UserInviteModal";
 import UserInvitesTable from "@/modules/users/UserInvitesTable";
+import { useLocale } from "@/i18n/locale";
 
 export const UsersTableColumns: ColumnDef<User>[] = [
   {
@@ -174,6 +175,8 @@ export default function UsersTable({
   onRowClick,
   keepStateInLocalStorage = true,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   useFetchApi("/groups");
   const { groups } = useGroups();
   const { mutate } = useSWRConfig();
@@ -236,43 +239,47 @@ export default function UsersTable({
 
   const statusOptions = useMemo<RadioOption<string | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: "active", label: "Active", dotClass: "bg-green-500" },
-      { value: "pending", label: "Pending", dotClass: "bg-netbird" },
-      { value: "invited", label: "Invited", dotClass: "bg-yellow-400" },
-      { value: "blocked", label: "Blocked", dotClass: "bg-red-500" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: "active", label: translate("Active"), dotClass: "bg-green-500" },
+      { value: "pending", label: translate("Pending"), dotClass: "bg-netbird" },
+      {
+        value: "invited",
+        label: translate("Invited"),
+        dotClass: "bg-yellow-400",
+      },
+      { value: "blocked", label: translate("Blocked"), dotClass: "bg-red-500" },
     ],
-    [],
+    [translate],
   );
 
   const roleOptions = useMemo<CheckboxOption<string>[]>(
     () => [
-      { value: "owner", label: "Owner" },
-      { value: "admin", label: "Admin" },
-      { value: "user", label: "User" },
-      { value: "network_admin", label: "Network Admin" },
+      { value: "owner", label: translate("Owner") },
+      { value: "admin", label: translate("Admin") },
+      { value: "user", label: translate("User") },
+      { value: "network_admin", label: translate("Network Admin") },
       // Agent Network roles can only be assigned where the surface exists, so
       // don't offer them as filters elsewhere.
       ...(agentNetworkEnabled
         ? [
             {
               value: "agent_network_admin",
-              label: "Agent Network Admin",
+              label: translate("Agent Network Admin"),
             },
-            { value: "usage_viewer", label: "Usage Viewer" },
+            { value: "usage_viewer", label: translate("Usage Viewer") },
           ]
         : []),
-      { value: "billing_admin", label: "Billing Admin" },
-      { value: "auditor", label: "Auditor" },
+      { value: "billing_admin", label: translate("Billing Admin") },
+      { value: "auditor", label: translate("Auditor") },
     ],
-    [agentNetworkEnabled],
+    [translate, agentNetworkEnabled],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "status",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as string | undefined}
@@ -286,7 +293,7 @@ export default function UsersTable({
       },
       {
         id: "role_filter",
-        label: "Role",
+        label: translate("Role"),
         renderPicker: (p) => (
           <CheckboxListPicker
             value={p.value as string[] | undefined}
@@ -300,7 +307,7 @@ export default function UsersTable({
       },
       {
         id: "group_names_filter",
-        label: "Groups",
+        label: translate("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -312,7 +319,7 @@ export default function UsersTable({
         formatChip: (v) => formatGroupsChip(v as string[] | undefined),
       },
     ],
-    [statusOptions, roleOptions, tableGroups],
+    [translate, statusOptions, roleOptions, tableGroups],
   );
 
   if (showInvites) {
@@ -342,7 +349,7 @@ export default function UsersTable({
       headingTarget={headingTarget}
       isLoading={isLoading}
       keepStateInLocalStorage={keepStateInLocalStorage}
-      text={"Users"}
+      text={translate("Users")}
       sorting={sorting}
       setSorting={setSorting}
       columns={columns}
@@ -372,7 +379,7 @@ export default function UsersTable({
             }
           : onRowClick
       }
-      searchPlaceholder={"Search by name, email or role..."}
+      searchPlaceholder={translate("Search by name, email or role...")}
       getStartedCard={
         !getStartedCard ? (
           <GetStartedTest
@@ -383,10 +390,10 @@ export default function UsersTable({
                 size={"large"}
               />
             }
-            title={"Add New Users"}
-            description={
-              "It looks like you don't have any users yet. Get started by inviting users to your account."
-            }
+            title={translate("Add New Users")}
+            description={translate(
+              "It looks like you don't have any users yet. Get started by inviting users to your account.",
+            )}
             button={
               <div className={"flex flex-col items-center justify-center"}>
                 <InviteUserButton show={true} />
@@ -394,14 +401,14 @@ export default function UsersTable({
             }
             learnMore={
               <>
-                Learn more about
+                {translate("Learn more about")}
                 <InlineLink
                   href={
                     "https://docs.netbird.io/how-to/add-users-to-your-network"
                   }
                   target={"_blank"}
                 >
-                  Users
+                  {translate("Users")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </>
@@ -458,7 +465,7 @@ export default function UsersTable({
                 onClick={() => setShowInvites(true)}
               >
                 <Link2 size={14} />
-                Show Invites
+                {translate("Show Invites")}
                 <NotificationCountBadge count={validInvitesCount} />
               </Button>
             )}
@@ -480,6 +487,8 @@ export const InviteUserButton = ({
   className,
   groups,
 }: InviteUserButtonProps) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const account = useAccount();
 
@@ -498,7 +507,7 @@ export const InviteUserButton = ({
   const button = (
     <Button variant={"primary"} className={className} disabled={isDisabled}>
       <MailPlus size={16} />
-      {isCloud ? "Invite User" : "Add User"}
+      {isCloud ? t("Invite User") : t("Add User")}
     </Button>
   );
 
@@ -510,7 +519,9 @@ export const InviteUserButton = ({
         content={
           <div className={"flex flex-col"}>
             <p className={"max-w-[200px] text-xs"}>
-              Local authentication is disabled. Use your IdP for authentication.
+              {t(
+                "Local authentication is disabled. Use your IdP for authentication.",
+              )}
             </p>
             <div className={"text-xs mt-1.5"}>
               <InlineLink
@@ -520,7 +531,7 @@ export const InviteUserButton = ({
                 target={"_blank"}
                 className={"flex gap-1 items-center"}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </div>

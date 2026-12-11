@@ -3,18 +3,21 @@ import * as React from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { NETWORKS_ACTIVE_ROUTES } from "@/modules/navigation/sections";
+import { useLocale } from "@/i18n/locale";
 
 export const NetworkNavigation = () => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   return (
     <SidebarItem
       icon={<NetworkRoutesIcon />}
-      label={"Network Routing"}
+      label={t("Network Routing")}
       collapsible
       visible={permission.networks.read || permission.routes.read}
     >
       <SidebarItem
-        label={"Networks"}
+        label={t("Networks")}
         isChild
         href={"/networks"}
         exactPathMatch={true}
@@ -22,7 +25,7 @@ export const NetworkNavigation = () => {
         visible={permission.networks.read}
       />
       <SidebarItem
-        label={"Routes"}
+        label={t("Routes")}
         isChild
         href={"/network-routes"}
         exactPathMatch={true}

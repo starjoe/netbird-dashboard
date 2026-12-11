@@ -38,6 +38,7 @@ import IOSTab from "@/modules/setup-netbird-modal/IOSTab";
 import LinuxTab from "@/modules/setup-netbird-modal/LinuxTab";
 import MacOSTab from "@/modules/setup-netbird-modal/MacOSTab";
 import WindowsTab from "@/modules/setup-netbird-modal/WindowsTab";
+import { useLocale } from "@/i18n/locale";
 
 type OidcUserInfo = {
   given_name?: string;
@@ -135,6 +136,8 @@ export function SetupModalContent({
   keyName,
   onSetupKeyGenerated,
 }: Readonly<SetupModalContentProps>) {
+  const { t } = useLocale();
+
   const os = useOperatingSystem();
   const [isFirstRun] = useLocalStorage<boolean>("netbird-first-run", true);
   const pathname = usePathname();
@@ -159,10 +162,10 @@ export function SetupModalContent({
         <HelpTooltip
           content={
             <>
-              A setup key is a one-time, pre-authentication token used to
-              enroll an unattended machine with NetBird. Pass it to{" "}
-              <code>netbird up</code> via <code>--setup-key</code> and the
-              peer registers without an interactive login.
+              A setup key is a one-time, pre-authentication token used to enroll
+              an unattended machine with NetBird. Pass it to{" "}
+              <code>netbird up</code> via <code>--setup-key</code> and the peer
+              registers without an interactive login.
             </>
           }
         />
@@ -172,7 +175,7 @@ export function SetupModalContent({
           }
           target={"_blank"}
         >
-          Learn more
+          {t("Learn more")}
           <ExternalLinkIcon size={12} />
         </InlineLink>
       </div>
@@ -204,13 +207,7 @@ export function SetupModalContent({
     return effectiveSetupKey
       ? "Install NetBird with Setup Key"
       : "Install NetBird";
-  }, [
-    isFirstRun,
-    isInstallPage,
-    effectiveSetupKey,
-    title,
-    user?.given_name,
-  ]);
+  }, [isFirstRun, isInstallPage, effectiveSetupKey, title, user?.given_name]);
 
   return (
     <>
@@ -354,7 +351,7 @@ export function SetupModalContent({
                 }
                 target={"_blank"}
               >
-                Installation Guide
+                {t("Installation Guide")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </SmallParagraph>
@@ -449,6 +446,8 @@ type ManagementUrlStepProps = {
 };
 
 export const ManagementUrlStep = ({ trayName }: ManagementUrlStepProps) => {
+  const { t } = useLocale();
+
   return (
     <>
       <p>
@@ -461,8 +460,8 @@ export const ManagementUrlStep = ({ trayName }: ManagementUrlStepProps) => {
       </Code>
       <p className={"mt-2 text-xs text-nb-gray-300 font-normal"}>
         Already past that screen? Click the NetBird icon in your {trayName},
-        open <Mark>Settings</Mark> and set <Mark>Management Server</Mark> to{" "}
-        <Mark>Self-hosted</Mark> under <Mark>General</Mark>.
+        open <Mark>{t("Settings")}</Mark> and set <Mark>Management Server</Mark>{" "}
+        to <Mark>Self-hosted</Mark> under <Mark>{t("General")}</Mark>.
       </p>
     </>
   );
@@ -516,6 +515,8 @@ function SetupKeyGenerator({
   resolveAutoGroups,
   keyName,
 }: SetupKeyGeneratorProps) {
+  const { t: translate } = useLocale();
+
   const setupKeyRequest = useApiCall<SetupKey>("/setup-keys", true);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -598,7 +599,7 @@ function SetupKeyGenerator({
           }
         >
           <KeyRoundIcon size={12} />
-          Setup Key
+          {translate("Setup Key")}
         </div>
         <div
           className={"text-nb-gray-300 text-[0.8rem] text-left mt-0.5 truncate"}
@@ -606,11 +607,8 @@ function SetupKeyGenerator({
           {generatedKey.key}
         </div>
         <div
-          className={
-            "text-nb-gray-400 text-[0.72rem] flex items-center gap-1"
-          }
+          className={"text-nb-gray-400 text-[0.72rem] flex items-center gap-1"}
         >
-
           This setup key can be used only once and expires in 24 hours.
         </div>
       </div>

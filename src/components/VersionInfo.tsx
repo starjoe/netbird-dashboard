@@ -12,6 +12,7 @@ import Skeleton from "react-loading-skeleton";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { VersionInfo as VersionInfoType } from "@/interfaces/Instance";
+import { useLocale } from "@/i18n/locale";
 
 function formatVersion(version: string): string {
   if (!version) return "";
@@ -96,6 +97,8 @@ export const NavigationVersionInfo = () => {
 };
 
 const NavigationVersionInfoContent = () => {
+  const { t: translate } = useLocale();
+
   const { data: versionInfo, isLoading } = useFetchApi<VersionInfoType>(
     "/instance/version",
     true, // ignore errors
@@ -183,7 +186,7 @@ const NavigationVersionInfoContent = () => {
           className="flex items-center justify-center gap-1.5 text-white font-medium bg-netbird hover:bg-netbird-500 transition-colors rounded-md py-1.5 px-2 mt-1"
         >
           <ArrowUpCircle size={12} />
-          <span>Update available</span>
+          <span>{translate("Update available")}</span>
         </a>
       )}
     </div>

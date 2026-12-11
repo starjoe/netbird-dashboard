@@ -78,6 +78,7 @@ import {
 import { useAccount } from "@/modules/account/useAccount";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import UserInviteModal from "@/modules/users/UserInviteModal";
+import { useLocale } from "@/i18n/locale";
 
 // Name cell for invites - same styling as UserNameCell but for invites
 function InviteNameCell({ invite }: { invite: UserInvite }) {
@@ -108,6 +109,8 @@ function InviteNameCell({ invite }: { invite: UserInvite }) {
 
 // Role cell for invites - same styling as UserRoleCell but for invites
 function InviteRoleCell({ invite }: { invite: UserInvite }) {
+  const { t } = useLocale();
+
   const role = invite.role as Role;
 
   return (
@@ -116,49 +119,49 @@ function InviteRoleCell({ invite }: { invite: UserInvite }) {
         {role === Role.User && (
           <>
             <User2 size={14} />
-            User
+            {t("User")}
           </>
         )}
         {role === Role.Admin && (
           <>
             <Cog size={14} />
-            Admin
+            {t("Admin")}
           </>
         )}
         {role === Role.Owner && (
           <>
             <NetBirdIcon size={14} />
-            Owner
+            {t("Owner")}
           </>
         )}
         {role === Role.BillingAdmin && (
           <>
             <CreditCardIcon size={14} />
-            Billing Admin
+            {t("Billing Admin")}
           </>
         )}
         {role === Role.Auditor && (
           <>
             <EyeIcon size={14} />
-            Auditor
+            {t("Auditor")}
           </>
         )}
         {role === Role.NetworkAdmin && (
           <>
             <NetworkIcon size={14} />
-            Network Admin
+            {t("Network Admin")}
           </>
         )}
         {role === Role.AgentNetworkAdmin && (
           <>
             <AgentNetworkIcon size={14} />
-            Agent Network Admin
+            {t("Agent Network Admin")}
           </>
         )}
         {role === Role.UsageViewer && (
           <>
             <GaugeIcon size={14} />
-            Usage Viewer
+            {t("Usage Viewer")}
           </>
         )}
       </Badge>
@@ -168,6 +171,8 @@ function InviteRoleCell({ invite }: { invite: UserInvite }) {
 
 // Groups cell for invites - read-only display of auto_groups
 function InviteGroupCell({ invite }: { invite: UserInvite }) {
+  const { t } = useLocale();
+
   const { groups, isLoading } = useGroups();
 
   const foundGroups = useMemo(() => {
@@ -189,7 +194,7 @@ function InviteGroupCell({ invite }: { invite: UserInvite }) {
   return (
     <MultipleGroups
       groups={foundGroups}
-      label={"Auto-assigned Groups"}
+      label={t("Auto-assigned Groups")}
       countOnly={true}
     />
   );
@@ -214,6 +219,8 @@ function InviteStatusCell({ invite }: { invite: UserInvite }) {
 
 // Action cell for invites - regenerate + delete in a dropdown menu
 function InviteActionCell({ invite }: { invite: UserInvite }) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const { permission } = usePermissions();
   const inviteRequest = useApiCall<UserInvite>("/users/invites");
@@ -236,14 +243,16 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
 
   const handleRegenerate = async () => {
     notify({
-      title: "Regenerate Invite",
-      description: `Regenerating invite link for ${invite.name}...`,
+      title: t("Regenerate Invite"),
+      description: t("Regenerating invite link for {value}...", {
+        value: invite.name,
+      }),
       promise: regenerateRequest.post({}).then((response) => {
         setRegeneratedData(response);
         setModalOpen(true);
         mutate("/users/invites");
       }),
-      loadingMessage: "Regenerating...",
+      loadingMessage: t("Regenerating..."),
     });
   };
 
@@ -257,23 +266,24 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
   const deleteInvite = async () => {
     const name = invite.name || invite.email || "Invite";
     notify({
-      title: `'${name}' deleted`,
-      description: "Invite was successfully deleted.",
+      title: t("'{value}' deleted", { value: name }),
+      description: t("Invite was successfully deleted."),
       promise: inviteRequest.del("", `/${invite.id}`).then(() => {
         mutate("/users/invites");
       }),
-      loadingMessage: "Deleting the invite...",
+      loadingMessage: t("Deleting the invite..."),
     });
   };
 
   const openDeleteConfirm = async () => {
     const name = invite.name || invite.email || "Invite";
     const choice = await confirm({
-      title: `Delete invite for '${name}'?`,
-      description:
+      title: t("Delete invite for '{value}'?", { value: name }),
+      description: t(
         "Deleting this invite will revoke the invite link. The user will no longer be able to join using this invite.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       maxWidthClass: "max-w-md",
       type: "danger",
     });
@@ -295,7 +305,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
             <Button
               variant={"secondary"}
               className={"!px-3"}
-              aria-label={"Invite actions"}
+              aria-label={t("Invite actions")}
             >
               <MoreVertical size={16} className={"shrink-0"} />
             </Button>
@@ -308,7 +318,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
             >
               <div className={"flex gap-3 items-center"}>
                 <RefreshCw size={14} className={"shrink-0"} />
-                Regenerate
+                {t("Regenerate")}
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -320,7 +330,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
             >
               <div className={"flex gap-3 items-center"}>
                 <Trash2 size={14} className={"shrink-0"} />
-                Delete
+                {t("Delete")}
               </div>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -345,11 +355,12 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
             <div className={"flex flex-col items-center justify-center gap-3"}>
               <div>
                 <h2 className={"text-2xl text-center mb-2"}>
-                  Invite link regenerated!
+                  {t("Invite link regenerated!")}
                 </h2>
                 <Paragraph className={"mt-0 text-sm text-center"}>
-                  Share this link with the user. They will be able to set their
-                  own password.
+                  {t(
+                    "Share this link with the user. They will be able to set their own password.",
+                  )}
                 </Paragraph>
               </div>
             </div>
@@ -357,7 +368,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
 
           <div className={"px-8 pb-6"}>
             <Code
-              message={"Invite link was copied to your clipboard!"}
+              message={t("Invite link was copied to your clipboard!")}
               codeToCopy={getInviteFullUrl()}
             >
               <span className="break-all whitespace-normal block">
@@ -368,7 +379,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
               <Paragraph
                 className={"mt-3 text-xs text-nb-gray-400 text-center"}
               >
-                Expires on{" "}
+                {t("Expires on")}{" "}
                 {new Date(regeneratedData.invite_expires_at).toLocaleString()}
               </Paragraph>
             )}
@@ -380,7 +391,7 @@ function InviteActionCell({ invite }: { invite: UserInvite }) {
               onClick={handleCopyAndClose}
             >
               <CopyIcon size={14} />
-              Copy & Close
+              {t("Copy & Close")}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -463,6 +474,8 @@ export default function UserInvitesTable({
   headingTarget,
   onShowUsers,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   useFetchApi("/groups");
   const { groups } = useGroups();
   const { data: invites, isLoading } =
@@ -505,41 +518,41 @@ export default function UserInvitesTable({
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: false, label: "Valid", dotClass: "bg-green-500" },
-      { value: true, label: "Expired", dotClass: "bg-red-500" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: false, label: translate("Valid"), dotClass: "bg-green-500" },
+      { value: true, label: translate("Expired"), dotClass: "bg-red-500" },
     ],
-    [],
+    [translate],
   );
 
   const roleOptions = useMemo<CheckboxOption<string>[]>(
     () => [
-      { value: "owner", label: "Owner" },
-      { value: "admin", label: "Admin" },
-      { value: "user", label: "User" },
-      { value: "network_admin", label: "Network Admin" },
+      { value: "owner", label: translate("Owner") },
+      { value: "admin", label: translate("Admin") },
+      { value: "user", label: translate("User") },
+      { value: "network_admin", label: translate("Network Admin") },
       // Agent Network roles can only be assigned where the surface exists, so
       // don't offer them as filters elsewhere.
       ...(agentNetworkEnabled
         ? [
             {
               value: "agent_network_admin",
-              label: "Agent Network Admin",
+              label: translate("Agent Network Admin"),
             },
-            { value: "usage_viewer", label: "Usage Viewer" },
+            { value: "usage_viewer", label: translate("Usage Viewer") },
           ]
         : []),
-      { value: "billing_admin", label: "Billing Admin" },
-      { value: "auditor", label: "Auditor" },
+      { value: "billing_admin", label: translate("Billing Admin") },
+      { value: "auditor", label: translate("Auditor") },
     ],
-    [agentNetworkEnabled],
+    [translate, agentNetworkEnabled],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "expired",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -553,7 +566,7 @@ export default function UserInvitesTable({
       },
       {
         id: "role_filter",
-        label: "Role",
+        label: translate("Role"),
         renderPicker: (p) => (
           <CheckboxListPicker
             value={p.value as string[] | undefined}
@@ -567,7 +580,7 @@ export default function UserInvitesTable({
       },
       {
         id: "group_names_filter",
-        label: "Groups",
+        label: translate("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -579,21 +592,21 @@ export default function UserInvitesTable({
         formatChip: (v) => formatGroupsChip(v as string[] | undefined),
       },
     ],
-    [statusOptions, roleOptions, tableGroups],
+    [translate, statusOptions, roleOptions, tableGroups],
   );
 
   return (
     <DataTable
       headingTarget={headingTarget}
       isLoading={isLoading}
-      text={"Invites"}
+      text={translate("Invites")}
       sorting={sorting}
       setSorting={setSorting}
       columns={InvitesTableColumns}
       data={invitesWithGroupNames}
       initialPageSize={25}
       showResetFilterButton={false}
-      searchPlaceholder={"Search by name or email..."}
+      searchPlaceholder={translate("Search by name or email...")}
       aboveTable={(table) => (
         <TableFilterChips table={table} filters={filterDefs} />
       )}
@@ -610,10 +623,10 @@ export default function UserInvitesTable({
               size={"large"}
             />
           }
-          title={"No Pending Invites"}
-          description={
-            "There are no pending invites. Create an invite to add users to your network."
-          }
+          title={translate("No Pending Invites")}
+          description={translate(
+            "There are no pending invites. Create an invite to add users to your network.",
+          )}
           button={
             <div className={"flex flex-col items-center justify-center"}>
               <InviteUserButton show={true} />
@@ -621,14 +634,14 @@ export default function UserInvitesTable({
           }
           learnMore={
             <>
-              Learn more about
+              {translate("Learn more about")}
               <InlineLink
                 href={
                   "https://docs.netbird.io/how-to/add-users-to-your-network"
                 }
                 target={"_blank"}
               >
-                Users
+                {translate("Users")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </>
@@ -666,7 +679,7 @@ export default function UserInvitesTable({
             />
             <Button variant={"secondary"} onClick={onShowUsers}>
               <User2 size={14} />
-              Show Users
+              {translate("Show Users")}
             </Button>
           </>
         );
@@ -686,6 +699,8 @@ export const InviteUserButton = ({
   className,
   groups,
 }: InviteUserButtonProps) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const account = useAccount();
 
@@ -706,7 +721,7 @@ export const InviteUserButton = ({
         disabled={!permission.users.create}
       >
         <MailPlus size={16} />
-        {isCloud ? "Invite User" : "Add User"}
+        {isCloud ? t("Invite User") : t("Add User")}
       </Button>
     </UserInviteModal>
   );

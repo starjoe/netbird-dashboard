@@ -7,6 +7,7 @@ import {
   validateLocationCheck,
   validateOSCheck,
 } from "@/modules/posture-checks/helper/PostureCheckHelper";
+import { useLocale } from "@/i18n/locale";
 
 // Posture Check Reducer Type
 type PostureCheckReducerType = {
@@ -99,6 +100,8 @@ type Props = {
   onSuccess?: (check: PostureCheck) => void;
 };
 export const usePostureCheck = ({ postureCheck, onSuccess }: Props = {}) => {
+  const { t } = useLocale();
+
   const postureCheckRequest = useApiCall<PostureCheck>("/posture-checks", true);
   const { mutate } = useSWRConfig();
   const [state, dispatch] = useReducer(
@@ -134,7 +137,7 @@ export const usePostureCheck = ({ postureCheck, onSuccess }: Props = {}) => {
       return check;
     });
     notify({
-      title: `Posture Check ${state.name}`,
+      title: t("Posture Check {value}", { value: state.name }),
       description: `Posture Check was ${
         postureCheck ? "updated" : "created"
       } successfully.`,

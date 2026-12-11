@@ -6,8 +6,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@components/DropdownMenu";
 import { Modal } from "@components/modal/Modal";
@@ -17,16 +22,24 @@ import { UserAvatar } from "@components/ui/UserAvatar";
 import { isMac } from "@hooks/useOperatingSystem";
 import { useGuardedRouter } from "@utils/navigation-guard";
 import { isNetBirdCloud } from "@utils/netbird";
-import { CreditCardIcon, KeyRound, LogOutIcon, User2 } from "lucide-react";
+import {
+  CreditCardIcon,
+  KeyRound,
+  LanguagesIcon,
+  LogOutIcon,
+  User2,
+} from "lucide-react";
 import { useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { languages, useLocale } from "@/i18n/locale";
 import { ChangePasswordModalContent } from "@/modules/users/ChangePasswordModal";
 
 export default function UserDropdown() {
+  const { locale, setLocale, t } = useLocale();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [changePasswordModal, setChangePasswordModal] = useState(false);
   const { user } = useApplicationContext();
@@ -58,7 +71,7 @@ export default function UserDropdown() {
           aria-label={"New: Light Mode - profile and theme settings"}
           className={"flex cursor-pointer items-center gap-2"}
         >
-          <Badge variant={"blueDark"}>New: Light Mode</Badge>
+          <Badge variant={"blueDark"}>{t("New: Light Mode")}</Badge>
           <UserAvatar size={"medium"} />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
@@ -112,7 +125,7 @@ export default function UserDropdown() {
             >
               <div className={"flex gap-3 items-center"}>
                 <KeyRound size={14} />
-                Change Password
+                {t("Change Password")}
               </div>
             </DropdownMenuItem>
           )}
@@ -120,7 +133,7 @@ export default function UserDropdown() {
           <DropdownMenuItem onClick={logout}>
             <div className={"flex gap-3 items-center"}>
               <LogOutIcon size={14} />
-              Log out
+              {t("Log out")}
             </div>
             <DropdownMenuShortcut className={"opacity-75"}>
               {isMac ? (
@@ -135,6 +148,21 @@ export default function UserDropdown() {
 
           <DropdownMenuSeparator />
 
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <LanguagesIcon size={14} className="mr-3" />
+              {t("Language")}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup value={locale} onValueChange={setLocale}>
+                {Object.entries(languages).map(([code, label]) => (
+                  <DropdownMenuRadioItem key={code} value={code}>
+                    {label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
           <DarkModeToggle />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -143,6 +171,7 @@ export default function UserDropdown() {
 }
 
 const ProfileSettingsDropdownItem = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useLocale();
   const { isMSPInTenantContext } = useMSP();
   const { permission } = usePermissions();
 
@@ -153,13 +182,14 @@ const ProfileSettingsDropdownItem = ({ onClick }: { onClick: () => void }) => {
     <DropdownMenuItem onClick={onClick}>
       <div className={"flex gap-3 items-center"}>
         <User2 size={14} />
-        Profile Settings
+        {t("Profile Settings")}
       </div>
     </DropdownMenuItem>
   );
 };
 
 const PlansAndBillingDropdownItem = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useLocale();
   const { permission } = usePermissions();
 
   const { isAccountWithMSPParent } = useMSP();
@@ -170,7 +200,7 @@ const PlansAndBillingDropdownItem = ({ onClick }: { onClick: () => void }) => {
       <DropdownMenuItem onClick={onClick}>
         <div className={"flex gap-3 items-center"}>
           <CreditCardIcon size={14} />
-          Plans & Billing
+          {t("Plans & Billing")}
         </div>
       </DropdownMenuItem>
     )

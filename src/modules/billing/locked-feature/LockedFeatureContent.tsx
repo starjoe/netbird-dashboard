@@ -7,6 +7,7 @@ import { PlanFeatureAvailability } from "@/cloud/cloud-hooks/useIsFeatureLocked"
 import { useTrial } from "@/cloud/cloud-hooks/useTrial";
 import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { PlanTier } from "@/interfaces/Subscription";
 import { LockedFeatureInfoCardProps } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { TrialOrUpgradeButton } from "@/modules/billing/trial/TrialOrUpgradeButton";
@@ -24,6 +25,7 @@ export const LockedFeatureContent = ({
   isCard = false,
   offerTrial = true,
 }: LockedFeatureInfoCardProps) => {
+  const { t } = useLocale();
   const { isMSPInTenantContext, isAccountWithMSPParent } = useMSP();
   const { isOwnerOrAdmin } = useLoggedInUser();
   const plan = PlanFeatureAvailability[feature];
@@ -41,7 +43,13 @@ export const LockedFeatureContent = ({
             size={isTooltip ? 12 : 14}
             className={cn("relative", isTooltip && "-top-[1px]")}
           />
-            { isNetBirdCloud()? (plan == "team" ? PLAN_TEXT.TEAM : PLAN_TEXT.BUSINESS) : PLAN_TEXT.ENTERPRISE }
+          {t(
+            isNetBirdCloud()
+              ? plan === "team"
+                ? PLAN_TEXT.TEAM
+                : PLAN_TEXT.BUSINESS
+              : PLAN_TEXT.ENTERPRISE,
+          )}
         </div>
         <div
           className={cn(
@@ -79,15 +87,28 @@ const AvailableOnPlanText = ({
   featureText: string;
   plan: PlanTier;
 }) => {
+  const { locale, t } = useLocale();
+  if (locale === "zh-CN") {
+    const planText = t(
+      plan === "team" ? "Team plan or higher" : "Business plan",
+    );
+    return t(
+      isNetBirdCloud()
+        ? "{feature} is available on the {plan}."
+        : "{feature} is available with a NetBird Enterprise commercial license, or on NetBird Cloud with the {plan}.",
+      { feature: t(featureText), plan: planText },
+    );
+  }
   const isOrAre = featureText.includes("Posture Checks") ? "are" : "is";
   const teamOrBusiness =
     plan == "team" ? "Team plan or higher. " : "Business plan. ";
   if (!isNetBirdCloud()) {
-      return (
+    return (
       <>
-        {featureText} {isOrAre} available with a NetBird Enterprise commercial license, or on NetBird Cloud with the {teamOrBusiness}
+        {featureText} {isOrAre} available with a NetBird Enterprise commercial
+        license, or on NetBird Cloud with the {teamOrBusiness}
       </>
-      )
+    );
   }
 
   return (
@@ -112,10 +133,7 @@ const UpgradeOrTrialText = ({
   const { isOwnerOrAdmin } = useLoggedInUser();
 
   if (!isNetBirdCloud()) {
-    return (
-      <>
-      </>
-    );
+    return <></>;
   }
 
   if (hasReseller) {

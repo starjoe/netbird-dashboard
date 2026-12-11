@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useUsers } from "@/contexts/UsersProvider";
 import { Group } from "@/interfaces/Group";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   trigger?: React.ReactNode;
@@ -34,6 +35,8 @@ export const SingleGroupSelector = ({
   align = "end",
   side = "top",
 }: Props) => {
+  const { t: translate } = useLocale();
+
   const [inputRef, { width }] = useElementSize<HTMLDivElement>();
   const [open, setOpen] = useState(false);
   const [filteredItems, search, setSearch] = useSearch(
@@ -73,14 +76,14 @@ export const SingleGroupSelector = ({
           <DropdownInput
             value={search}
             onChange={setSearch}
-            placeholder={"Search groups..."}
+            placeholder={translate("Search groups...")}
             hideEnterIcon={true}
           />
 
           {values.length == 0 && !search && (
             <div className={"max-w-xs mx-auto px-4"}>
               <DropdownInfoText>
-                {"Seems like you don't have any groups."}
+                {translate("Seems like you don't have any groups.")}
               </DropdownInfoText>
             </div>
           )}
@@ -88,8 +91,9 @@ export const SingleGroupSelector = ({
           {filteredItems.length == 0 && search != "" && (
             <div className={"max-w-xs mx-auto px-4"}>
               <DropdownInfoText>
-                There are no groups matching your search. Try another search
-                term.
+                {translate(
+                  "There are no groups matching your search. Try another search term.",
+                )}
               </DropdownInfoText>
             </div>
           )}

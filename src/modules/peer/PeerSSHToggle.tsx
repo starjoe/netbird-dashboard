@@ -33,8 +33,11 @@ import { Callout } from "@components/Callout";
 import { useDialog } from "@/contexts/DialogProvider";
 import InlineLink from "@components/InlineLink";
 import { isNetbirdSSHProtocolSupported } from "@utils/version";
+import { useLocale } from "@/i18n/locale";
 
 export const PeerSSHToggle = () => {
+  const { t: translate } = useLocale();
+
   const { permission } = usePermissions();
   const { peer, toggleSSH, setSSHInstructionsModal } = usePeer();
   const { data: policies } = useFetchApi<Policy[]>(
@@ -80,7 +83,7 @@ export const PeerSSHToggle = () => {
 
   const disableDashboardSSH = async () => {
     const choice = await confirm({
-      title: `Disable SSH Access?`,
+      title: translate("Disable SSH Access?"),
       description: (
         <div>
           Starting from NetBird v0.61.0, once SSH access is disabled, you cannot
@@ -92,13 +95,13 @@ export const PeerSSHToggle = () => {
             target={"_blank"}
             onClick={(e) => e.stopPropagation()}
           >
-            Learn more
+            {translate("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </div>
       ),
-      confirmText: "Disable",
-      cancelText: "Cancel",
+      confirmText: translate("Disable"),
+      cancelText: translate("Cancel"),
       type: "warning",
       maxWidthClass: "max-w-xl",
     });
@@ -130,7 +133,7 @@ export const PeerSSHToggle = () => {
           label={
             <>
               <TerminalSquare size={16} />
-              SSH Access
+              {translate("SSH Access")}
             </>
           }
           helpText={
@@ -143,7 +146,7 @@ export const PeerSSHToggle = () => {
   ) : (
     <div>
       <div className={"flex gap-2 items-center w-full"}>
-        <Label>SSH Access</Label>
+        <Label>{translate("SSH Access")}</Label>
       </div>
 
       <HelpText>
@@ -219,7 +222,7 @@ export const PeerSSHToggle = () => {
             variant={"secondary"}
             onClick={() => setSSHInstructionsModal(true)}
           >
-            Enable SSH Access <ArrowUpRightIcon size={14} />
+            {translate("Enable SSH Access")} <ArrowUpRightIcon size={14} />
           </Button>
         )}
 
@@ -281,7 +284,9 @@ export const PeerSSHToggle = () => {
             <Badge
               variant={"gray"}
               useHover={false}
-              className={"select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910 px-4"}
+              className={
+                "select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910 px-4"
+              }
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

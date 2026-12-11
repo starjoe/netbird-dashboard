@@ -28,6 +28,7 @@ import { useAnnouncement } from "@/contexts/AnnouncementProvider";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { headerHeight } from "@/layouts/Header";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { useMyAgentNetworkSetup } from "@/modules/agent-network/useMyAgentNetworkSetup";
@@ -302,6 +303,7 @@ export default function Navigation({
 
 const NetworkingItems = () => {
   const { permission } = usePermissions();
+  const {t}=useLocale();
   return (
     <>
       <SidebarItem
@@ -334,7 +336,7 @@ const NetworkingItems = () => {
         labelClassName={"pr-0"}
         label={
           <div className={"flex items-center gap-2"}>
-            Reverse Proxy
+            {t("Reverse Proxy")}
             <SmallBadge
               text={"Beta"}
               variant={"sky"}

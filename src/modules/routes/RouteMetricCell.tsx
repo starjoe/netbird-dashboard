@@ -1,5 +1,6 @@
 import FullTooltip from "@components/FullTooltip";
 import { ArrowUpDown, InfoIcon } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   metric?: number;
@@ -9,13 +10,15 @@ export default function RouteMetricCell({
   metric,
   useHoverStyle = true,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   return (
     <FullTooltip
       hoverButton={useHoverStyle}
       isAction={true}
       content={
         <div className={"text-xs max-w-xs flex gap-2 items-center"}>
-          <div>Lower metrics have higher priority.</div>
+          <div>{t("Lower metrics have higher priority.")}</div>
         </div>
       }
     >

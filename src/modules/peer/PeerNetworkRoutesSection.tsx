@@ -9,6 +9,7 @@ import AddRouteDropdownButton from "@/modules/peer/AddRouteDropdownButton";
 import usePeerRoutes from "@/modules/peer/usePeerRoutes";
 import InlineLink from "@components/InlineLink";
 import { ExternalLinkIcon } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 const PeerRoutesTable = lazy(() => import("@/modules/peer/PeerRoutesTable"));
 
@@ -17,6 +18,8 @@ type Props = {
 };
 
 export const PeerNetworkRoutesSection = ({ peer }: Props) => {
+  const { t } = useLocale();
+
   const { peerRoutes, isLoading } = usePeerRoutes({ peer });
   const exitNodeInfo = useHasExitNodes(peer);
 
@@ -34,7 +37,7 @@ export const PeerNetworkRoutesSection = ({ peer }: Props) => {
                 }
                 target={"_blank"}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>

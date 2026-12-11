@@ -20,6 +20,7 @@ import * as React from "react";
 import { useMemo } from "react";
 import Skeleton from "react-loading-skeleton";
 import { Network, NetworkResource } from "@/interfaces/Network";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -73,6 +74,8 @@ export const GlobalSearchModal = ({ open, setOpen }: Props) => {
 };
 
 const GlobalSearchModalContent = ({ open, setOpen }: Props) => {
+  const { t } = useLocale();
+
   const router = useRouter();
 
   const { data: networks, isLoading: isNetworksLoading } = useFetchApi<
@@ -187,9 +190,9 @@ const GlobalSearchModalContent = ({ open, setOpen }: Props) => {
                 return (
                   <div className={"text-xs text-nb-gray-400 px-4 py-2"}>
                     {item.type === SearchType.Network &&
-                      `Networks (${networksCount})`}
+                      t("Networks ({value})", { value: networksCount })}
                     {item.type === SearchType.NetworkResource &&
-                      `Resources (${resourcesCount})`}
+                      t("Resources ({value})", { value: resourcesCount })}
                   </div>
                 );
               }}
@@ -234,7 +237,7 @@ const GlobalSearchModalContent = ({ open, setOpen }: Props) => {
                               size={12}
                               className={"relative -top-[1px]"}
                             />
-                            {item.data?.resources?.length} Resource(s)
+                            {item.data?.resources?.length} {t("Resource(s)")}
                           </div>
                         </div>
                       )}
@@ -285,6 +288,8 @@ const ResourceIcon = ({ type }: { type: NetworkResource["type"] }) => {
 };
 
 const BlankState = () => {
+  const { t } = useLocale();
+
   return (
     <div className={"flex items-center justify-center pb-8"}>
       <div className={"text-center"}>
@@ -313,11 +318,11 @@ const BlankState = () => {
         </div>
 
         <div className={"text-nb-gray-100 mb-1"}>
-          Search for Networks and Resources
+          {t("Search for Networks and Resources")}
         </div>
         <div className={"text-sm text-nb-gray-350 font-light"}>
-          Quickly find networks and associated resources. <br />
-          Start typing to search by name, description or address.
+          {t("Quickly find networks and associated resources.")} <br />
+          {t("Start typing to search by name, description or address.")}
         </div>
       </div>
     </div>
@@ -325,6 +330,8 @@ const BlankState = () => {
 };
 
 const NotFoundState = () => {
+  const { t: translate } = useLocale();
+
   return (
     <div className={"flex items-center justify-center pb-8"}>
       <div className={"text-center"}>
@@ -339,10 +346,12 @@ const NotFoundState = () => {
         </div>
 
         <div className={"text-nb-gray-100 mb-1"}>
-          Could not find any results
+          {translate("Could not find any results")}
         </div>
         <div className={"text-sm text-nb-gray-350 font-light max-w-xs"}>
-          {`We couldn't find any results. Please try a different search term.`}
+          {translate(
+            "We couldn't find any results. Please try a different search term.",
+          )}
         </div>
       </div>
     </div>
@@ -360,6 +369,8 @@ const LoadingState = () => {
 };
 
 const KeyboardShortcutsFooter = () => {
+  const { t: translate } = useLocale();
+
   return (
     <div
       className={
@@ -373,19 +384,19 @@ const KeyboardShortcutsFooter = () => {
         <Kbd variant={"darker"}>
           <ArrowDownIcon size={12} />
         </Kbd>
-        <div className={"ml-1"}>Navigate</div>
+        <div className={"ml-1"}>{translate("Navigate")}</div>
       </div>
       <div className={"flex items-center gap-1.5"}>
         <Kbd variant={"darker"}>
           <CornerDownLeft size={12} />
         </Kbd>
-        <div className={"ml-1"}>Open</div>
+        <div className={"ml-1"}>{translate("Open")}</div>
       </div>
       <div className={"flex items-center gap-1.5"}>
         <Kbd variant={"darker"} className={"text-[0.65rem] font-medium"}>
           esc
         </Kbd>
-        <div className={"ml-1"}>Close</div>
+        <div className={"ml-1"}>{translate("Close")}</div>
       </div>
     </div>
   );

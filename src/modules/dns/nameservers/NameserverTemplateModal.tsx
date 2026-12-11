@@ -10,6 +10,7 @@ import Quad9Logo from "@/assets/nameservers/quad9.svg";
 import { Group } from "@/interfaces/Group";
 import { NameserverGroup, NameserverPresets } from "@/interfaces/Nameserver";
 import NameserverModal from "@/modules/dns/nameservers/NameserverModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;
@@ -63,6 +64,8 @@ type ModalProps = {
 export function NameserverTemplateModalContent({
   onePresetSelection,
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   return (
     <ModalContent maxWidthClass={"max-w-xl"} showClose={true}>
       <div className={"px-8 py-3 flex flex-col gap-6 mt-4"}>
@@ -71,9 +74,9 @@ export function NameserverTemplateModalContent({
             onClick={() => onePresetSelection(NameserverPresets.Google)}
             src={GoogleLogo}
             title={"Google DNS"}
-            description={
-              "A free, global DNS resolution service by Google that implements a number of security, performance, and compliance improvements."
-            }
+            description={t(
+              "A free, global DNS resolution service by Google that implements a number of security, performance, and compliance improvements.",
+            )}
             href={"https://developers.google.com/speed/public-dns"}
             data-testid="nameserver-preset-google"
           />
@@ -81,9 +84,9 @@ export function NameserverTemplateModalContent({
             onClick={() => onePresetSelection(NameserverPresets.Cloudflare)}
             src={CloudflareLogo}
             title={"Cloudflare DNS"}
-            description={
-              "Enterprise-grade DNS service that offers the fastest response time, unparalleled redundancy, and advanced security with built-in DDoS mitigation and DNSSEC."
-            }
+            description={t(
+              "Enterprise-grade DNS service that offers the fastest response time, unparalleled redundancy, and advanced security with built-in DDoS mitigation and DNSSEC.",
+            )}
             href={"https://www.cloudflare.com/learning/dns/what-is-1.1.1.1/"}
             data-testid="nameserver-preset-cloudflare"
           />
@@ -91,19 +94,19 @@ export function NameserverTemplateModalContent({
             onClick={() => onePresetSelection(NameserverPresets.Quad9)}
             src={Quad9Logo}
             title={"Quad9 DNS"}
-            description={
-              "The Quad9 DNS service is operated by the Swiss-based Quad9 Foundation, whose mission is to provide a safer and more robust Internet for everyone."
-            }
+            description={t(
+              "The Quad9 DNS service is operated by the Swiss-based Quad9 Foundation, whose mission is to provide a safer and more robust Internet for everyone.",
+            )}
             href={"https://quad9.net/"}
             data-testid="nameserver-preset-quad9"
           />
           <NameserverTemplate
             onClick={() => onePresetSelection(NameserverPresets.Default)}
             icon={<GlobeIcon size={30} className={"text-netbird"} />}
-            title={"Custom DNS"}
-            description={
-              "Use custom nameservers to resolve domains in your network. You can either use a public DNS or your own nameservers."
-            }
+            title={t("Custom DNS")}
+            description={t(
+              "Use custom nameservers to resolve domains in your network. You can either use a public DNS or your own nameservers.",
+            )}
             data-testid="nameserver-preset-custom"
           />
         </div>
@@ -131,6 +134,8 @@ function NameserverTemplate({
   hrefTitle?: string;
   "data-testid"?: string;
 }>) {
+  const { t } = useLocale();
+
   return (
     <button
       className={
@@ -165,7 +170,7 @@ function NameserverTemplate({
                 e.stopPropagation();
               }}
             >
-              {hrefTitle || "Learn more"}
+              {hrefTitle || t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </div>

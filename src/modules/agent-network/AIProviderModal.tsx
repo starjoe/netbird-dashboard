@@ -58,6 +58,7 @@ import {
 import { useBootstrapCluster } from "@/modules/agent-network/useBootstrapCluster";
 import { useDiscoveredModels } from "@/modules/agent-network/useDiscoveredModels";
 import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
+import { useLocale } from "@/i18n/locale";
 
 // EXTRA_HEADER_UI owns the dashboard copy for catalog-declared extra
 // headers, keyed by ExtraHeader.name. Backend declares only the wire
@@ -207,6 +208,8 @@ export default function AIProviderModal({
   onDraftSubmit,
   takenNames,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const {
     providers,
     addProvider,
@@ -1014,7 +1017,7 @@ export default function AIProviderModal({
                                 }
                                 target={"_blank"}
                               >
-                                Learn more
+                                {translate("Learn more")}
                                 <ExternalLinkIcon size={12} />
                               </InlineLink>
                             </>
@@ -1599,7 +1602,7 @@ export default function AIProviderModal({
                         "text-xs font-mono text-nb-gray-100 bg-nb-gray-900/60 rounded px-1.5 py-0.5"
                       }
                     >
-                      user
+                      {translate("user")}
                     </code>{" "}
                     field — that&apos;s the OpenAI-standard field OpenRouter
                     consults for per-user analytics. The proxy overwrites any
@@ -1756,7 +1759,7 @@ export default function AIProviderModal({
         <ModalFooter className={"items-center"}>
           <div className={"w-full"}>
             <Paragraph className={"text-sm mt-auto"}>
-              Learn more about
+              {translate("Learn more about")}
               <InlineLink
                 href={"https://docs.netbird.io/agent-network/providers"}
                 target={"_blank"}
@@ -1775,7 +1778,7 @@ export default function AIProviderModal({
                     onClick={handleClose}
                     disabled={saveInFlight}
                   >
-                    Cancel
+                    {translate("Cancel")}
                   </Button>
                 </ModalClose>
                 <Button
@@ -1784,7 +1787,7 @@ export default function AIProviderModal({
                   disabled={!canContinueFromProvider}
                   data-testid={"agent-network-provider-continue"}
                 >
-                  Continue
+                  {translate("Continue")}
                 </Button>
               </>
             )}
@@ -1795,7 +1798,7 @@ export default function AIProviderModal({
                   onClick={() => setTab("provider")}
                   disabled={saveInFlight}
                 >
-                  Back
+                  {translate("Back")}
                 </Button>
                 {showMappings ? (
                   <Button
@@ -1804,7 +1807,7 @@ export default function AIProviderModal({
                     disabled={!canContinueFromProvider}
                     data-testid={"agent-network-provider-continue"}
                   >
-                    Continue
+                    {translate("Continue")}
                   </Button>
                 ) : (
                   <Button
@@ -1825,7 +1828,7 @@ export default function AIProviderModal({
                   onClick={() => setTab("models")}
                   disabled={saveInFlight}
                 >
-                  Back
+                  {translate("Back")}
                 </Button>
                 <Button
                   variant={"primary"}

@@ -20,6 +20,7 @@ import { PeerOSCell } from "@/modules/peers/PeerOSCell";
 import UserNameCell from "@/modules/users/table-cells/UserNameCell";
 import UserRoleCell from "@/modules/users/table-cells/UserRoleCell";
 import UserStatusCell from "@/modules/users/table-cells/UserStatusCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   group: Group;
@@ -73,6 +74,8 @@ export const AssignUserToGroupModalContent = ({
   showClose = true,
   buttonText = "Assign Users",
 }: ContentProps) => {
+  const { t: translate } = useLocale();
+
   const { data: users, isLoading } = useFetchApi<User[]>(
     "/users?service_user=false",
   );
@@ -103,7 +106,7 @@ export const AssignUserToGroupModalContent = ({
         rowSelection={selectedRows}
         setRowSelection={setSelectedRows}
         onRowClick={(row) => row.toggleSelected()}
-        text={"Users"}
+        text={translate("Users")}
         resetRowSelectionOnSearch={false}
         uniqueKey={group?.id ?? group?.name}
         sorting={sorting}
@@ -113,17 +116,17 @@ export const AssignUserToGroupModalContent = ({
         data={data}
         isLoading={isLoading}
         tableCellClassName={"!py-1 scale-[95%]"}
-        searchPlaceholder={"Search by name, email or role..."}
+        searchPlaceholder={translate("Search by name, email or role...")}
         searchClassName={"w-[350px]"}
         minimal={false}
         columnVisibility={{}}
         getStartedCard={
           <NoResultsCard
             className={"mb-8"}
-            title={"You don't have any users to assign"}
-            description={
-              "In order to assign users to this group you need to have at least one user that is not already part of this group."
-            }
+            title={translate("You don't have any users to assign")}
+            description={translate(
+              "In order to assign users to this group you need to have at least one user that is not already part of this group.",
+            )}
             icon={<TeamIcon className={"fill-nb-gray-200"} size={14} />}
           />
         }
@@ -135,7 +138,7 @@ export const AssignUserToGroupModalContent = ({
                   <span className={"text-netbird font-medium"}>
                     {Object.keys(selectedRows).length}
                   </span>{" "}
-                  User(s) selected
+                  {translate("User(s) selected")}
                 </div>
               )}
             </div>

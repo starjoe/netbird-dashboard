@@ -40,6 +40,7 @@ import NameserverDistributionGroupsCell from "@/modules/dns/nameservers/table/Na
 import NameserverMatchDomainsCell from "@/modules/dns/nameservers/table/NameserverMatchDomainsCell";
 import NameserverNameCell from "@/modules/dns/nameservers/table/NameserverNameCell";
 import NameserverNameserversCell from "@/modules/dns/nameservers/table/NameserverNameserversCell";
+import { useLocale } from "@/i18n/locale";
 
 export const NameserverGroupTableColumns: ColumnDef<NameserverGroup>[] = [
   {
@@ -93,8 +94,7 @@ export const NameserverGroupTableColumns: ColumnDef<NameserverGroup>[] = [
   {
     id: "group_names_filter",
     accessorFn: (row) =>
-      ((row as NameserverGroup & { _group_names?: string[] })._group_names) ??
-      [],
+      (row as NameserverGroup & { _group_names?: string[] })._group_names ?? [],
     filterFn: "arrIncludesSome",
   },
   {
@@ -119,6 +119,8 @@ export default function NameserverGroupTable({
   isGroupPage,
   distributionGroups,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const { permission } = usePermissions();
@@ -162,18 +164,22 @@ export default function NameserverGroupTable({
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Inactive", dotClass: "bg-nb-gray-700" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: translate("Active"), dotClass: "bg-green-500" },
+      {
+        value: false,
+        label: translate("Inactive"),
+        dotClass: "bg-nb-gray-700",
+      },
     ],
-    [],
+    [translate],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "enabled",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -187,7 +193,7 @@ export default function NameserverGroupTable({
       },
       {
         id: "group_names_filter",
-        label: "Groups",
+        label: translate("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -199,7 +205,7 @@ export default function NameserverGroupTable({
         formatChip: (v) => formatGroupsChip(v as string[] | undefined),
       },
     ],
-    [statusOptions, tableGroups],
+    [translate, statusOptions, tableGroups],
   );
 
   return (
@@ -215,7 +221,7 @@ export default function NameserverGroupTable({
       <DataTable
         headingTarget={headingTarget}
         isLoading={isLoading}
-        text={"Network Routes"}
+        text={translate("Network Routes")}
         sorting={sorting}
         setSorting={setSorting}
         wrapperComponent={isGroupPage ? Card : undefined}
@@ -245,16 +251,20 @@ export default function NameserverGroupTable({
         }}
         columns={NameserverGroupTableColumns}
         data={nameserverGroupsWithNames}
-        searchPlaceholder={"Search by name, domains or nameservers..."}
+        searchPlaceholder={translate(
+          "Search by name, domains or nameservers...",
+        )}
         getStartedCard={
           isGroupPage ? (
             <NoResults
               icon={<DNSIcon className={"fill-nb-gray-200"} size={20} />}
               className={"py-4"}
-              title={"This group is not used within any nameservers yet"}
-              description={
-                "Assign this group as a distribution group in your nameservers to see them listed here."
-              }
+              title={translate(
+                "This group is not used within any nameservers yet",
+              )}
+              description={translate(
+                "Assign this group as a distribution group in your nameservers to see them listed here.",
+              )}
             >
               <NameserverTemplateModal distributionGroups={distributionGroups}>
                 <Button
@@ -263,7 +273,7 @@ export default function NameserverGroupTable({
                   disabled={!permission.nameservers.create}
                 >
                   <PlusCircle size={16} />
-                  Add Nameserver
+                  {translate("Add Nameserver")}
                 </Button>
               </NameserverTemplateModal>
             </NoResults>
@@ -276,10 +286,10 @@ export default function NameserverGroupTable({
                   size={"large"}
                 />
               }
-              title={"Create Nameserver"}
-              description={
-                "It looks like you don't have any nameservers. Get started by adding one to your network. Select a predefined or add your custom nameservers."
-              }
+              title={translate("Create Nameserver")}
+              description={translate(
+                "It looks like you don't have any nameservers. Get started by adding one to your network. Select a predefined or add your custom nameservers.",
+              )}
               button={
                 <div className={"flex flex-col"}>
                   <div>
@@ -293,7 +303,7 @@ export default function NameserverGroupTable({
                         data-testid="open-add-nameserver"
                       >
                         <PlusCircle size={16} />
-                        Add Nameserver
+                        {translate("Add Nameserver")}
                       </Button>
                     </NameserverTemplateModal>
                   </div>
@@ -301,7 +311,7 @@ export default function NameserverGroupTable({
               }
               learnMore={
                 <>
-                  Learn more about
+                  {translate("Learn more about")}
                   <InlineLink
                     href={
                       "https://docs.netbird.io/how-to/manage-dns-in-your-network"
@@ -327,7 +337,7 @@ export default function NameserverGroupTable({
                   data-testid="open-add-nameserver"
                 >
                   <PlusCircle size={16} />
-                  Add Nameserver
+                  {translate("Add Nameserver")}
                 </Button>
               </NameserverTemplateModal>
             )}

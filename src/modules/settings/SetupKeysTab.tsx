@@ -10,12 +10,15 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { SetupKey } from "@/interfaces/SetupKey";
+import { useLocale } from "@/i18n/locale";
 
 const SetupKeysTable = lazy(
   () => import("@/modules/setup-keys/SetupKeysTable"),
 );
 
 export default function SetupKeysTab() {
+  const { t } = useLocale();
+
   const { data: setupKeys, isLoading } = useFetchApi<SetupKey[]>("/setup-keys");
   const { permission } = usePermissions();
   const { groups } = useGroups();
@@ -37,17 +40,18 @@ export default function SetupKeysTab() {
   return (
     <Tabs.Content value={"setup-keys"} className={"w-full"}>
       <div className={"p-default py-6"}>
-        <h1 className={"mt-0"}>Setup Keys</h1>
+        <h1 className={"mt-0"}>{t("Setup Keys")}</h1>
         <Paragraph>
-          Setup keys are pre-authentication keys that allow to register new
-          machines in your network.{" "}
+          {t(
+            "Setup keys are pre-authentication keys that allow to register new machines in your network.",
+          )}{" "}
           <InlineLink
             href={
               "https://docs.netbird.io/how-to/register-machines-using-setup-keys"
             }
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

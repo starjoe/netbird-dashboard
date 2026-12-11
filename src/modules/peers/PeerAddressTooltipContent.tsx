@@ -6,11 +6,14 @@ import { useMemo } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useCountries } from "@/contexts/CountryProvider";
 import { Peer } from "@/interfaces/Peer";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   peer: Peer;
 };
 export const PeerAddressTooltipContent = ({ peer }: Props) => {
+  const { t } = useLocale();
+
   const { isLoading, getRegionByPeer } = useCountries();
 
   const countryText = useMemo(() => {
@@ -68,7 +71,7 @@ export const PeerAddressTooltipContent = ({ peer }: Props) => {
       />
       <ListItem
         icon={<GlobeIcon size={14} />}
-        label={"Domain"}
+        label={t("Domain")}
         className={
           peer?.extra_dns_labels && peer.extra_dns_labels.length > 0
             ? "items-start"
@@ -101,14 +104,14 @@ export const PeerAddressTooltipContent = ({ peer }: Props) => {
       />
       <ListItem
         icon={<FlagIcon size={14} />}
-        label={"Region"}
+        label={t("Region")}
         value={
           isLoading && !countryText ? (
             <Skeleton width={100} />
           ) : (
             <CopyToClipboardText
               iconAlignment={"right"}
-              message={"Region has been copied to your clipboard"}
+              message={t("Region has been copied to your clipboard")}
               alwaysShowIcon={true}
             >
               {countryText}

@@ -22,6 +22,7 @@ import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerLastSeenCell from "@/modules/peers/PeerLastSeenCell";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   peers?: Peer[];
@@ -98,6 +99,8 @@ export default function MinimalPeersTable({
   onRowClick,
   getStartedCard,
 }: Props) {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const { permission } = usePermissions();
 
@@ -132,7 +135,7 @@ export default function MinimalPeersTable({
       showSearchAndFilters={true}
       inset={false}
       tableClassName={"mt-0"}
-      text={"Peers"}
+      text={t("Peers")}
       columns={columns}
       keepStateInLocalStorage={false}
       data={peers}
@@ -182,7 +185,7 @@ export default function MinimalPeersTable({
                   : "secondary"
               }
             >
-              All
+              {t("All")}
             </ButtonGroup.Button>
             <ButtonGroup.Button
               onClick={() => {
@@ -201,7 +204,7 @@ export default function MinimalPeersTable({
                   : "secondary"
               }
             >
-              Online
+              {t("Online")}
             </ButtonGroup.Button>
             <ButtonGroup.Button
               onClick={() => {
@@ -220,7 +223,7 @@ export default function MinimalPeersTable({
                   : "secondary"
               }
             >
-              Offline
+              {t("Offline")}
             </ButtonGroup.Button>
           </ButtonGroup>
 

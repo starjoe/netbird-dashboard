@@ -5,12 +5,15 @@ import { FileKey2Icon } from "lucide-react";
 import * as React from "react";
 import { CertificateCheck } from "@/interfaces/PostureCheck";
 import { useCertificateFingerprints } from "@/modules/posture-checks/helper/CertificateHelper";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   check?: CertificateCheck;
   children?: React.ReactNode;
 };
 export const CertificateTooltip = ({ check, children }: Props) => {
+  const { t } = useLocale();
+
   const fingerprints = useCertificateFingerprints(check?.ca_certificates ?? []);
 
   return check ? (
@@ -26,8 +29,12 @@ export const CertificateTooltip = ({ check, children }: Props) => {
         >
           <div className={"px-4 pt-3"}>
             <span>
-              <span className={"text-green-500 font-semibold"}>Allow only</span>{" "}
-              peers holding a certificate issued by one of the following CAs
+              <span className={"text-green-500 font-semibold"}>
+                {t("Allow only")}
+              </span>{" "}
+              {t(
+                "peers holding a certificate issued by one of the following CAs",
+              )}
             </span>
           </div>
 
@@ -55,7 +62,7 @@ export const CertificateTooltip = ({ check, children }: Props) => {
                     >
                       {fingerprint
                         ? `SHA-256 ${fingerprint}`
-                        : `CA certificate ${index + 1}`}
+                        : t("CA certificate {value}", { value: index + 1 })}
                     </span>
                   </Badge>
                 );

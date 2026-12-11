@@ -6,12 +6,15 @@ import { ExternalLinkIcon, HelpCircle } from "lucide-react";
 import React from "react";
 import { User } from "@/interfaces/User";
 import { useAccount } from "@/modules/account/useAccount";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   user: User;
 };
 
 export default function UserStatusCell({ user }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const account = useAccount();
   const status = user.status;
   const isPendingApproval = user.pending_approval;
@@ -20,21 +23,21 @@ export default function UserStatusCell({ user }: Readonly<Props>) {
 
   const getStatusDisplay = () => {
     if (isLocalAuthDisabled) {
-      return { text: "Disabled", color: "bg-gray-400" };
+      return { text: t("Disabled"), color: "bg-gray-400" };
     }
     if (isPendingApproval) {
-      return { text: "Pending", color: "bg-netbird" };
+      return { text: t("Pending"), color: "bg-netbird" };
     }
     if (status === "blocked") {
-      return { text: "Blocked", color: "bg-red-500" };
+      return { text: t("Blocked"), color: "bg-red-500" };
     }
     if (status === "invited") {
-      return { text: "Invited", color: "bg-yellow-400" };
+      return { text: t("Invited"), color: "bg-yellow-400" };
     }
     if (status === "active") {
-      return { text: "Active", color: "bg-green-500" };
+      return { text: t("Active"), color: "bg-green-500" };
     }
-    return { text: status || "Unknown", color: "bg-gray-400" };
+    return { text: status || t("Unknown"), color: "bg-gray-400" };
   };
 
   const isInvitedOnCloud = status === "invited" && isNetBirdCloud();
@@ -42,8 +45,9 @@ export default function UserStatusCell({ user }: Readonly<Props>) {
   const tooltipContent = isLocalAuthDisabled ? (
     <div className={"max-w-xs text-xs flex flex-col gap-2"}>
       <div>
-        Local authentication is disabled. This user can no longer log in. Use
-        your IdP for authentication.
+        {t(
+          "Local authentication is disabled. This user can no longer log in. Use your IdP for authentication.",
+        )}
       </div>
       <div>
         <InlineLink
@@ -52,15 +56,16 @@ export default function UserStatusCell({ user }: Readonly<Props>) {
           }
           target={"_blank"}
         >
-          Learn more <ExternalLinkIcon size={12} />
+          {t("Learn more")} <ExternalLinkIcon size={12} />
         </InlineLink>
       </div>
     </div>
   ) : isInvitedOnCloud ? (
     <div className={"max-w-xs text-xs flex flex-col gap-2"}>
       <div>
-        This user was invited but has not accepted the invitation yet. Use the
-        Resend button to send another invitation email.
+        {t(
+          "This user was invited but has not accepted the invitation yet. Use the Resend button to send another invitation email.",
+        )}
       </div>
     </div>
   ) : (
@@ -72,14 +77,17 @@ export default function UserStatusCell({ user }: Readonly<Props>) {
           {"'User Approval Required'"}
         </span>{" "}
         in{" "}
-        <InlineLink href={"/settings?tab=authentication"}>Settings</InlineLink>.
+        <InlineLink href={"/settings?tab=authentication"}>
+          {t("Settings")}
+        </InlineLink>
+        .
       </div>
       <div>
         <InlineLink
           href={"https://docs.netbird.io/how-to/approve-users"}
           target={"_blank"}
         >
-          Learn more <ExternalLinkIcon size={12} />
+          {t("Learn more")} <ExternalLinkIcon size={12} />
         </InlineLink>
       </div>
     </div>

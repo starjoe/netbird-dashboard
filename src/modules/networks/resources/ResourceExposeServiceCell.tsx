@@ -11,12 +11,15 @@ import { useNetworksContext } from "@/modules/networks/NetworkProvider";
 import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import Badge from "@components/Badge";
 import { CirclePlusIcon } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   resource: NetworkResource;
 };
 
 export const ResourceExposeServiceCell = ({ resource }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { openModal, reverseProxies } = useReverseProxies();
   const { network } = useNetworksContext();
@@ -39,7 +42,9 @@ export const ResourceExposeServiceCell = ({ resource }: Props) => {
         <Badge
           variant={"gray"}
           useHover={false}
-          className={"select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910 cursor-pointer"}
+          className={
+            "select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910 cursor-pointer"
+          }
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -73,7 +78,7 @@ export const ResourceExposeServiceCell = ({ resource }: Props) => {
         disabled={!permission.services?.create}
       >
         <CirclePlusIcon size={12} />
-        Expose
+        {t("Expose")}
       </Button>
     </div>
   );

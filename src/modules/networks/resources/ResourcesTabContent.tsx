@@ -8,6 +8,7 @@ import ResourcesTable from "@/modules/networks/resources/ResourcesTable";
 import Paragraph from "@components/Paragraph";
 import InlineLink from "@components/InlineLink";
 import { ExternalLinkIcon } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 type ResourcesSectionProps = {
   data?: NetworkResource[];
@@ -18,17 +19,21 @@ export const ResourcesTabContent = ({
   data,
   isLoading,
 }: ResourcesSectionProps) => {
+  const { t } = useLocale();
+
   return (
     <div className={"px-8"}>
       <div className={"flex justify-between items-center mb-5"}>
         <div>
           <Paragraph>
-            Add resources to this network to control what peers can access.{" "}
+            {t(
+              "Add resources to this network to control what peers can access.",
+            )}{" "}
             <InlineLink
               href={"https://docs.netbird.io/how-to/networks#resources"}
               target={"_blank"}
             >
-              Learn more
+              {t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>

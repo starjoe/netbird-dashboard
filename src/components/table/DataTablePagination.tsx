@@ -7,6 +7,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
@@ -21,6 +22,7 @@ export function DataTablePagination<TData>({
   paginationPadding = "px-8 py-8",
   totalRecords,
 }: DataTablePaginationProps<TData>) {
+  const { t, rich } = useLocale();
   const rowsPerPage = table.getState().pagination.pageSize;
   const currentPage = table.getState().pagination.pageIndex + 1;
   const pageCount = table.getPageCount();
@@ -39,12 +41,19 @@ export function DataTablePagination<TData>({
         className={cn("flex items-center justify-between", paginationPadding)}
       >
         <div className="text-nb-gray-400">
-          Showing{" "}
-          <span className={"font-medium text-nb-gray-100 dark:text-white"}>
-            {showingFrom} to {showingTo}
-          </span>{" "}
-          of <span className={"font-medium text-nb-gray-100 dark:text-white"}>{totalRows}</span>{" "}
-          {text}
+          {rich("Showing {range} of {total} {items}", {
+            range: (
+              <span className={"font-medium text-nb-gray-100 dark:text-white"}>
+                {t("{from} to {to}", { from: showingFrom, to: showingTo })}
+              </span>
+            ),
+            total: (
+              <span className={"font-medium text-nb-gray-100 dark:text-white"}>
+                {totalRows}
+              </span>
+            ),
+            items: t(text),
+          })}
         </div>
         {pageCount > 1 && (
           <div className={"flex items-center gap-3"}>
@@ -53,29 +62,36 @@ export function DataTablePagination<TData>({
                 <ButtonGroup.Button
                   onClick={() => table.setPageIndex(0)}
                   disabled={!table.getCanPreviousPage()}
+                  aria-label={t("First page")}
                 >
                   <ChevronsLeft size={16} />
                 </ButtonGroup.Button>
                 <ButtonGroup.Button
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
+                  aria-label={t("Previous page")}
                 >
                   <ChevronLeft size={18} />
                 </ButtonGroup.Button>
                 <ButtonGroup.Button>
                   <div>
-                    {currentPage} of {pageCount}
+                    {t("{current} of {total}", {
+                      current: currentPage,
+                      total: pageCount,
+                    })}
                   </div>
                 </ButtonGroup.Button>
                 <ButtonGroup.Button
                   onClick={() => table.nextPage()}
                   disabled={!table.getCanNextPage()}
+                  aria-label={t("Next page")}
                 >
                   <ChevronRight size={18} />
                 </ButtonGroup.Button>
                 <ButtonGroup.Button
                   onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                   disabled={!table.getCanNextPage()}
+                  aria-label={t("Last page")}
                 >
                   <ChevronsRight size={18} />
                 </ButtonGroup.Button>

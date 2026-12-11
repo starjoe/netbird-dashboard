@@ -14,8 +14,11 @@ import PageContainer from "@/layouts/PageContainer";
 import ReverseProxyEventsTable from "@/modules/reverse-proxy/events/ReverseProxyEventsTable";
 import { usePortalElement } from "@hooks/usePortalElement";
 import { REVERSE_PROXY_EVENTS_DOCS_LINK } from "@/interfaces/ReverseProxy";
+import { useLocale } from "@/i18n/locale";
 
 export default function ProxyLogsPage() {
+  const { t } = useLocale();
+
   const linkedSearch = useSearchParams().get("search") ?? "";
   const { permission } = usePermissions();
   const { ref: headingRef, portalTarget } =
@@ -34,13 +37,14 @@ export default function ProxyLogsPage() {
   return (
     <PageContainer>
       <div className="p-default py-6">
-        <h1 ref={headingRef}>Access Logs</h1>
+        <h1 ref={headingRef}>{t("Access Logs")}</h1>
 
         <Paragraph>
-          View access logs for your reverse proxy services, including allowed
-          and denied requests.{" "}
+          {t(
+            "View access logs for your reverse proxy services, including allowed and denied requests.",
+          )}{" "}
           <InlineLink href={REVERSE_PROXY_EVENTS_DOCS_LINK} target="_blank">
-            Learn more <ExternalLinkIcon size={12} />
+            {t("Learn more")} <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>
       </div>

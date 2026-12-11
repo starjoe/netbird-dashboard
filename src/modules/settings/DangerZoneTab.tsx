@@ -9,6 +9,7 @@ import { useAuthService } from "@/cloud/cloud-hooks/useAuthService";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { Account } from "@/interfaces/Account";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;
@@ -16,6 +17,8 @@ type Props = {
 const config = loadConfig();
 
 export default function DangerZoneTab({ account }: Props) {
+  const { t } = useLocale();
+
   const { deleteAccount: deleteAuthServiceData } = useAuthService();
   const { confirm } = useDialog();
   const deleteRequest = useApiCall<Account>("/accounts/" + account.id);
@@ -42,20 +45,21 @@ export default function DangerZoneTab({ account }: Props) {
     });
 
     notify({
-      title: "Delete NetBird account",
-      description: "NetBird account was successfully deleted.",
+      title: t("Delete NetBird account"),
+      description: t("NetBird account was successfully deleted."),
       promise: deletePromise,
-      loadingMessage: "Deleting the account...",
+      loadingMessage: t("Deleting the account..."),
     });
   };
 
   const handleConfirm = async () => {
     const choice = await confirm({
-      title: "Delete NetBird account",
-      description:
+      title: t("Delete NetBird account"),
+      description: t(
         "Are you sure you want to delete your NetBird account? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -65,7 +69,7 @@ export default function DangerZoneTab({ account }: Props) {
   return (
     <Tabs.Content value={"danger-zone"}>
       <div className={"p-default py-6"}>
-        <h1 className={"mt-0"}>Danger Zone</h1>
+        <h1 className={"mt-0"}>{t("Danger Zone")}</h1>
         <div className={"gap-6 mt-6 max-w-lg"}>
           <Card
             className={
@@ -73,18 +77,21 @@ export default function DangerZoneTab({ account }: Props) {
             }
           >
             <div className={"px-8 py-6"}>
-              <p className={"text-xl font-medium mb-2 !text-red-900 dark:!text-red-50"}>
-                Delete NetBird account
+              <p
+                className={
+                  "text-xl font-medium mb-2 !text-red-900 dark:!text-red-50"
+                }
+              >
+                {t("Delete NetBird account")}
               </p>
               <p className={"!text-red-900/80 dark:!text-red-50/80"}>
-                Before proceeding to delete your Netbird account, please be
-                aware that this action is irreversible. Once your account is
-                deleted, you will permanently lose access to all associated
-                data, including your peers, users, groups, policies, and routes.
+                {t(
+                  "Before proceeding to delete your Netbird account, please be aware that this action is irreversible. Once your account is deleted, you will permanently lose access to all associated data, including your peers, users, groups, policies, and routes.",
+                )}
               </p>
               <div className={"mt-6"}>
                 <Button variant={"danger"} onClick={handleConfirm} size={"xs"}>
-                  Delete Account
+                  {t("Delete Account")}
                 </Button>
               </div>
             </div>

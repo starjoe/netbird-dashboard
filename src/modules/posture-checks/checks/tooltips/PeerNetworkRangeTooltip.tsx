@@ -4,12 +4,15 @@ import { ScrollArea } from "@components/ScrollArea";
 import { NetworkIcon } from "lucide-react";
 import * as React from "react";
 import { PeerNetworkRangeCheck } from "@/interfaces/PostureCheck";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   check?: PeerNetworkRangeCheck;
   children?: React.ReactNode;
 };
 export const PeerNetworkRangeTooltip = ({ check, children }: Props) => {
+  const { t } = useLocale();
+
   return check ? (
     <FullTooltip
       className={"w-full"}
@@ -17,20 +20,24 @@ export const PeerNetworkRangeTooltip = ({ check, children }: Props) => {
       contentClassName={"p-0"}
       content={
         <div
-          className={"text-nb-gray-300 dark:text-neutral-300 text-sm max-w-xs flex flex-col gap-1"}
+          className={
+            "text-nb-gray-300 dark:text-neutral-300 text-sm max-w-xs flex flex-col gap-1"
+          }
         >
           <div className={"px-4 pt-3"}>
             {check.action == "allow" ? (
               <span>
                 <span className={"text-green-500 font-semibold"}>
-                  Allow only
+                  {t("Allow only")}
                 </span>{" "}
-                the following peer network ranges
+                {t("the following peer network ranges")}
               </span>
             ) : (
               <span>
-                <span className={"text-red-500 font-semibold"}>Block</span> the
-                following peer network ranges
+                <span className={"text-red-500 font-semibold"}>
+                  {t("Block")}
+                </span>{" "}
+                {t("the following peer network ranges")}
               </span>
             )}
           </div>

@@ -6,12 +6,15 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { User } from "@/interfaces/User";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   user: User;
   isUserPage?: boolean;
 };
 export default function UserBlockCell({ user, isUserPage = false }: Props) {
+  const { t } = useLocale();
+
   const userRequest = useApiCall<User>("/users");
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
@@ -28,18 +31,19 @@ export default function UserBlockCell({ user, isUserPage = false }: Props) {
 
     if (blocked) {
       const choice = await confirm({
-        title: `Block '${name}'?`,
-        description:
+        title: t("Block '{value}'?", { value: name }),
+        description: t(
           "This action will immediately revoke the user's access and disconnect all of their active peers.",
-        confirmText: "Block",
-        cancelText: "Cancel",
+        ),
+        confirmText: t("Block"),
+        cancelText: t("Cancel"),
         type: "danger",
       });
       if (!choice) return;
     }
 
     notify({
-      title: blocked ? "User blocked" : "User unblocked",
+      title: blocked ? t("User blocked") : t("User unblocked"),
       description:
         name + " was successfully " + (blocked ? "blocked." : "unblocked."),
       promise: userRequest
@@ -56,8 +60,8 @@ export default function UserBlockCell({ user, isUserPage = false }: Props) {
           if (isUserPage) mutate(`/users`);
         }),
       loadingMessage: blocked
-        ? "Blocking the user..."
-        : "Unblocking the user...",
+        ? t("Blocking the user...")
+        : t("Unblocking the user..."),
     });
   };
 

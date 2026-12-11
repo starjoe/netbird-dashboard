@@ -37,8 +37,10 @@ import { Pagination } from "@/interfaces/Pagination";
 import { useAccount } from "@/modules/account/useAccount";
 import InlineLink from "@components/InlineLink";
 import { TRAFFIC_EVENTS_DOC_LINK } from "@/cloud/traffic-events/TrafficEventSetting";
+import { useLocale } from "@/i18n/locale";
 
 export const TrafficEventsPeerTabContent = () => {
+  const { t } = useLocale();
   const account = useAccount();
   const { peer } = usePeer();
   const { mutate } = useSWRConfig();
@@ -79,8 +81,8 @@ export const TrafficEventsPeerTabContent = () => {
     }&direction=${dir}`;
 
     if (dateFrom && dateTo) {
-      url += `&start_date=${dayjs(dateFrom).format("YYYY-MM-DDTHH:mm:ss[Z]")}`;
-      url += `&end_date=${dayjs(dateTo).format("YYYY-MM-DDTHH:mm:ss[Z]")}`;
+      url += `&start_date=${dateFrom.toISOString()}`;
+      url += `&end_date=${dayjs(dateTo).endOf("day").toISOString()}`;
     }
 
     return url;
@@ -191,7 +193,7 @@ export const TrafficEventsPeerTabContent = () => {
   const trafficEvents = useMemo(() => {
     return events?.data?.map((event) => ({
       ...event,
-      id: event.flow_id,
+      id: event.id || event.flow_id,
     }));
   }, [events]);
 
@@ -201,15 +203,18 @@ export const TrafficEventsPeerTabContent = () => {
         <div className={"flex justify-between items-center mb-5"}>
           <div>
             <Paragraph>
-              Here you can see all the {isInbound ? "inbound" : "outbound"}{" "}
-              traffic events for this peer.
+              {t(
+                isInbound
+                  ? "Here you can see all the inbound traffic events for this peer."
+                  : "Here you can see all the outbound traffic events for this peer.",
+              )}
             </Paragraph>
             <Paragraph>
-              Learn more about{" "}
+              {t("Learn more about")}{" "}
               <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target="_blank">
-                Traffic Events <ExternalLinkIcon size={12} />
+                {t("Traffic Events")} <ExternalLinkIcon size={12} />
               </InlineLink>{" "}
-              in our documentation.
+              {t("in our documentation.")}
             </Paragraph>
           </div>
         </div>
@@ -327,6 +332,7 @@ const TrafficEventsPeerDetailTable = ({
     },
   ]);
 
+  const { t } = useLocale();
   const isInbound = trafficType === TrafficEventDirection.INGRESS;
 
   const [initialDateRange, setInitialDateRange] = useState<
@@ -357,7 +363,7 @@ const TrafficEventsPeerDetailTable = ({
       globalFilter={searchQuery}
       onGlobalFilterChange={onSearchChange}
       manualFiltering={true}
-      searchPlaceholder={"Search by ip, port, peer or resource..."}
+      searchPlaceholder={t("Search by ip, port, peer or resource...")}
       columnVisibility={{
         user: false,
         source: true,
@@ -383,14 +389,14 @@ const TrafficEventsPeerDetailTable = ({
       getStartedCard={
         <NoResults
           className={"py-4"}
-          title={
-            isSettingEnabled ? "No Traffic Events" : "Traffic Events Disabled"
-          }
-          description={
+          title={t(
+            isSettingEnabled ? "No Traffic Events" : "Traffic Events Disabled",
+          )}
+          description={t(
             isSettingEnabled
               ? "It looks like you don't have any traffic events. Traffic events will appear here once clients start connecting to your network."
-              : "It looks like you don't have any traffic events. To start receiving traffic events, you need to enable it in your account settings."
-          }
+              : "It looks like you don't have any traffic events. To start receiving traffic events, you need to enable it in your account settings.",
+          )}
           icon={<ArrowLeftRightIcon size={20} className={"text-nb-gray-200"} />}
         >
           {!isSettingEnabled && (
@@ -399,7 +405,7 @@ const TrafficEventsPeerDetailTable = ({
                 variant={"primary"}
                 onClick={() => router.push("/settings?tab=networks")}
               >
-                Go to Settings
+                {t("Go to Settings")}
                 <ArrowUpRightIcon size={16} />
               </Button>
             </div>
@@ -472,10 +478,11 @@ const TrafficEventsPeerDetailTable = ({
 };
 
 export const TrafficEventsPeerTabTrigger = () => {
+  const { t } = useLocale();
   return (
     <TabsTrigger value={"traffic-events"}>
       <ArrowLeftRightIcon size={16} />
-      Traffic Events
+      {t("Traffic Events")}
     </TabsTrigger>
   );
 };

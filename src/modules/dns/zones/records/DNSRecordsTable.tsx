@@ -8,6 +8,7 @@ import { DNSRecordContentCell } from "@/modules/dns/zones/records/DNSRecordConte
 import { DNSRecordNameCell } from "@/modules/dns/zones/records/DNSRecordNameCell";
 import { DNSRecordTimeToLiveCell } from "@/modules/dns/zones/records/DNSRecordTimeToLiveCell";
 import { DNSRecordTypeCell } from "@/modules/dns/zones/records/DNSRecordTypeCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   zone: DNSZone;
@@ -52,6 +53,8 @@ export const DNSRecordsTableColumns: ColumnDef<DNSRecord>[] = [
 const ZoneContext = createContext({} as DNSZone);
 
 export default function DNSRecordsTable({ zone }: Props) {
+  const { t } = useLocale();
+
   const [sorting, setSorting] = useState<SortingState>([]);
 
   return (
@@ -65,7 +68,7 @@ export default function DNSRecordsTable({ zone }: Props) {
         rowClassName={"last:pb-10"}
         className={"bg-nb-gray-960 py-2"}
         inset={true}
-        text={"DNS Records"}
+        text={t("DNS Records")}
         initialPageSize={zone?.records?.length}
         manualPagination={true}
         sorting={sorting}

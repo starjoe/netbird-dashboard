@@ -20,8 +20,11 @@ import GoogleWorkspaceConfiguration from "@/modules/integrations/idp-sync/google
 import GoogleWorkspaceSetup from "@/modules/integrations/idp-sync/google-workspace/GoogleWorkspaceSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
+import { useLocale } from "@/i18n/locale";
 
 export const GoogleWorkspace = () => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const [setupModal, setSetupModal] = useState(false);
   const { permission } = usePermissions();
@@ -72,14 +75,20 @@ export const GoogleWorkspace = () => {
     <>
       <IntegrationCard
         name="Google Workspace"
-        description="A flexible, innovative solution for people and organizations to achieve more."
+        description={t(
+          "A flexible, innovative solution for people and organizations to achieve more.",
+        )}
         url={{
           title: "workspace.google.com",
           href: "https://workspace.google.com/",
         }}
         image={integrationImage}
         data={integration}
-        disabled={(enabled ? !permission.idp.update : isAnyIntegrationEnabled || !permission.idp.create)}
+        disabled={
+          enabled
+            ? !permission.idp.update
+            : isAnyIntegrationEnabled || !permission.idp.create
+        }
         switchState={enabled}
         onEnabledChange={toggleSwitch}
         onSetup={() => setSetupModal(true)}

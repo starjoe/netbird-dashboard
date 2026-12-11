@@ -56,6 +56,7 @@ import ReverseProxyTargetSelector, {
   Target,
 } from "@/modules/reverse-proxy/targets/ReverseProxyTargetSelector";
 import { useReverseProxyTargetOptions } from "@/modules/reverse-proxy/targets/useReverseProxyTargetOptions";
+import { useLocale } from "@/i18n/locale";
 
 /** Get initial host value based on target, resource, or peer */
 function getInitialHost(
@@ -100,15 +101,15 @@ export default function ReverseProxyTargetModal({
   initialNetwork,
   onClusterPick,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const existingTargets = reverseProxy.targets || [];
   const domain = reverseProxy.domain;
   const isHTTPService =
     !reverseProxy.mode || reverseProxy.mode === ServiceMode.HTTP;
 
   const [target, setTarget] = useState<Target | undefined>(() => {
-    if (
-      currentTarget?.target_type === ReverseProxyTargetType.CLUSTER
-    ) {
+    if (currentTarget?.target_type === ReverseProxyTargetType.CLUSTER) {
       return {
         type: ReverseProxyTargetType.CLUSTER,
         resourceId: currentTarget.target_id ?? "",
@@ -272,7 +273,9 @@ export default function ReverseProxyTargetModal({
         <ModalContent maxWidthClass="max-w-2xl">
           <ModalHeader
             icon={<Server size={16} />}
-            title={currentTarget ? "Edit Target" : "Add Target"}
+            title={
+              currentTarget ? translate("Edit Target") : translate("Add Target")
+            }
             description="Configure the target for your reverse proxy."
             color="netbird"
           />
@@ -447,7 +450,7 @@ export default function ReverseProxyTargetModal({
                 </div>
                 <div className="w-[150px]">
                   <Label>
-                    Port
+                    {translate("Port")}
                     <HelpTooltip
                       content={
                         "Enter the port where your service (e.g., webserver, app, API) is currently listening. If left empty, defaults to port 80 for HTTP or 443 for HTTPS."
@@ -506,7 +509,7 @@ export default function ReverseProxyTargetModal({
                   data-testid={"target-optional-settings"}
                 >
                   <span className={"relative top-[1px]"}>
-                    Optional Settings
+                    {translate("Optional Settings")}
                   </span>
                 </AccordionTrigger>
                 <AccordionContent>
@@ -581,19 +584,19 @@ export default function ReverseProxyTargetModal({
           <ModalFooter className={"items-center"}>
             <div className={"w-full"}>
               <Paragraph className={"text-sm mt-auto"}>
-                Learn more about
+                {translate("Learn more about")}
                 <InlineLink
                   href={REVERSE_PROXY_TARGETS_DOCS_LINK}
                   target={"_blank"}
                 >
-                  Targets
+                  {translate("Targets")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </Paragraph>
             </div>
             <div className="flex gap-3 w-full justify-end">
               <Button variant="secondary" onClick={() => onOpenChange(false)}>
-                Cancel
+                {translate("Cancel")}
               </Button>
               <Button
                 variant="primary"
@@ -602,11 +605,11 @@ export default function ReverseProxyTargetModal({
                 disabled={!canAddTarget || errors.options}
               >
                 {currentTarget ? (
-                  "Save Changes"
+                  translate("Save Changes")
                 ) : (
                   <>
                     <PlusCircle size={16} />
-                    Add Target
+                    {translate("Add Target")}
                   </>
                 )}
               </Button>

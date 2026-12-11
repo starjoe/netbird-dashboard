@@ -16,8 +16,11 @@ import { Jumpcloud } from "@/modules/integrations/idp-sync/jumpcloud/Jumpcloud";
 import { Okta } from "@/modules/integrations/idp-sync/okta-scim/Okta";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { Callout } from "@components/Callout";
+import { useLocale } from "@/i18n/locale";
 
 export default function IdentityProviderTab() {
+  const { t } = useLocale();
+
   const account = useAccount();
 
   useIntegrations();
@@ -25,23 +28,24 @@ export default function IdentityProviderTab() {
   return (
     <Tabs.Content value={"identity-provider"}>
       <div className={"p-default py-6"}>
-        <h1>Identity Provider Sync</h1>
+        <h1>{t("Identity Provider Sync")}</h1>
         <Paragraph>
-          Configure your preferred Identity Provider (IdP) to synchronize your
-          users and groups to NetBird.
+          {t(
+            "Configure your preferred Identity Provider (IdP) to synchronize your users and groups to NetBird.",
+          )}
         </Paragraph>
         <Paragraph>
           <InlineLink
             href={"https://docs.netbird.io/how-to/idp-sync"}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>
 
         <LockedFeatureInfoCard
-          featureText={"Identity Provider (IdP) Sync"}
+          featureText={t("Identity Provider (IdP) Sync")}
           feature={"IDP_SYNC"}
         />
 
@@ -69,17 +73,19 @@ export default function IdentityProviderTab() {
               </>
             )}
           </div>
-            { isNetBirdCloud() && <Callout variant={"info"} className={"max-w-lg mt-6"}>
-            Using Keycloak or another IdP? See our{" "}
-            <InlineLink
-              href={"https://docs.netbird.io/manage/team/idp-sync"}
-              target={"_blank"}
-              className={"inline !text-netbird-500 font-medium"}
-            >
-              documentation
-            </InlineLink>
-            .
-          </Callout>}
+          {isNetBirdCloud() && (
+            <Callout variant={"info"} className={"max-w-lg mt-6"}>
+              Using Keycloak or another IdP? See our{" "}
+              <InlineLink
+                href={"https://docs.netbird.io/manage/team/idp-sync"}
+                target={"_blank"}
+                className={"inline !text-netbird-500 font-medium"}
+              >
+                documentation
+              </InlineLink>
+              .
+            </Callout>
+          )}
         </LockedFeatureOverlay>
       </div>
     </Tabs.Content>

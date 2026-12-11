@@ -8,12 +8,15 @@ import RoutesProvider from "@/contexts/RoutesProvider";
 import { Peer } from "@/interfaces/Peer";
 import { useHasExitNodes } from "@/modules/exit-node/useHasExitNodes";
 import { RouteModalContent } from "@/modules/routes/RouteModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   peer: Peer;
 };
 
 export const ExitNodeDropdownButton = ({ peer }: Props) => {
+  const { t } = useLocale();
+
   const [modal, setModal] = useState(false);
   const exitNodeInfo = useHasExitNodes(peer);
   const { permission } = usePermissions();
@@ -29,7 +32,7 @@ export const ExitNodeDropdownButton = ({ peer }: Props) => {
             <>
               <IconCirclePlus size={14} className={"shrink-0"} />
               <div className={"flex justify-between items-center w-full"}>
-                Add Exit Node
+                {t("Add Exit Node")}
               </div>
             </>
           ) : (
@@ -39,7 +42,7 @@ export const ExitNodeDropdownButton = ({ peer }: Props) => {
                 className={"shrink-0 text-yellow-400"}
               />
               <div className={"flex justify-between items-center w-full"}>
-                Set Up Exit Node
+                {t("Set Up Exit Node")}
               </div>
             </>
           )}

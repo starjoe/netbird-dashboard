@@ -1,3 +1,4 @@
+import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import FullTooltip from "@components/FullTooltip";
@@ -48,6 +49,7 @@ type Props = {
 };
 
 export default function AuthenticationTab({ account }: Readonly<Props>) {
+  const { t } = useLocale();
   const { permission } = usePermissions();
   const canViewSignInDomains = useCanViewSignInDomains();
 
@@ -135,8 +137,8 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
     const expiration = convertToSeconds(expiresIn, expireInterval);
 
     notify({
-      title: "Save Authentication Settings",
-      description: "Authentication settings successfully saved.",
+      title: t("Save Authentication Settings"),
+      description: t("Authentication settings successfully saved."),
       promise: saveRequest
         .put({
           id: account.id,
@@ -172,7 +174,7 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
             isLocalMFAEnabled,
           ]);
         }),
-      loadingMessage: "Saving the authentication settings...",
+      loadingMessage: t("Saving the authentication settings..."),
     });
   };
 
@@ -181,16 +183,16 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
       <div className={"p-default py-6 max-w-2xl"}>
         <div className={"flex items-start justify-between -mt-1"}>
           <div>
-            <h1>Authentication</h1>
+            <h1>{t("Authentication")}</h1>
             <Paragraph className={"block"}>
-              Control how peers and users authenticate.{" "}
+              {t("Control how peers and users authenticate.")}{" "}
               <InlineLink
                 href={
                   "https://docs.netbird.io/how-to/enforce-periodic-user-authentication"
                 }
                 target={"_blank"}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>
@@ -202,7 +204,7 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
             onClick={saveChanges}
             data-testid={"save-authentication-settings"}
           >
-            Save Changes
+            {t("Save Changes")}
           </Button>
         </div>
 
@@ -213,16 +215,17 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
           <FullTooltip
             content={
               <div className={"text-xs max-w-sm"}>
-                Peer approval is disabled because the {activeIntegrationName}{" "}
-                integration is enabled. If you want to enable peer approval,
-                please disable first the {activeIntegrationName} integration.
+                {t(
+                  "Peer approval is disabled because the {integration} integration is enabled. If you want to enable peer approval, please disable first the {integration} integration.",
+                  { integration: activeIntegrationName },
+                )}
               </div>
             }
             disabled={!isAnyIntegrationEnabled}
           >
             <div className={"w-full"} data-auth-setting={"peer-approval"}>
               <LockedFeatureBadge
-                featureText={"Peer approval"}
+                featureText={t("Peer approval")}
                 feature={"DEVICE_APPROVALS"}
                 disabled={peerApproval}
               >
@@ -233,13 +236,15 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
                   label={
                     <>
                       <IconDevicesCheck size={15} />
-                      Peer Approval
+                      {t("Peer Approval")}
                     </>
                   }
                   disabled={
                     isAnyIntegrationEnabled || !permission.settings.update
                   }
-                  helpText={"Require peers to be approved by an administrator."}
+                  helpText={t(
+                    "Require peers to be approved by an administrator.",
+                  )}
                 />
               </LockedFeatureBadge>
             </div>
@@ -253,13 +258,14 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
               label={
                 <>
                   <ShieldUserIcon size={15} />
-                  User Approval Required
+                  {t("User Approval Required")}
                 </>
               }
               helpText={
                 <>
-                  Require manual approval for new users joining via <br />
-                  domain matching. Users will be blocked until approved.
+                  {t(
+                    "Require manual approval for new users joining via domain matching. Users will be blocked until approved.",
+                  )}
                 </>
               }
               disabled={!permission.settings.update}
@@ -276,9 +282,9 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
                 label={
                   <>
                     <KeyRound size={15} />
-                    Enable Local MFA
+                    {t("Enable Local MFA")}
                     <SmallBadge
-                      text={"Beta"}
+                      text={t("Beta")}
                       variant={"sky"}
                       className={"text-[9px] leading-none py-[3px] px-[5px]"}
                       textClassName={"top-0"}
@@ -287,9 +293,9 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
                 }
                 helpText={
                   <>
-                    Require multi-factor authentication for users
-                    <br />
-                    authenticating with local credentials.
+                    {t(
+                      "Require multi-factor authentication for users authenticating with local credentials.",
+                    )}
                   </>
                 }
                 disabled={!permission.settings.update}
@@ -311,13 +317,14 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
               label={
                 <>
                   <TimerResetIcon size={15} />
-                  Peer Session Expiration
+                  {t("Peer Session Expiration")}
                 </>
               }
               helpText={
                 <>
-                  Request periodic re-authentication of peers <br />
-                  registered with SSO.
+                  {t(
+                    "Request periodic re-authentication of peers registered with SSO.",
+                  )}
                 </>
               }
               disabled={!permission.settings.update}
@@ -333,10 +340,11 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
             >
               <div className={cn("flex justify-between gap-10 mt-2")}>
                 <div className={"w-full"}>
-                  <Label>Session Expiration</Label>
+                  <Label>{t("Session Expiration")}</Label>
                   <HelpText>
-                    Time after which every peer added with SSO login will
-                    require re-authentication.
+                    {t(
+                      "Time after which every peer added with SSO login will require re-authentication.",
+                    )}
                   </HelpText>
                 </div>
                 <div className={"w-full flex gap-3"}>
@@ -367,7 +375,7 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
                           className={"text-nb-gray-300"}
                         />
                         <SelectValue
-                          placeholder="Select interval..."
+                          placeholder={t("Select interval...")}
                           data-testid={"peer-login-expiration-select-value"}
                         />
                       </div>
@@ -375,8 +383,8 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
                     <SelectContent
                       data-testid={"peer-login-expiration-select-content"}
                     >
-                      <SelectItem value="days">Days</SelectItem>
-                      <SelectItem value="hours">Hours</SelectItem>
+                      <SelectItem value="days">{t("Days")}</SelectItem>
+                      <SelectItem value="hours">{t("Hours")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -386,12 +394,13 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
                 value={peerInactivityExpirationEnabled}
                 onChange={setPeerInactivityExpirationEnabled}
                 data-testid={"peer-inactivity-expiration"}
-                label={<>Require login after disconnect</>}
+                label={<>{t("Require login after disconnect")}</>}
                 disabled={!permission.settings.update}
                 helpText={
                   <>
-                    Enable to require authentication after users disconnect from
-                    management for 10 minutes.
+                    {t(
+                      "Enable to require authentication after users disconnect from management for 10 minutes.",
+                    )}
                   </>
                 }
               />

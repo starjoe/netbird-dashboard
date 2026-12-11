@@ -10,6 +10,7 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { GroupUsage } from "@/modules/groups/useGroupsUsage";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   selectedGroups?: GroupUsage[];
@@ -20,6 +21,8 @@ export const GroupsMultiSelect = ({
   selectedGroups = [],
   onCanceled,
 }: Readonly<Props>) => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
   const { deleteGroupDropdownOption } = useGroups();
@@ -32,11 +35,12 @@ export const GroupsMultiSelect = ({
 
     const choice = await confirm({
       title: `Delete ${groupCount} ${groupCount > 1 ? "groups" : "group"}?`,
-      description: `Are you sure you want to delete ${
-        groupCount > 1 ? "these groups" : "this group"
-      }? This action cannot be undone.`,
-      confirmText: "Delete All",
-      cancelText: "Cancel",
+      description: t(
+        "Are you sure you want to delete {value}? This action cannot be undone.",
+        { value: groupCount > 1 ? "these groups" : "this group" },
+      ),
+      confirmText: t("Delete All"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -76,34 +80,36 @@ export const GroupsMultiSelect = ({
     });
 
     notify({
-      title: "Delete Groups",
+      title: t("Delete Groups"),
       description:
         groupCount > 1
-          ? "Groups were successfully deleted"
-          : "Group was successfully deleted",
+          ? t("Groups were successfully deleted")
+          : t("Group was successfully deleted"),
       promise,
       loadingMessage:
         groupCount > 1
-          ? "Deleting the selected groups..."
-          : "Deleting the selected group...",
+          ? t("Deleting the selected groups...")
+          : t("Deleting the selected group..."),
     });
   };
 
   return (
     <DataTableMultiSelectPopup
       selectedItems={selectedGroups}
-      label={groupCount === 1 ? "Group selected" : "Groups selected"}
+      label={groupCount === 1 ? t("Group selected") : t("Groups selected")}
       onCanceled={onCanceled}
       icon={<FolderGit2 size={16} />}
       rightSide={
-        <FullTooltip content={<span className={"text-xs"}>Delete All</span>}>
+        <FullTooltip
+          content={<span className={"text-xs"}>{t("Delete All")}</span>}
+        >
           <Button
             variant={"danger-outline"}
             size={"xs"}
             className={"!h-9 !w-9"}
             onClick={deleteAllGroups}
             disabled={!permission.groups.delete}
-            aria-label={"Delete selected groups"}
+            aria-label={t("Delete selected groups")}
           >
             <Trash2 size={16} className={"shrink-0"} />
           </Button>

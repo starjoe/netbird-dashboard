@@ -21,6 +21,7 @@ import GenericSCIMSetup from "@/modules/integrations/idp-sync/generic-scim/Gener
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
 import EntraSCIMSetup from "@/modules/integrations/idp-sync/entra-scim/EntraSCIMSetup";
+import { useLocale } from "@/i18n/locale";
 
 export interface GenericSCIMProps {
   name?: string;
@@ -43,6 +44,8 @@ export const GenericSCIM = ({
   image = integrationImage,
   provider = IdentityProvider.GENERIC,
 }: GenericSCIMProps) => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const [setupModal, setSetupModal] = useState(false);
   const { permission } = usePermissions();
@@ -111,7 +114,7 @@ export const GenericSCIM = ({
             onClick={() => setSetupModal(true)}
           >
             <Repeat size={13} />
-            Connect {name}
+            {t("Connect")} {name}
           </Button>
         }
       >

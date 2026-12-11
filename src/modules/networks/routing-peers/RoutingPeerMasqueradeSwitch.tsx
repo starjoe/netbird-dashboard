@@ -10,6 +10,7 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { GroupPeer } from "@/interfaces/Group";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value: boolean;
@@ -25,6 +26,8 @@ export const RoutingPeerMasqueradeSwitch = ({
   routingPeerGroupId,
   "data-testid": dataTestId,
 }: Props) => {
+  const { t } = useLocale();
+
   return (
     <RoutingPeerMasqueradeTooltip show={disabled}>
       <div className={"flex flex-col gap-4"}>
@@ -36,12 +39,12 @@ export const RoutingPeerMasqueradeSwitch = ({
           label={
             <>
               <VenetianMask size={15} />
-              Masquerade
+              {t("Masquerade")}
             </>
           }
-          helpText={
-            "Allow access to your private networks without configuring routes on your local routers or other devices."
-          }
+          helpText={t(
+            "Allow access to your private networks without configuring routes on your local routers or other devices.",
+          )}
         />
         {routingPeerGroupId && !value && (
           <RoutingPeerGroupNonLinuxWarning
@@ -62,11 +65,13 @@ export const RoutingPeerMasqueradeTooltip = ({
   show = false,
   children,
 }: RoutingPeerMasqueradeTooltipProps) => {
+  const { t } = useLocale();
+
   return (
     <FullTooltip
       content={
         <div className={"text-xs"}>
-          Masquerade needs to be enabled for non-Linux routing peers.
+          {t("Masquerade needs to be enabled for non-Linux routing peers.")}
         </div>
       }
       delayDuration={250}
@@ -84,6 +89,8 @@ const RoutingPeerGroupNonLinuxWarning = ({
 }: {
   routingPeerGroupId: string;
 }) => {
+  const { t } = useLocale();
+
   const { groups } = useGroups();
   const { data: peers } = useFetchApi<Peer[]>("/peers", true);
   const group = groups?.find((g) => g.id === routingPeerGroupId);
@@ -112,10 +119,13 @@ const RoutingPeerGroupNonLinuxWarning = ({
           />
         }
       >
-        Group <span className={"text-netbird font-normal"}>{group?.name}</span>{" "}
-        contains at least one non-Linux peer.
-        <br /> Disabled Masquerade will have no effect on non-Linux routing
-        peers.
+        {t("Group")}{" "}
+        <span className={"text-netbird font-normal"}>{group?.name}</span>{" "}
+        {t("contains at least one non-Linux peer.")}
+        <br />{" "}
+        {t(
+          "Disabled Masquerade will have no effect on non-Linux routing peers.",
+        )}
       </Callout>
     )
   );

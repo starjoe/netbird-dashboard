@@ -22,6 +22,7 @@ import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { AIProvider } from "@/modules/agent-network/data/mockData";
 import AgentProviderActionCell from "@/modules/agent-network/table/AgentProviderActionCell";
 import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
+import { useLocale } from "@/i18n/locale";
 
 function NameCell({ provider }: { provider: AIProvider }) {
   const { getById } = useProviderCatalog();
@@ -123,6 +124,8 @@ type Props = {
 export default function AgentProvidersTable({
   headingTarget,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const path = usePathname();
   const {
     providers,
@@ -156,7 +159,7 @@ export default function AgentProvidersTable({
       <DataTable
         headingTarget={headingTarget}
         isLoading={isLoading}
-        text={"Providers"}
+        text={translate("Providers")}
         sorting={sorting}
         setSorting={setSorting}
         columns={columns}
@@ -185,7 +188,7 @@ export default function AgentProvidersTable({
             }
             learnMore={
               <>
-                Learn more about
+                {translate("Learn more about")}
                 <InlineLink
                   href={"https://docs.netbird.io/agent-network/providers"}
                   target={"_blank"}

@@ -12,12 +12,15 @@ import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
 import { useControlCenterData } from "@/modules/control-center/hooks/useControlCenterData";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
 import { useCanvasTransitionActive } from "@/modules/control-center/utils/canvas-transition";
+import { useLocale } from "@/i18n/locale";
 
 // Must stay a literal: Tailwind only emits classes it finds as static text.
 const EMPTY_STATE_REVEAL_IN =
   "animate-in fade-in zoom-in-[.97] duration-[700ms] ease-out fill-mode-both";
 
 export function ControlCenterEmptyStates() {
+  const { t: translate } = useLocale();
+
   const { currentView, selectedNetwork, layoutInitialized, instantDrill } =
     useCanvasState();
   const { isDraft } = useDraftMode();
@@ -73,14 +76,12 @@ export function ControlCenterEmptyStates() {
                   size={"large"}
                 />
               }
-              title={"Create Resources"}
-              description={
-                "It looks like you don't have any resources. Add internal services like hosts, subnets or domains so your peers can reach them."
-              }
+              title={translate("Create Resources")}
+              description={translate(
+                "It looks like you don't have any resources. Add internal services like hosts, subnets or domains so your peers can reach them.",
+              )}
               button={
-                <div
-                  className={"gap-x-4 flex items-center justify-center"}
-                >
+                <div className={"gap-x-4 flex items-center justify-center"}>
                   <Button
                     variant={"primary"}
                     onClick={() =>
@@ -89,18 +90,18 @@ export function ControlCenterEmptyStates() {
                     disabled={!permission.networks.update}
                   >
                     <PlusCircle size={16} />
-                    Add Resource
+                    {translate("Add Resource")}
                   </Button>
                 </div>
               }
               learnMore={
                 <>
-                  Learn more about
+                  {translate("Learn more about")}
                   <InlineLink
                     href={"https://docs.netbird.io/how-to/networks#resources"}
                     target={"_blank"}
                   >
-                    Resources
+                    {translate("Resources")}
                     <ExternalLinkIcon size={12} />
                   </InlineLink>
                 </>
@@ -128,32 +129,30 @@ export function ControlCenterEmptyStates() {
                   size={"large"}
                 />
               }
-              title={"Create New Network"}
-              description={
-                "It looks like you don't have any networks. Access internal resources in your LANs and VPC by adding a network."
-              }
+              title={translate("Create New Network")}
+              description={translate(
+                "It looks like you don't have any networks. Access internal resources in your LANs and VPC by adding a network.",
+              )}
               button={
-                <div
-                  className={"gap-x-4 flex items-center justify-center"}
-                >
+                <div className={"gap-x-4 flex items-center justify-center"}>
                   <Button
                     variant={"primary"}
                     onClick={openCreateNetworkModal}
                     disabled={!permission.networks.create}
                   >
                     <PlusCircle size={16} />
-                    Add Network
+                    {translate("Add Network")}
                   </Button>
                 </div>
               }
               learnMore={
                 <>
-                  Learn more about
+                  {translate("Learn more about")}
                   <InlineLink
                     href={"https://docs.netbird.io/how-to/networks"}
                     target={"_blank"}
                   >
-                    Networks
+                    {translate("Networks")}
                     <ExternalLinkIcon size={12} />
                   </InlineLink>
                 </>

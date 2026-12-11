@@ -5,6 +5,7 @@ import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandItem } from "cmdk";
 import { Check, ChevronDown, RowsIcon } from "lucide-react";
 import * as React from "react";
+import { useLocale } from "@/i18n/locale";
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
@@ -17,6 +18,7 @@ export function DataTableRowsPerPage<TData>({
   table,
   disabled,
 }: DataTablePaginationProps<TData>) {
+  const { t } = useLocale();
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -36,7 +38,7 @@ export function DataTableRowsPerPage<TData>({
               <span className={"text-nb-gray-100 dark:text-white"}>
                 {table.getState().pagination.pageSize}
               </span>
-              <span className={"text-nb-gray-300"}> rows per page</span>
+              <span className={"text-nb-gray-300"}>{t("rows per page")}</span>
             </div>
             <ChevronDown className="h-4 w-4 opacity-50" />
           </Button>

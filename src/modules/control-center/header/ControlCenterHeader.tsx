@@ -53,6 +53,7 @@ import {
   isFrameNode,
   useStructuralNodes,
 } from "@/modules/control-center/utils/helpers";
+import { useLocale } from "@/i18n/locale";
 
 // Sized to the longest option label (~6.5px/char at text-xs), clamped to 256px.
 const networkSelectorWidth = (labels: unknown[]) => {
@@ -70,6 +71,8 @@ function NetworkActionsMenu({
   networkNodeId: string;
   onDeleted?: () => void;
 }) {
+  const { t } = useLocale();
+
   const { isDraft, setNetworkEditor } = useDraftMode();
   const { permission } = usePermissions();
   const reactFlow = useReactFlow();
@@ -106,7 +109,7 @@ function NetworkActionsMenu({
       <DropdownMenuTrigger asChild>
         <button
           type={"button"}
-          aria-label={"Network actions"}
+          aria-label={t("Network actions")}
           className={
             "flex items-center justify-center h-[40px] px-4 shrink-0 rounded-r-md border border-l-0 border-gray-700/40 bg-nb-gray-920 text-gray-400 hover:text-nb-gray-50 dark:hover:text-white hover:bg-nb-gray-910 transition-colors"
           }
@@ -119,7 +122,7 @@ function NetworkActionsMenu({
           <DropdownMenuItem onClick={() => setNetworkEditor({ networkNodeId })}>
             <div className={"flex gap-3 items-center"}>
               <SquarePenIcon size={14} className={"shrink-0"} />
-              Edit
+              {t("Edit")}
             </div>
           </DropdownMenuItem>
         )}
@@ -132,7 +135,7 @@ function NetworkActionsMenu({
               ) : (
                 <Trash2Icon size={14} className={"shrink-0"} />
               )}
-              {isDraftNew ? "Remove" : "Delete"}
+              {isDraftNew ? t("Remove") : t("Delete")}
             </div>
           </DropdownMenuItem>
         )}
@@ -142,6 +145,8 @@ function NetworkActionsMenu({
 }
 
 function AddResourceButton({ networkNodeId }: { networkNodeId: string }) {
+  const { t } = useLocale();
+
   const { setResourceEditor } = useDraftMode();
   return (
     <button
@@ -157,12 +162,14 @@ function AddResourceButton({ networkNodeId }: { networkNodeId: string }) {
       )}
     >
       <CirclePlusIcon size={14} className={"shrink-0"} />
-      Add Resource
+      {t("Add Resource")}
     </button>
   );
 }
 
 function DraftDrillDownHeader() {
+  const { t } = useLocale();
+
   const {
     drillDownNetworkNodeId,
     setDrillDownNetworkNodeId,
@@ -187,18 +194,18 @@ function DraftDrillDownHeader() {
           value: n.id,
           label:
             (n.data as { network?: { name?: string } })?.network?.name ??
-            "Network",
+            t("Network"),
           icon: NetworkIcon,
         })),
       "label",
     );
     options.unshift({
       value: "",
-      label: "All Networks",
+      label: t("All Networks"),
       icon: () => <LayoutGridIcon size={14} />,
     } as SelectOption);
     return options;
-  }, [nodes]);
+  }, [t, nodes]);
 
   const drilled = !!drillDownNetworkNodeId;
 
@@ -380,6 +387,8 @@ function HeaderTopLeft() {
 }
 
 function FocusModePill() {
+  const { t: translate } = useLocale();
+
   const { highlightArmed, setHighlightArmed, focusedNodeId, setFocusedNodeId } =
     useDestinationGroup();
   const nodes = useStructuralNodes();
@@ -469,8 +478,10 @@ function FocusModePill() {
           >
             <FocusIcon size={13} className={"text-sky-400 shrink-0"} />
             {focusedNodeId
-              ? `Focusing on “${focusedName || "node"}”`
-              : "Select a node to focus"}
+              ? translate("Focusing on “{value}”", {
+                  value: focusedName || "node",
+                })
+              : translate("Select a node to focus")}
             <button
               onClick={() => {
                 setHighlightArmed(false);
@@ -479,7 +490,7 @@ function FocusModePill() {
               className={
                 "p-1.5 rounded-full text-nb-gray-400 hover:text-nb-gray-100 hover:bg-nb-gray-800 transition-colors"
               }
-              aria-label={"Exit Focus"}
+              aria-label={translate("Exit Focus")}
             >
               <XIcon size={15} />
             </button>
@@ -521,6 +532,8 @@ function HeaderBottom() {
 }
 
 function FeedbackButton() {
+  const { t } = useLocale();
+
   return (
     <div className={"absolute bottom-0 right-0 z-10 p-3 md:px-6 md:py-4"}>
       <a
@@ -530,7 +543,7 @@ function FeedbackButton() {
       >
         <Button variant={"secondary"} size={"xs"} className={"h-[39px] px-4.5"}>
           <MessageSquareShare size={14} />
-          Feedback
+          {t("Feedback")}
         </Button>
       </a>
     </div>

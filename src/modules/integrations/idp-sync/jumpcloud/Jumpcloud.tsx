@@ -18,8 +18,11 @@ import JumpcloudConfiguration from "@/modules/integrations/idp-sync/jumpcloud/Ju
 import JumpcloudSetup from "@/modules/integrations/idp-sync/jumpcloud/JumpcloudSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
+import { useLocale } from "@/i18n/locale";
 
 export const Jumpcloud = () => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const [setupModal, setSetupModal] = useState(false);
   const { permission } = usePermissions();
@@ -68,7 +71,9 @@ export const Jumpcloud = () => {
     <>
       <IntegrationCard
         name="Jumpcloud"
-        description="Jumpcloud is a unified identity, device, and access management platform."
+        description={t(
+          "Jumpcloud is a unified identity, device, and access management platform.",
+        )}
         url={{
           title: "jumpcloud.com",
           href: "https://jumpcloud.com/",
@@ -91,7 +96,7 @@ export const Jumpcloud = () => {
             onClick={() => setSetupModal(true)}
           >
             <Repeat size={13} />
-            Connect Jumpcloud
+            {t("Connect Jumpcloud")}
           </Button>
         }
       >

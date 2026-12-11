@@ -90,6 +90,7 @@ import AgentAccessLogExpandedRow, {
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import { generateColorFromUser } from "@utils/helpers";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   headingTarget?: HTMLHeadingElement | null;
@@ -116,6 +117,8 @@ export default function AgentAccessLogTable({
   onGroupedChange,
   selfScoped = false,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const { providers } = useAIProviders();
   const { catalog } = useProviderCatalog();
   const { users } = useUsers();
@@ -574,7 +577,7 @@ export default function AgentAccessLogTable({
       },
       {
         id: "user",
-        label: "User",
+        label: translate("User"),
         renderPicker: (p) => (
           <UsersPicker
             value={p.value as string | undefined}
@@ -596,7 +599,7 @@ export default function AgentAccessLogTable({
       },
       {
         id: "group",
-        label: "Group",
+        label: translate("Group"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -670,6 +673,7 @@ export default function AgentAccessLogTable({
       },
     ],
     [
+      translate,
       userOptions,
       providerOptions,
       modelOptions,
@@ -785,12 +789,12 @@ export default function AgentAccessLogTable({
           }
           learnMore={
             <>
-              Learn more about
+              {translate("Learn more about")}
               <InlineLink
                 href={"https://docs.netbird.io/agent-network"}
                 target={"_blank"}
               >
-                Agent Network
+                {translate("Agent Network")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </>
@@ -935,6 +939,8 @@ function StatusCell({ entry }: { entry: AIAccessLogEntry }) {
 }
 
 function GroupCell({ groupNames }: { groupNames: string[] }) {
+  const { t } = useLocale();
+
   const { groups: realGroups } = useGroups();
   if (groupNames.length === 0) return <EmptyRow />;
   // Match real groups by name when available; otherwise synthesise a
@@ -948,7 +954,7 @@ function GroupCell({ groupNames }: { groupNames: string[] }) {
     <div className={"px-2 py-1.5"}>
       <MultipleGroups
         groups={groups}
-        label={"User Groups"}
+        label={t("User Groups")}
         description={"Groups the user belonged to at the time of the request."}
         countOnly
       />
@@ -1103,7 +1109,7 @@ function resolveProviderDisplay(
     logoId: entry.providerId,
     name: unmappedVendor
       ? entry.providerVendor
-      : (catalogNameById.get(entry.providerId) ?? entry.providerVendor),
+      : catalogNameById.get(entry.providerId) ?? entry.providerVendor,
     resolved: false,
     hint: "Not attributed to a configured provider. This is the API shape the client called. Requests denied before routing never reach a provider.",
   };
@@ -1506,6 +1512,8 @@ function SessionEntriesRow({
   session: AIAccessLogSession;
   selfScoped: boolean;
 }) {
+  const { t: translate } = useLocale();
+
   const [open, setOpen] = useState<string[]>([]);
   const toggle = (id: string) =>
     setOpen((prev) =>
@@ -1599,7 +1607,7 @@ function SessionEntriesRow({
                   >
                     {formatErrorReason(entry) ||
                       formatDenyReason(entry.denyReason) ||
-                      "Failed"}
+                      translate("Failed")}
                   </span>
                 )}
                 <div className={"flex-1"} />

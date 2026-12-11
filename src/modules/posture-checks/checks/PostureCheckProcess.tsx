@@ -20,6 +20,7 @@ import AppleIcon from "@/assets/icons/AppleIcon";
 import WindowsIcon from "@/assets/icons/WindowsIcon";
 import { Process, ProcessCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: ProcessCheck;
@@ -28,6 +29,8 @@ type Props = {
 };
 
 export const PostureCheckProcess = ({ value, onChange, disabled }: Props) => {
+  const { t } = useLocale();
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -36,12 +39,14 @@ export const PostureCheckProcess = ({ value, onChange, disabled }: Props) => {
       setOpen={setOpen}
       key={open ? 1 : 0}
       active={value?.processes && value?.processes?.length > 0}
-      title={"Process"}
-      description={
-        "Restrict access in your network based on running processes of a peer."
-      }
+      title={t("Process")}
+      description={t(
+        "Restrict access in your network based on running processes of a peer.",
+      )}
       icon={<ServerCogIcon size={18} />}
-      iconClass={"bg-gradient-to-tr from-[#616E79] to-[#7C8994] dark:to-[#A3ADB5]"}
+      iconClass={
+        "bg-gradient-to-tr from-[#616E79] to-[#7C8994] dark:to-[#A3ADB5]"
+      }
       modalWidthClass={"max-w-xl"}
       onReset={() => onChange(undefined)}
     >
@@ -58,6 +63,8 @@ export const PostureCheckProcess = ({ value, onChange, disabled }: Props) => {
 };
 
 const CheckContent = ({ value, onChange, disabled }: Props) => {
+  const { t } = useLocale();
+
   const [processes, setProcesses] = useState<Process[]>(
     value?.processes
       ? value.processes.map((p) => {
@@ -153,11 +160,11 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
       <div className={"flex flex-col px-8 gap-2 pb-6"}>
         <div className={"flex justify-between items-start gap-10 mt-2"}>
           <div>
-            <Label>Processes</Label>
+            <Label>{t("Processes")}</Label>
             <HelpText className={""}>
-              Add the path of an executable file of the process. You can define
-              a path for Linux, macOS and Windows. Peers will only be allowed to
-              connect if the process is running on their system.
+              {t(
+                "Add the path of an executable file of the process. You can define a path for Linux, macOS and Windows. Peers will only be allowed to connect if the process is running on their system.",
+              )}
             </HelpText>
           </div>
         </div>
@@ -268,27 +275,27 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
           disabled={disabled}
         >
           <PlusCircle size={16} />
-          Add Process
+          {t("Add Process")}
         </Button>
       </div>
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/how-to/manage-posture-checks#process-check"
               }
               target={"_blank"}
             >
-              Process Check
+              {t("Process Check")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
           <Button
             variant={"primary"}
@@ -308,7 +315,7 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
               }
             }}
           >
-            Save
+            {t("Save")}
           </Button>
         </div>
       </ModalFooter>

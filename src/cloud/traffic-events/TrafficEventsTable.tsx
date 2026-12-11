@@ -11,6 +11,10 @@ import {
   PeerResourcePicker,
 } from "@components/table/filters/PeerResourcePicker";
 import {
+  formatRadioChip,
+  RadioPicker,
+} from "@components/table/filters/RadioPicker";
+import {
   TableFilterChips,
   TableFilterDef,
   TableFiltersButton,
@@ -41,6 +45,8 @@ import { parseAddressPort } from "@/cloud/traffic-events/utils/parseAddress";
 import { usePeers } from "@/contexts/PeersProvider";
 import { useServerPagination } from "@/contexts/ServerPaginationProvider";
 import { useUsers } from "@/contexts/UsersProvider";
+import { useSelfhostCapabilities } from "@/hooks/useSelfhostCapabilities";
+import { useLocale } from "@/i18n/locale";
 import { NetworkResource } from "@/interfaces/Network";
 
 export const getTrafficEventTypeText = (
@@ -218,34 +224,62 @@ type Props = {
   isSettingEnabled: boolean;
 };
 
+const localFilters = [
+  {
+    id: "protocol",
+    label: "Protocol",
+    options: [
+      { label: "Any protocol", value: undefined },
+      { label: "TCP", value: "6" },
+      { label: "UDP", value: "17" },
+      { label: "ICMP", value: "1" },
+      { label: "ICMPv6", value: "58" },
+    ],
+  },
+  {
+    id: "direction",
+    label: "Direction",
+    options: [
+      { label: "Either direction", value: undefined },
+      { label: "Inbound", value: "INGRESS" },
+      { label: "Outbound", value: "EGRESS" },
+    ],
+  },
+  {
+    id: "outcome",
+    label: "Event",
+    options: [
+      { label: "Any event", value: undefined },
+      { label: "Started", value: "TYPE_START" },
+      { label: "Stopped", value: "TYPE_END" },
+      { label: "Blocked", value: "TYPE_DROP" },
+    ],
+  },
+];
+
 export default function TrafficEventsTable({
   headingTarget,
   isSettingEnabled,
 }: Readonly<Props>) {
   const router = useRouter();
+  const { t } = useLocale();
   const { users } = useUsers();
   const { peers } = usePeers();
+  const { data: selfhost } = useSelfhostCapabilities();
+  const localTraffic = !!selfhost?.traffic_events;
   // Resources back the Resources tab of the source/destination picker. Errors
   // are ignored so a missing networks permission just yields an empty tab.
   const { data: resources } = useFetchApi<NetworkResource[]>(
     "/networks/resources",
     true,
   );
-  const {
-    data,
-    isLoading,
-    mutate,
-    setFilter,
-    getFilter,
-    ...paginationProps
-  } = useServerPagination<TrafficEvent[]>();
+  const { data, isLoading, mutate, setFilter, getFilter, ...paginationProps } =
+    useServerPagination<TrafficEvent[]>();
 
-  // `data` may resolve to a non-array (e.g. an error body) on locked /
-  // self-hosted deployments; guard so `.map` never throws. Rows are keyed by
-  // flow_id.
+  // A flow can produce several reporting windows with the same flow ID.
   const events = useMemo(() => {
     if (!Array.isArray(data)) return undefined;
-    return data.map((event) => ({ ...event, id: event.flow_id }));
+    return data.map((event) => ({ ...event, id: event.id || event.flow_id }));
   }, [data]);
 
   const [sorting, setSorting] = useState<SortingState>([
@@ -284,7 +318,7 @@ export default function TrafficEventsTable({
       );
       setFilter(
         "end_date",
-        range?.to ? dayjs(range.to).toISOString() : undefined,
+        range?.to ? dayjs(range.to).endOf("day").toISOString() : undefined,
       );
     },
     [setFilter],
@@ -329,7 +363,7 @@ export default function TrafficEventsTable({
     () => [
       {
         id: "source_id",
-        label: "Source",
+        label: t("Source"),
         renderPicker: (p) => (
           <PeerResourcePicker
             value={p.value as string | undefined}
@@ -356,10 +390,14 @@ export default function TrafficEventsTable({
         ),
         formatChip: (v) =>
           formatPeerResourceChip(v as string | undefined, sourceChipOptions),
+        onClear: () => {
+          setFilter("source_id", undefined);
+          setFilter("user_id", undefined);
+        },
       },
       {
         id: "destination_id",
-        label: "Destination",
+        label: t("Destination"),
         renderPicker: (p) => (
           <PeerResourcePicker
             value={p.value as string | undefined}
@@ -377,7 +415,33 @@ export default function TrafficEventsTable({
             v as string | undefined,
             destinationChipOptions,
           ),
+        onClear: () => setFilter("destination_id", undefined),
       },
+      ...(localTraffic
+        ? localFilters.map(({ id, label, options }) => ({
+            id,
+            label,
+            renderPicker: ({
+              value,
+              onChange,
+              close,
+            }: Parameters<TableFilterDef["renderPicker"]>[0]) => (
+              <RadioPicker
+                value={value as string | undefined}
+                options={options.map((o) => ({ ...o, label: t(o.label) }))}
+                close={close}
+                onChange={(next) => {
+                  onChange(next);
+                  setFilter(id, next);
+                }}
+              />
+            ),
+            formatChip: (value: unknown) =>
+              t(formatRadioChip(value as string | undefined, options) ?? "") ||
+              null,
+            onClear: () => setFilter(id, undefined),
+          }))
+        : []),
     ],
     [
       peerOptions,
@@ -386,6 +450,8 @@ export default function TrafficEventsTable({
       sourceChipOptions,
       destinationChipOptions,
       setFilter,
+      localTraffic,
+      t,
     ],
   );
 
@@ -401,6 +467,10 @@ export default function TrafficEventsTable({
     const destinationId = getFilter("destination_id");
     if (destinationId)
       filters.push({ id: "destination_id", value: destinationId });
+    for (const { id } of localFilters) {
+      const value = getFilter(id);
+      if (value) filters.push({ id, value });
+    }
     return filters;
   }, [getFilter]);
 
@@ -421,6 +491,8 @@ export default function TrafficEventsTable({
         accessorFn: (row) => row.destination.id,
         enableGlobalFilter: false,
       },
+      { id: "direction", accessorFn: (row) => row.direction },
+      { id: "outcome", accessorFn: (row) => row.events[0]?.type },
     ],
     [],
   );
@@ -434,24 +506,23 @@ export default function TrafficEventsTable({
           size={"large"}
         />
       }
-      title={"Traffic Events"}
-      description={
-        "Traffic Events help you understand the network activity in your organization. " +
-        "You can see which machines are connecting to each other, and what kind of traffic is flowing between them."
-      }
+      title={t("Traffic Events")}
+      description={t(
+        "Traffic Events help you understand the network activity in your organization. You can see which machines are connecting to each other, and what kind of traffic is flowing between them.",
+      )}
       button={
         <Button
           variant={"primary"}
           onClick={() => router.push("/settings?tab=networks")}
         >
-          Enable Traffic Events
+          {t("Enable Traffic Events")}
         </Button>
       }
       learnMore={
         <>
-          Learn more about
+          {t("Learn more about")}
           <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
-            Traffic Events
+            {t("Traffic Events")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </>
@@ -466,15 +537,15 @@ export default function TrafficEventsTable({
           size={"large"}
         />
       }
-      title={"No traffic events yet"}
-      description={
-        "We haven't detected any traffic events yet. This could be because you just enabled the feature, or because there hasn't been any network activity."
-      }
+      title={t("No traffic events yet")}
+      description={t(
+        "We haven't detected any traffic events yet. This could be because you just enabled the feature, or because there hasn't been any network activity.",
+      )}
       learnMore={
         <>
-          Learn more about
+          {t("Learn more about")}
           <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
-            Traffic Events
+            {t("Traffic Events")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </>
@@ -492,12 +563,13 @@ export default function TrafficEventsTable({
       {...paginationProps}
       serverSidePagination={false}
       headingTarget={headingTarget}
-      text={"Traffic Events"}
+      text={t("Traffic Events")}
       isLoading={isLoading}
       tableCellClassName={"py-2"}
       sorting={sorting}
       setSorting={setSorting}
       rowClassName={"data-[accordion=opened]:!border-b-transparent"}
+      useRowId
       renderExpandedRow={(e) => {
         const { isAggregated } = getTrafficEventCounts(e);
         if (isAggregated) {
@@ -520,9 +592,11 @@ export default function TrafficEventsTable({
         policy: false,
         source_id: false,
         destination_id: false,
+        direction: false,
+        outcome: false,
       }}
       data={events}
-      searchPlaceholder={"Search by ip, port, peer or resource..."}
+      searchPlaceholder={t("Search by ip, port, peer or resource...")}
       aboveTable={(table) => (
         <TableFilterChips table={table} filters={filterDefs} />
       )}

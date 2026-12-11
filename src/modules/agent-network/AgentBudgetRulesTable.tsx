@@ -50,6 +50,7 @@ import {
   PolicyBudgetLimit,
   PolicyTokenLimit,
 } from "@/modules/agent-network/data/mockData";
+import { useLocale } from "@/i18n/locale";
 
 function NameCell({ rule }: { rule: AgentBudgetRule }) {
   return (
@@ -214,7 +215,10 @@ function formatTokenLimit(l: PolicyTokenLimit): string {
 }
 
 function formatBudgetLimit(l: PolicyBudgetLimit): string {
-  return `${capDisplay(l.groupCapUsd, true)} · ${capDisplay(l.userCapUsd, true)}`;
+  return `${capDisplay(l.groupCapUsd, true)} · ${capDisplay(
+    l.userCapUsd,
+    true,
+  )}`;
 }
 
 function capDisplay(value: number, isUsd: boolean): string {
@@ -249,16 +253,18 @@ function ActionsCell({
   rule: AgentBudgetRule;
   onEdit: (r: AgentBudgetRule) => void;
 }) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const { toggleBudgetRule, deleteBudgetRule } = useAIProviders();
 
   const onDelete = async () => {
     const ok = await confirm({
-      title: `Delete '${rule.name}'?`,
+      title: t("Delete '{value}'?", { value: rule.name }),
       description:
         "Are you sure you want to delete this global limit? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!ok) return;
@@ -289,14 +295,14 @@ function ActionsCell({
           <DropdownMenuItem onClick={() => toggleBudgetRule(rule.id)}>
             <div className={"flex gap-3 items-center"}>
               <Power size={14} className={"shrink-0"} />
-              {rule.enabled ? "Disable" : "Enable"}
+              {rule.enabled ? t("Disable") : t("Enable")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onDelete} variant={"danger"}>
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -306,6 +312,8 @@ function ActionsCell({
 }
 
 export default function AgentBudgetRulesTable() {
+  const { t } = useLocale();
+
   const path = usePathname();
   const { budgetRules, budgetRulesLoading } = useAIProviders();
 
@@ -420,7 +428,7 @@ export default function AgentBudgetRulesTable() {
 
       <DataTable
         isLoading={budgetRulesLoading}
-        text={"Global Limits"}
+        text={t("Global Limits")}
         sorting={sorting}
         setSorting={setSorting}
         columns={columns}
@@ -432,10 +440,7 @@ export default function AgentBudgetRulesTable() {
             icon={
               <SquareIcon
                 icon={
-                  <SlidersHorizontal
-                    className={"text-nb-gray-200"}
-                    size={20}
-                  />
+                  <SlidersHorizontal className={"text-nb-gray-200"} size={20} />
                 }
                 color={"gray"}
                 size={"large"}
@@ -459,12 +464,12 @@ export default function AgentBudgetRulesTable() {
             }
             learnMore={
               <>
-                Learn more about
+                {t("Learn more about")}
                 <InlineLink
                   href={"https://docs.netbird.io/agent-network"}
                   target={"_blank"}
                 >
-                  Agent Network
+                  {t("Agent Network")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </>

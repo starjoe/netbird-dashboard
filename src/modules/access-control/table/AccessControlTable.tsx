@@ -58,6 +58,7 @@ import AccessControlDirectionCell from "@/modules/access-control/table/AccessCon
 import AccessControlNameCell from "@/modules/access-control/table/AccessControlNameCell";
 import AccessControlProtoPortsCell from "@/modules/access-control/table/AccessControlProtoPortsCell";
 import AccessControlSourcesCell from "@/modules/access-control/table/AccessControlSourcesCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policies?: Policy[];
@@ -235,6 +236,8 @@ export default function AccessControlTable({
   headingTarget,
   isGroupPage,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const { permission } = usePermissions();
@@ -296,11 +299,15 @@ export default function AccessControlTable({
   // Inactive ButtonGroup. Routed through the consolidated Filters UI.
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Enabled", dotClass: "bg-green-500" },
-      { value: false, label: "Disabled", dotClass: "bg-nb-gray-700" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: translate("Enabled"), dotClass: "bg-green-500" },
+      {
+        value: false,
+        label: translate("Disabled"),
+        dotClass: "bg-nb-gray-700",
+      },
     ],
-    [],
+    [translate],
   );
 
   const protocolOptions = useMemo<CheckboxOption<string>[]>(
@@ -315,20 +322,20 @@ export default function AccessControlTable({
 
   const postureOptions = useMemo<RadioOption<string | undefined>[]>(
     () => [
-      { value: undefined, label: "All" },
-      { value: "with", label: "With" },
-      { value: "without", label: "Without" },
+      { value: undefined, label: translate("All") },
+      { value: "with", label: translate("With") },
+      { value: "without", label: translate("Without") },
     ],
-    [],
+    [translate],
   );
 
   const directionOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All" },
-      { value: true, label: "Bidirectional" },
-      { value: false, label: "One-way" },
+      { value: undefined, label: translate("All") },
+      { value: true, label: translate("Bidirectional") },
+      { value: false, label: translate("One-way") },
     ],
-    [],
+    [translate],
   );
 
   // Groups derived from the current policies' sources + destinations,
@@ -358,7 +365,7 @@ export default function AccessControlTable({
     () => [
       {
         id: "enabled",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -372,7 +379,7 @@ export default function AccessControlTable({
       },
       {
         id: "source_group_names",
-        label: "Sources",
+        label: translate("Sources"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -385,7 +392,7 @@ export default function AccessControlTable({
       },
       {
         id: "destination_group_names",
-        label: "Destinations",
+        label: translate("Destinations"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -398,7 +405,7 @@ export default function AccessControlTable({
       },
       {
         id: "direction_filter",
-        label: "Direction",
+        label: translate("Direction"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -412,7 +419,7 @@ export default function AccessControlTable({
       },
       {
         id: "protocol_filter",
-        label: "Protocol",
+        label: translate("Protocol"),
         renderPicker: (p) => (
           <CheckboxListPicker
             value={p.value as string[] | undefined}
@@ -430,7 +437,7 @@ export default function AccessControlTable({
       },
       {
         id: "ports_filter",
-        label: "Port",
+        label: translate("Port"),
         renderPicker: (p) => (
           <TextInputPicker
             value={p.value as string | undefined}
@@ -443,7 +450,7 @@ export default function AccessControlTable({
       },
       {
         id: "has_posture_checks",
-        label: "Posture Checks",
+        label: translate("Posture Checks"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as string | undefined}
@@ -457,6 +464,7 @@ export default function AccessControlTable({
       },
     ],
     [
+      translate,
       statusOptions,
       protocolOptions,
       postureOptions,
@@ -496,7 +504,7 @@ export default function AccessControlTable({
               ]
             : undefined
         }
-        text={"Access Control Policies"}
+        text={translate("Access Control Policies")}
         sorting={sorting}
         setSorting={setSorting}
         initialPageSize={25}
@@ -524,15 +532,17 @@ export default function AccessControlTable({
           setEditModal(true);
           setCurrentCellClicked(cell);
         }}
-        searchPlaceholder={"Search by name and description..."}
+        searchPlaceholder={translate("Search by name and description...")}
         getStartedCard={
           isGroupPage ? (
             <NoResults
               className={"py-4"}
-              title={"This group is not used within any policies yet"}
-              description={
-                "Assign this group as either a source or destination inside a policy to see them listed here."
-              }
+              title={translate(
+                "This group is not used within any policies yet",
+              )}
+              description={translate(
+                "Assign this group as either a source or destination inside a policy to see them listed here.",
+              )}
               icon={
                 <AccessControlIcon size={20} className={"fill-nb-gray-300"} />
               }
@@ -545,7 +555,7 @@ export default function AccessControlTable({
                     disabled={!permission.policies.create}
                   >
                     <PlusCircle size={16} />
-                    Add Policy
+                    {translate("Add Policy")}
                   </Button>
                 </AccessControlModal>
               </div>
@@ -564,10 +574,10 @@ export default function AccessControlTable({
                   size={"large"}
                 />
               }
-              title={"Create New Policy"}
-              description={
-                "It looks like you don't have any policies yet. Policies can allow connections by specific protocol and ports."
-              }
+              title={translate("Create New Policy")}
+              description={translate(
+                "It looks like you don't have any policies yet. Policies can allow connections by specific protocol and ports.",
+              )}
               button={
                 <div className={"flex gap-4 items-center justify-center"}>
                   <AccessControlModal>
@@ -576,21 +586,21 @@ export default function AccessControlTable({
                       disabled={!permission.policies.create}
                     >
                       <PlusCircle size={16} />
-                      Add Policy
+                      {translate("Add Policy")}
                     </Button>
                   </AccessControlModal>
                 </div>
               }
               learnMore={
                 <>
-                  Learn more about
+                  {translate("Learn more about")}
                   <InlineLink
                     href={
                       "https://docs.netbird.io/how-to/manage-network-access"
                     }
                     target={"_blank"}
                   >
-                    Access Controls
+                    {translate("Access Controls")}
                     <ExternalLinkIcon size={12} />
                   </InlineLink>
                 </>
@@ -610,7 +620,7 @@ export default function AccessControlTable({
                     data-testid="open-add-policy"
                   >
                     <PlusCircle size={16} />
-                    Add Policy
+                    {translate("Add Policy")}
                   </Button>
                 </AccessControlModal>
               </div>
@@ -631,9 +641,9 @@ export default function AccessControlTable({
                 <FullTooltip
                   content={
                     <div className={"max-w-sm text-xs"}>
-                      Show temporary policies created by the NetBird browser
-                      client. These policies are ephemeral and will be deleted
-                      automatically after a short period of time.
+                      {translate(
+                        "Show temporary policies created by the NetBird browser client. These policies are ephemeral and will be deleted automatically after a short period of time.",
+                      )}
                     </div>
                   }
                 >

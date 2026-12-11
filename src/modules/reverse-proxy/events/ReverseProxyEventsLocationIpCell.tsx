@@ -10,12 +10,15 @@ import { useCountries } from "@/contexts/CountryProvider";
 import { ReverseProxyEvent } from "@/interfaces/ReverseProxy";
 import Skeleton from "react-loading-skeleton";
 import { ListItem } from "@components/ListItem";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   event: ReverseProxyEvent;
 };
 
 export const ReverseProxyEventsLocationIpCell = ({ event }: Props) => {
+  const { t } = useLocale();
+
   const { getRegionText, isLoading } = useCountries();
 
   const region = useMemo(() => {
@@ -49,14 +52,14 @@ export const ReverseProxyEventsLocationIpCell = ({ event }: Props) => {
         >
           <ListItem
             icon={<FlagIcon size={14} />}
-            label={"Region"}
+            label={t("Region")}
             value={
               isLoading && !region ? (
                 <Skeleton width={100} />
               ) : (
                 <CopyToClipboardText
                   iconAlignment={"right"}
-                  message={"Region has been copied to your clipboard"}
+                  message={t("Region has been copied to your clipboard")}
                   alwaysShowIcon={true}
                 >
                   {region}

@@ -4,6 +4,7 @@ import { cva, VariantProps } from "class-variance-authority";
 import { ArrowRightIcon, XIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useAnnouncement } from "@/contexts/AnnouncementProvider";
+import { useLocale } from "@/i18n/locale";
 
 const variants = cva(
   {},
@@ -29,8 +30,7 @@ const variants = cva(
       },
       inlineLink: {
         default: "text-nb-blue-400 hover:underline",
-        important:
-          "!text-black underline hover:opacity-80",
+        important: "!text-black underline hover:opacity-80",
       },
     },
   },
@@ -39,6 +39,7 @@ const variants = cva(
 export type AnnouncementVariant = VariantProps<typeof variants>;
 
 export const AnnouncementBanner = () => {
+  const { t } = useLocale();
   const { closeAnnouncement, announcements, setBannerHeight } =
     useAnnouncement();
   const announcement = announcements?.find((a) => a.isOpen);
@@ -74,11 +75,11 @@ export const AnnouncementBanner = () => {
               variants({ tagBadge: announcement.variant }),
             )}
           >
-            {announcement.tag}
+            {t(announcement.tag)}
           </div>
         )}
         <div>
-          <span className={"mr-2"}>{announcement.text}</span>
+          <span className={"mr-2"}>{t(announcement.text)}</span>
           {announcement.link && (
             <InlineLink
               href={announcement.link || "#"}
@@ -88,7 +89,7 @@ export const AnnouncementBanner = () => {
                 variants({ inlineLink: announcement.variant }),
               )}
             >
-              {announcement.linkText || "Learn more"}
+              {t(announcement.linkText || "Learn more")}
               <ArrowRightIcon size={14} />
             </InlineLink>
           )}

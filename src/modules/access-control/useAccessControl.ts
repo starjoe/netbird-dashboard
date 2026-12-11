@@ -17,6 +17,7 @@ import {
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { usePostureCheck } from "@/modules/posture-checks/usePostureCheck";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policy?: Policy;
@@ -47,6 +48,8 @@ export const useAccessControl = ({
   initialSourceResource,
   initialDestinationResource,
 }: Props = {}) => {
+  const { t } = useLocale();
+
   const { data: allPostureChecks, isLoading: isPostureChecksLoading } =
     useFetchApi<PostureCheck[]>("/posture-checks");
 
@@ -328,9 +331,9 @@ export const useAccessControl = ({
       );
     } else {
       notify({
-        title: "Create Access Control Policy",
-        description: "Policy was created successfully.",
-        loadingMessage: "Creating your policy...",
+        title: t("Create Access Control Policy"),
+        description: t("Policy was created successfully."),
+        loadingMessage: t("Creating your policy..."),
         promise: policyRequest.post(policyObj).then((policy) => {
           mutate("/policies");
           onSuccess && onSuccess(policy);

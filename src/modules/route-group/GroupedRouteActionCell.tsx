@@ -7,11 +7,14 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { GroupedRoute, Route } from "@/interfaces/Route";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   groupedRoute: GroupedRoute;
 };
 export default function GroupedRouteActionCell({ groupedRoute }: Props) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { confirm } = useDialog();
@@ -37,11 +40,11 @@ export default function GroupedRouteActionCell({ groupedRoute }: Props) {
 
   const handleConfirm = async () => {
     const choice = await confirm({
-      title: `Delete network '${groupedRoute.network_id}'?`,
+      title: t("Delete network '{value}'?", { value: groupedRoute.network_id }),
       description:
         "Are you sure you want to delete this network? All routes inside this network will be deleted. This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -57,7 +60,7 @@ export default function GroupedRouteActionCell({ groupedRoute }: Props) {
         disabled={!permission.routes.delete}
       >
         <Trash2 size={16} />
-        Delete
+        {t("Delete")}
       </Button>
     </div>
   );

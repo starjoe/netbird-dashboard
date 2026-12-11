@@ -21,6 +21,7 @@ import UserNameCell from "@/modules/users/table-cells/UserNameCell";
 import UserRoleCell from "@/modules/users/table-cells/UserRoleCell";
 import UserStatusCell from "@/modules/users/table-cells/UserStatusCell";
 import { InviteUserButton } from "@/modules/users/UsersTable";
+import { useLocale } from "@/i18n/locale";
 
 const UsersTable = lazy(() => import("@/modules/users/UsersTable"));
 
@@ -119,6 +120,8 @@ type Props = {
 };
 
 export const GroupUsersSection = ({ users, isLoading = true }: Props) => {
+  const { t } = useLocale();
+
   const { group, addUsersToGroup, removeUsersFromGroup } = useGroupContext();
   const [selectedRows, setSelectedRows] = useState<RowSelectionState>({});
   const [open, setOpen] = useState(false);
@@ -138,10 +141,10 @@ export const GroupUsersSection = ({ users, isLoading = true }: Props) => {
         getStartedCard={
           <NoResults
             className={"py-4"}
-            title={"This group has no assigned users yet"}
-            description={
-              "Invite new users or assign existing ones to this group to see them listed here."
-            }
+            title={t("This group has no assigned users yet")}
+            description={t(
+              "Invite new users or assign existing ones to this group to see them listed here.",
+            )}
             icon={<TeamIcon size={20} className={"fill-nb-gray-300"} />}
           >
             {permission?.users?.update && (
@@ -152,7 +155,7 @@ export const GroupUsersSection = ({ users, isLoading = true }: Props) => {
                   onClick={() => setOpen(true)}
                 >
                   <PlusCircle size={16} />
-                  Assign Users
+                  {t("Assign Users")}
                 </Button>
                 <InviteUserButton show={true} groups={[group]} />
               </div>
@@ -163,7 +166,7 @@ export const GroupUsersSection = ({ users, isLoading = true }: Props) => {
           return (
             <>
               <DataTableMultiSelectPopup
-                label={"User(s) selected"}
+                label={t("User(s) selected")}
                 selectedItems={table
                   .getSelectedRowModel()
                   .rows.map((row) => row.original)}
@@ -173,7 +176,7 @@ export const GroupUsersSection = ({ users, isLoading = true }: Props) => {
                     <FullTooltip
                       content={
                         <span className={"text-xs"}>
-                          Remove Users from Group
+                          {t("Remove Users from Group")}
                         </span>
                       }
                     >
@@ -215,7 +218,7 @@ export const GroupUsersSection = ({ users, isLoading = true }: Props) => {
                     onClick={() => setOpen(true)}
                   >
                     <PlusCircle size={16} />
-                    Assign Users
+                    {t("Assign Users")}
                   </Button>
                   <InviteUserButton show={true} groups={[group]} />
                 </div>

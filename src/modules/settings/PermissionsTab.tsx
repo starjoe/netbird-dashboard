@@ -9,12 +9,15 @@ import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useHasChanges } from "@/hooks/useHasChanges";
 import { Account } from "@/interfaces/Account";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;
 };
 
 export default function PermissionsTab({ account }: Props) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { mutate } = useSWRConfig();
@@ -28,8 +31,8 @@ export default function PermissionsTab({ account }: Props) {
 
   const saveChanges = async () => {
     notify({
-      title: "Permission Settings",
-      description: "Permissions were updated successfully.",
+      title: t("Permission Settings"),
+      description: t("Permissions were updated successfully."),
       promise: saveRequest
         .put({
           id: account.id,
@@ -42,7 +45,7 @@ export default function PermissionsTab({ account }: Props) {
           mutate("/accounts");
           updateRef([userViewBlocked]);
         }),
-      loadingMessage: "Updating permissions...",
+      loadingMessage: t("Updating permissions..."),
     });
   };
 
@@ -50,14 +53,14 @@ export default function PermissionsTab({ account }: Props) {
     <Tabs.Content value={"permissions"} className={"w-full"}>
       <div className={"p-default py-6 max-w-xl"}>
         <div className={"flex items-start justify-between -mt-1"}>
-          <h1>Permissions</h1>
+          <h1>{t("Permissions")}</h1>
           <Button
             variant={"primary"}
             disabled={!hasChanges || !permission.settings.update}
             onClick={saveChanges}
             data-testid="save-permissions-settings"
           >
-            Save Changes
+            {t("Save Changes")}
           </Button>
         </div>
 
@@ -69,12 +72,12 @@ export default function PermissionsTab({ account }: Props) {
             label={
               <>
                 <GaugeIcon size={15} />
-                Restrict dashboard for regular users
+                {t("Restrict dashboard for regular users")}
               </>
             }
-            helpText={
-              "Access to the dashboard will be limited and regular users will not be able to view any peers."
-            }
+            helpText={t(
+              "Access to the dashboard will be limited and regular users will not be able to view any peers.",
+            )}
             disabled={!permission.settings.update}
           />
         </div>

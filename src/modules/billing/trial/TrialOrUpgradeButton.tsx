@@ -10,6 +10,7 @@ import { useState } from "react";
 import { PlanFeatures } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { useTrial } from "@/cloud/cloud-hooks/useTrial";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { PlanTier } from "@/interfaces/Subscription";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { getLicenseUrl } from "@/modules/billing/trial/licenseUrl";
@@ -121,7 +122,9 @@ export const TrialOrUpgradeButton = ({
         <div
           className={cn(
             "text-[0.7rem] mt-2 text-center leading-none",
-            variant === "white" ? "text-neutral-800 dark:text-white" : "text-nb-gray-300",
+            variant === "white"
+              ? "text-neutral-800 dark:text-white"
+              : "text-nb-gray-300",
             !canUpgrade && "opacity-40",
             !isOwnerOrAdmin && "opacity-50",
           )}
@@ -148,6 +151,7 @@ export const SelfHostedUpgradeButton = ({
   variant?: "primary" | "white";
   feature?: keyof typeof PlanFeatures;
 }) => {
+  const { t } = useLocale();
   const { only: agentNetworkOnly } = useAgentNetworkMode();
   const href = getLicenseUrl({ feature, agentNetworkOnly });
   return (
@@ -164,7 +168,7 @@ export const SelfHostedUpgradeButton = ({
           className={cn("w-full h-[34px]")}
           data-testid={"self-hosted-upgrade-cta"}
         >
-          Get a License
+          {t("Get a License")}
           <ExternalLinkIcon size={13} className={"shrink-0"} />
         </Button>
       </a>

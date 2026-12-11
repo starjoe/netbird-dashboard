@@ -5,12 +5,15 @@ import * as React from "react";
 import RoundedFlag from "@/assets/countries/RoundedFlag";
 import { Country } from "@/interfaces/Country";
 import { GeoLocationCheck } from "@/interfaces/PostureCheck";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;
   check?: GeoLocationCheck;
 };
 export const GeoLocationTooltip = ({ children, check }: Props) => {
+  const { t } = useLocale();
+
   const { data: countries } = useFetchApi<Country[]>(`/locations/countries`);
 
   return check ? (
@@ -28,16 +31,18 @@ export const GeoLocationTooltip = ({ children, check }: Props) => {
             {check.action == "allow" ? (
               <span>
                 <span className={"text-green-500 font-semibold"}>
-                  Allow only
+                  {t("Allow only")}
                 </span>{" "}
-                the following <br />
-                countries & regions
+                {t("the following")} <br />
+                {t("countries & regions")}
               </span>
             ) : (
               <span>
-                <span className={"text-red-500 font-semibold"}>Block</span> the
-                following <br />
-                countries & regions
+                <span className={"text-red-500 font-semibold"}>
+                  {t("Block")}
+                </span>{" "}
+                {t("the following")} <br />
+                {t("countries & regions")}
               </span>
             )}
           </div>

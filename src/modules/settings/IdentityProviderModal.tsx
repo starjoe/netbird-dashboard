@@ -42,6 +42,7 @@ import {
   SSOIdentityProviderType,
 } from "@/interfaces/IdentityProvider";
 import { idpIcon } from "@/assets/icons/IdentityProviderIcons";
+import { useLocale } from "@/i18n/locale";
 
 const issuerHints: Partial<Record<SSOIdentityProviderType, string>> = {
   keycloak: "https://keycloak.example.com/realms/{REALM}",
@@ -83,6 +84,8 @@ export default function IdentityProviderModal({
   onClose,
   provider,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const { permission } = usePermissions();
   const isEditing = !!provider;
@@ -118,7 +121,15 @@ export default function IdentityProviderModal({
       return true;
 
     return false;
-  }, [name, issuer, clientId, clientSecret, isEditing, clientIdChanged, requiresIssuer]);
+  }, [
+    name,
+    issuer,
+    clientId,
+    clientSecret,
+    isEditing,
+    clientIdChanged,
+    requiresIssuer,
+  ]);
 
   const submit = () => {
     const payload: SSOIdentityProviderRequest = {
@@ -131,23 +142,23 @@ export default function IdentityProviderModal({
 
     if (isEditing) {
       notify({
-        title: "Update Identity Provider",
-        description: "Identity provider was updated successfully.",
+        title: t("Update Identity Provider"),
+        description: t("Identity provider was updated successfully."),
         promise: updateRequest.put(payload).then(() => {
           mutate("/identity-providers");
           onClose();
         }),
-        loadingMessage: "Updating identity provider...",
+        loadingMessage: t("Updating identity provider..."),
       });
     } else {
       notify({
-        title: "Create Identity Provider",
-        description: "Identity provider was created successfully.",
+        title: t("Create Identity Provider"),
+        description: t("Identity provider was created successfully."),
         promise: createRequest.post(payload).then(() => {
           mutate("/identity-providers");
           onClose();
         }),
-        loadingMessage: "Creating identity provider...",
+        loadingMessage: t("Creating identity provider..."),
       });
     }
   };
@@ -163,12 +174,14 @@ export default function IdentityProviderModal({
           <ModalHeader
             icon={<FingerprintIcon size={20} />}
             title={
-              isEditing ? "Edit Identity Provider" : "Add Identity Provider"
+              isEditing
+                ? t("Edit Identity Provider")
+                : t("Add Identity Provider")
             }
             description={
               isEditing
-                ? "Update the identity provider configuration"
-                : "Configure a new identity provider for authentication"
+                ? t("Update the identity provider configuration")
+                : t("Configure a new identity provider for authentication")
             }
             color={"netbird"}
           />
@@ -177,8 +190,8 @@ export default function IdentityProviderModal({
 
           <div className={"px-8 py-6 flex flex-col gap-6"}>
             <div>
-              <Label>Provider Type</Label>
-              <HelpText>Select the type of identity provider</HelpText>
+              <Label>{t("Provider Type")}</Label>
+              <HelpText>{t("Select the type of identity provider")}</HelpText>
               <Select
                 value={type}
                 onValueChange={(v) => {
@@ -191,7 +204,7 @@ export default function IdentityProviderModal({
                 disabled={isEditing}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select provider type..." />
+                  <SelectValue placeholder={t("Select provider type...")} />
                 </SelectTrigger>
                 <SelectContent>
                   {SSOIdentityProviderOptions.map((idp) => (
@@ -207,10 +220,12 @@ export default function IdentityProviderModal({
             </div>
 
             <div>
-              <Label>Name</Label>
-              <HelpText>A friendly name to identify this provider</HelpText>
+              <Label>{t("Name")}</Label>
+              <HelpText>
+                {t("A friendly name to identify this provider")}
+              </HelpText>
               <Input
-                placeholder={"e.g., Corporate SSO"}
+                placeholder={t("e.g., Corporate SSO")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 customPrefix={
@@ -221,8 +236,10 @@ export default function IdentityProviderModal({
 
             {requiresIssuer && (
               <div>
-                <Label>Issuer URL</Label>
-                <HelpText>The OIDC issuer URL for this provider</HelpText>
+                <Label>{t("Issuer URL")}</Label>
+                <HelpText>
+                  {t("The OIDC issuer URL for this provider")}
+                </HelpText>
                 <Input
                   placeholder={issuerHints[type] ?? "https://login.example.com"}
                   value={issuer}
@@ -235,10 +252,10 @@ export default function IdentityProviderModal({
             )}
 
             <div>
-              <Label>Client ID</Label>
-              <HelpText>The OAuth2 confidential client ID</HelpText>
+              <Label>{t("Client ID")}</Label>
+              <HelpText>{t("The OAuth2 confidential client ID")}</HelpText>
               <Input
-                placeholder={"Enter client ID"}
+                placeholder={t("Enter client ID")}
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
                 customPrefix={<IdCard size={16} className="text-nb-gray-300" />}
@@ -246,17 +263,19 @@ export default function IdentityProviderModal({
             </div>
 
             <div>
-              <Label>Client Secret</Label>
+              <Label>{t("Client Secret")}</Label>
               <HelpText>
                 {isEditing
                   ? clientIdChanged
-                    ? "Required when client ID is changed"
-                    : "Leave empty to keep the existing secret, or enter a new one"
-                  : "The OAuth2 client secret"}
+                    ? t("Required when client ID is changed")
+                    : t(
+                        "Leave empty to keep the existing secret, or enter a new one",
+                      )
+                  : t("The OAuth2 client secret")}
               </HelpText>
               <Input
                 type="password"
-                placeholder={isEditing ? "••••••••" : "Enter client secret"}
+                placeholder={isEditing ? "••••••••" : t("Enter client secret")}
                 value={clientSecret}
                 onChange={(e) => setClientSecret(e.target.value)}
                 customPrefix={
@@ -269,33 +288,35 @@ export default function IdentityProviderModal({
 
             <div className={"flex flex-col gap-3"}>
               <div>
-                <Label>Endpoint URLs</Label>
+                <Label>{t("Endpoint URLs")}</Label>
                 <HelpText margin={false}>
-                  Add these to your identity provider configuration
+                  {t("Add these to your identity provider configuration")}
                 </HelpText>
               </div>
 
               <div>
-                <Label className={"text-xs mb-1"}>Redirect / Callback</Label>
+                <Label className={"text-xs mb-1"}>
+                  {t("Redirect / Callback")}
+                </Label>
                 <Code codeToCopy={redirectUrl} message={copyMessage}>
                   <Code.Line>{redirectUrl}</Code.Line>
                 </Code>
               </div>
 
               <div>
-                <Label className={"text-xs mb-1"}>Logout</Label>
+                <Label className={"text-xs mb-1"}>{t("Logout")}</Label>
                 <Code codeToCopy={logoutUrl} message={logoutCopyMessage}>
                   <Code.Line>{logoutUrl}</Code.Line>
                 </Code>
                 <HelpText margin={false} className={"mt-1.5"}>
-                  Not all identity providers support logout.{" "}
+                  {t("Not all identity providers support logout.")}{" "}
                   <InlineLink
                     href={
                       "https://docs.netbird.io/selfhosted/identity-providers"
                     }
                     target={"_blank"}
                   >
-                    Learn more
+                    {t("Learn more")}
                   </InlineLink>
                 </HelpText>
               </div>
@@ -305,7 +326,7 @@ export default function IdentityProviderModal({
           <ModalFooter className={"items-center"}>
             <div className={"flex gap-3 w-full justify-end"}>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
 
               <Button
@@ -321,12 +342,12 @@ export default function IdentityProviderModal({
                 {isEditing ? (
                   <>
                     <SaveIcon size={16} />
-                    Save Changes
+                    {t("Save Changes")}
                   </>
                 ) : (
                   <>
                     <PlusCircle size={16} />
-                    Add Provider
+                    {t("Add Provider")}
                   </>
                 )}
               </Button>

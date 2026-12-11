@@ -17,6 +17,7 @@ import {
   NetBirdUpCommand,
   RoutingPeerSetupKeyInfo,
 } from "@/modules/setup-netbird-modal/SetupModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey?: string;
@@ -126,6 +127,8 @@ export default function LinuxTab({
   showSetupKeyInfo = false,
   hostname,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const [distroValue, setDistroValue] = useState(DISTROS[0].value);
   const distro =
     DISTROS.find((option) => option.value === distroValue) ?? DISTROS[0];
@@ -199,7 +202,7 @@ export default function LinuxTab({
                   </Code>
                 </Steps.Step>
                 <Steps.Step step={2}>
-                  <p>Install NetBird</p>
+                  <p>{t("Install NetBird")}</p>
                   <Code codeToCopy={installLines.join("\n")}>
                     {distro.beforeInstall?.map((line) => (
                       <Code.Line key={line}>{line}</Code.Line>

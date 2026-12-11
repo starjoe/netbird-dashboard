@@ -3,6 +3,7 @@
 import { cn } from "@utils/helpers";
 import { CheckIcon } from "lucide-react";
 import * as React from "react";
+import { useLocale } from "@/i18n/locale";
 
 // RadioPicker — single-value radio list. Generic over the value type so
 // it works for any boolean / string / numeric column filter that maps
@@ -20,12 +21,8 @@ type Props<V> = {
   options: RadioOption<V | undefined>[];
 };
 
-export function RadioPicker<V>({
-  value,
-  onChange,
-  close,
-  options,
-}: Props<V>) {
+export function RadioPicker<V>({ value, onChange, close, options }: Props<V>) {
+  const { t } = useLocale();
   return (
     <div className={"flex flex-col gap-0.5"}>
       {options.map((option) => {
@@ -56,13 +53,10 @@ export function RadioPicker<V>({
             />
             {option.dotClass && (
               <span
-                className={cn(
-                  "h-2 w-2 rounded-full shrink-0",
-                  option.dotClass,
-                )}
+                className={cn("h-2 w-2 rounded-full shrink-0", option.dotClass)}
               />
             )}
-            {option.label}
+            {t(option.label)}
           </button>
         );
       })}

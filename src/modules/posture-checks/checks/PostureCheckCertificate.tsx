@@ -21,6 +21,7 @@ import {
   useCertificateFingerprints,
 } from "@/modules/posture-checks/helper/CertificateHelper";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: CertificateCheck;
@@ -33,6 +34,8 @@ export const PostureCheckCertificate = ({
   onChange,
   disabled,
 }: Props) => {
+  const { t } = useLocale();
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -41,10 +44,10 @@ export const PostureCheckCertificate = ({
       setOpen={setOpen}
       key={open ? 1 : 0}
       active={value?.ca_certificates && value.ca_certificates.length > 0}
-      title={"Certificate"}
-      description={
-        "Restrict access to peers holding a certificate issued by your own certificate authority."
-      }
+      title={t("Certificate")}
+      description={t(
+        "Restrict access to peers holding a certificate issued by your own certificate authority.",
+      )}
       icon={<FileKey2Icon size={18} />}
       iconClass={"bg-gradient-to-tr from-purple-500 to-purple-400"}
       modalWidthClass={"max-w-2xl"}
@@ -76,6 +79,8 @@ const rowsFor = (pem: string) =>
   Math.min(Math.max(pem.split("\n").length + 1, 6), 32);
 
 const CheckContent = ({ value, onChange, disabled }: Props) => {
+  const { t } = useLocale();
+
   const [certificates, setCertificates] = useState<CACertificate[]>(
     value?.ca_certificates?.length
       ? value.ca_certificates.map((pem) => newCertificate(pem))
@@ -113,19 +118,18 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
       <div className={"flex flex-col px-8 gap-2 pb-6"}>
         <div className={"flex justify-between items-start gap-10 mt-2"}>
           <div>
-            <Label>CA Certificates</Label>
+            <Label>{t("CA Certificates")}</Label>
             <HelpText className={""}>
-              Paste the PEM encoded public certificate of the root or
-              intermediate CA that issues your device certificates. Peers will
-              only be allowed to connect if they hold a certificate issued by
-              one of these CAs and prove possession of its private key.
+              {t(
+                "Paste the PEM encoded public certificate of the root or intermediate CA that issues your device certificates. Peers will only be allowed to connect if they hold a certificate issued by one of these CAs and prove possession of its private key.",
+              )}
             </HelpText>
           </div>
         </div>
         <Callout variant={"warning"} className={"mb-2"}>
-          This check is not supported on mobile devices. Peers running the
-          NetBird iOS or Android app will always fail this check and be denied
-          access.
+          {t(
+            "This check is not supported on mobile devices. Peers running the NetBird iOS or Android app will always fail this check and be denied access.",
+          )}
         </Callout>
         {certificates.length > 0 && (
           <div className={"mb-2 flex flex-col gap-4 w-full"}>
@@ -178,27 +182,27 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
           disabled={disabled}
         >
           <PlusCircle size={16} />
-          Add CA Certificate
+          {t("Add CA Certificate")}
         </Button>
       </div>
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/how-to/manage-posture-checks#certificate-check"
               }
               target={"_blank"}
             >
-              Certificate Check
+              {t("Certificate Check")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
           <Button
             variant={"primary"}
@@ -209,7 +213,7 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
               })
             }
           >
-            Save
+            {t("Save")}
           </Button>
         </div>
       </ModalFooter>

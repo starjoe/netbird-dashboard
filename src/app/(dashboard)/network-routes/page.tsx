@@ -15,12 +15,15 @@ import { Route } from "@/interfaces/Route";
 import PageContainer from "@/layouts/PageContainer";
 import useGroupedRoutes from "@/modules/route-group/useGroupedRoutes";
 import { Callout } from "@components/Callout";
+import { useLocale } from "@/i18n/locale";
 
 const NetworkRoutesTable = lazy(
   () => import("@/modules/route-group/NetworkRoutesTable"),
 );
 
 export default function NetworkRoutes() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { data: routes, isLoading } = useFetchApi<Route[]>("/routes");
   const groupedRoutes = useGroupedRoutes({ routes });
@@ -33,30 +36,32 @@ export default function NetworkRoutes() {
       <RoutesProvider>
         <PeersProvider>
           <div className={"p-default py-6"}>
-            <h1 ref={headingRef}>Routes</h1>
+            <h1 ref={headingRef}>{t("Routes")}</h1>
             <Paragraph>
-              Access other networks like LANs and VPCs without installing
-              NetBird on every resource.{" "}
+              {t(
+                "Access other networks like LANs and VPCs without installing NetBird on every resource.",
+              )}{" "}
               <InlineLink
                 href={
                   "https://docs.netbird.io/how-to/routing-traffic-to-private-networks"
                 }
                 target={"_blank"}
-                aria-label={
-                  "Learn more about routing traffic to private networks"
-                }
+                aria-label={t(
+                  "Learn more about routing traffic to private networks",
+                )}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>
 
             <Callout className={"max-w-xl mt-5"} variant={"warning"}>
               <span>
-                We recommend using the new Networks concept to easier visualise
-                and manage access to your resources.{" "}
+                {t(
+                  "We recommend using the new Networks concept to easier visualise and manage access to your resources.",
+                )}{" "}
                 <InlineLink href={"/networks"}>
-                  Go to Networks
+                  {t("Go to Networks")}
                   <ArrowUpRightIcon size={14} />
                 </InlineLink>
               </span>

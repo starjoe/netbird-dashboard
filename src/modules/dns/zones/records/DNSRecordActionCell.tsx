@@ -5,12 +5,15 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { DNSRecord } from "@/interfaces/DNS";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
 import { useDNSZone } from "@/modules/dns/zones/records/DNSRecordsTable";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   record: DNSRecord;
 };
 
 export const DNSRecordActionCell = ({ record }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { deleteRecord, openRecordModal } = useDNSZones();
   const zone = useDNSZone();
@@ -25,7 +28,7 @@ export const DNSRecordActionCell = ({ record }: Props) => {
         data-testid="edit-dns-record"
       >
         <PenSquare size={16} />
-        Edit
+        {t("Edit")}
       </Button>
       <Button
         variant={"danger-outline"}
@@ -35,7 +38,7 @@ export const DNSRecordActionCell = ({ record }: Props) => {
         data-testid="delete-dns-record"
       >
         <Trash2 size={16} />
-        Delete
+        {t("Delete")}
       </Button>
     </div>
   );

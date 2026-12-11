@@ -65,6 +65,7 @@ import {
 } from "@/modules/agent-network/data/mockData";
 import ActiveInactiveRow from "@/modules/common-table-rows/ActiveInactiveRow";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
+import { useLocale } from "@/i18n/locale";
 
 function NameCell({ policy }: { policy: AgentPolicy }) {
   return (
@@ -84,6 +85,8 @@ function NameCell({ policy }: { policy: AgentPolicy }) {
 }
 
 function SourceCell({ policy }: { policy: AgentPolicy }) {
+  const { t } = useLocale();
+
   const { groups: realGroups } = useGroups();
   if (policy.sourceGroups.length === 0) return <EmptyRow />;
   const groups: Group[] = policy.sourceGroups.map((id) => {
@@ -95,7 +98,7 @@ function SourceCell({ policy }: { policy: AgentPolicy }) {
   return (
     <MultipleGroups
       groups={groups}
-      label={"Source Groups"}
+      label={t("Source Groups")}
       description={
         "Members of these groups are allowed to call the destination providers."
       }
@@ -163,6 +166,8 @@ function ModelsCell({
   policy: AgentPolicy;
   onClickAdd: () => void;
 }) {
+  const { t } = useLocale();
+
   const { guardrails } = useAIProviders();
   const models = allowlistModels(policy, guardrails);
 
@@ -213,7 +218,11 @@ function ModelsCell({
             {listed.map((model) => (
               <div key={model}>· {model}</div>
             ))}
-            {rest > 0 && <div>· and {rest} more</div>}
+            {rest > 0 && (
+              <div>
+                · and {rest} {t("more")}
+              </div>
+            )}
           </div>
         }
       >
@@ -343,6 +352,8 @@ function ActionsCell({
   onEdit: (p: AgentPolicy) => void;
   onDuplicate: (p: AgentPolicy) => void;
 }) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const { togglePolicy, deletePolicy } = useAIProviders();
   const { permission } = usePermissions();
@@ -350,11 +361,12 @@ function ActionsCell({
 
   const onDelete = async () => {
     const ok = await confirm({
-      title: `Delete '${policy.name}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: policy.name }),
+      description: t(
         "Are you sure you want to delete this policy? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!ok) return;
@@ -374,7 +386,7 @@ function ActionsCell({
           <Button
             variant={"secondary"}
             className={"!px-3"}
-            aria-label={"Policy actions"}
+            aria-label={t("Policy actions")}
             data-testid={"agent-policy-actions"}
           >
             <MoreVertical size={16} className={"shrink-0"} />
@@ -384,7 +396,7 @@ function ActionsCell({
           <DropdownMenuItem onClick={() => onEdit(policy)}>
             <div className={"flex gap-3 items-center"}>
               <PencilLineIcon size={14} className={"shrink-0"} />
-              Edit Policy
+              {t("Edit Policy")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -394,20 +406,20 @@ function ActionsCell({
           >
             <div className={"flex gap-3 items-center"}>
               <Copy size={14} className={"shrink-0"} />
-              Duplicate
+              {t("Duplicate")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => togglePolicy(policy.id)}>
             <div className={"flex gap-3 items-center"}>
               <Power size={14} className={"shrink-0"} />
-              {policy.enabled ? "Disable" : "Enable"}
+              {policy.enabled ? t("Disable") : t("Enable")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onDelete} variant={"danger"}>
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -421,6 +433,8 @@ type Props = {
 };
 
 export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const path = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -451,7 +465,7 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
     () => [
       {
         id: "source_group_names",
-        label: "Groups",
+        label: t("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -464,7 +478,7 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
       },
       {
         id: "provider_ids",
-        label: "Providers",
+        label: t("Providers"),
         renderPicker: (p) => (
           <CheckboxListPicker
             value={p.value as string[] | undefined}
@@ -481,7 +495,7 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
           ),
       },
     ],
-    [realGroups, providerOptions],
+    [t, realGroups, providerOptions],
   );
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -617,7 +631,7 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
         key={`policies-${initialSearch ?? ""}`}
         headingTarget={headingTarget}
         isLoading={isLoading}
-        text={"Policies"}
+        text={t("Policies")}
         sorting={sorting}
         setSorting={setSorting}
         columns={columns}
@@ -653,17 +667,17 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
                 }}
               >
                 <PlusCircle size={16} />
-                Add Policy
+                {t("Add Policy")}
               </Button>
             }
             learnMore={
               <>
-                Learn more about
+                {t("Learn more about")}
                 <InlineLink
                   href={"https://docs.netbird.io/agent-network"}
                   target={"_blank"}
                 >
-                  Agent Network
+                  {t("Agent Network")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </>
@@ -681,7 +695,7 @@ export default function AgentPoliciesTable({ headingTarget }: Readonly<Props>) {
                 }}
               >
                 <PlusCircle size={16} />
-                Add Policy
+                {t("Add Policy")}
               </Button>
             </div>
           )

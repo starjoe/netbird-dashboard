@@ -15,11 +15,14 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePeer } from "@/contexts/PeerProvider";
 import { Route } from "@/interfaces/Route";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   route: Route;
 };
 export default function PeerRouteActionCell({ route }: Props) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const routeRequest = useApiCall<Route>("/routes");
   const { mutate } = useSWRConfig();
@@ -36,12 +39,12 @@ export default function PeerRouteActionCell({ route }: Props) {
 
   const handleRevoke = async () => {
     notify({
-      title: "Delete Route " + route.network_id,
-      description: "Route was successfully removed",
+      title: t("Delete Route") + route.network_id,
+      description: t("Route was successfully removed"),
       promise: routeRequest.del("", `/${route.id}`).then(() => {
         mutate("/routes");
       }),
-      loadingMessage: "Deleting the route...",
+      loadingMessage: t("Deleting the route..."),
     });
   };
 
@@ -50,8 +53,8 @@ export default function PeerRouteActionCell({ route }: Props) {
       title: `Delete peer ${peer.name} from '${route.network_id}' network?`,
       description:
         "Are you sure you want to delete the peer from this route? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -70,7 +73,7 @@ export default function PeerRouteActionCell({ route }: Props) {
               disabled={!!peerGroup}
             >
               <Trash2 size={16} />
-              Delete
+              {t("Delete")}
             </Button>
           </TooltipTrigger>
           {peerGroup && (

@@ -16,7 +16,7 @@ export const useHasExitNodes = (peer?: Peer): ExitNodeInfo => {
     true,
     isOwnerOrAdmin,
   );
-  
+
   if (!peer || !routes) {
     return { hasExitNode: false };
   }

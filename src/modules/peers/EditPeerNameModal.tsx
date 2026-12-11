@@ -3,17 +3,14 @@ import Card from "@components/Card";
 import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
-import {
-  ModalClose,
-  ModalContent,
-  ModalFooter,
-} from "@components/modal/Modal";
+import { ModalClose, ModalContent, ModalFooter } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { trim } from "lodash";
 import { Globe } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toASCII } from "punycode";
 import { Peer } from "@/interfaces/Peer";
+import { useLocale } from "@/i18n/locale";
 
 interface Props {
   onSuccess: (name: string) => void;
@@ -26,6 +23,8 @@ export function EditPeerNameModal({
   peer,
   initialName,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const [name, setName] = useState(initialName);
 
   const isDisabled = useMemo(() => {
@@ -60,7 +59,7 @@ export function EditPeerNameModal({
         <div className={"p-default flex flex-col gap-4"}>
           <div>
             <Input
-              placeholder={"e.g., AWS Servers"}
+              placeholder={t("e.g., AWS Servers")}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -84,7 +83,7 @@ export function EditPeerNameModal({
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"} className={"w-full"}>
-                Cancel
+                {t("Cancel")}
               </Button>
             </ModalClose>
 
@@ -95,7 +94,7 @@ export function EditPeerNameModal({
               disabled={isDisabled}
               type={"submit"}
             >
-              Save
+              {t("Save")}
             </Button>
           </div>
         </ModalFooter>

@@ -39,6 +39,7 @@ import {
   windowsKernelVersions,
 } from "@/interfaces/PostureCheck";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: OperatingSystemVersionCheck;
@@ -51,6 +52,8 @@ export const PostureCheckOperatingSystem = ({
   onChange,
   disabled,
 }: Props) => {
+  const { t } = useLocale();
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -59,12 +62,14 @@ export const PostureCheckOperatingSystem = ({
       setOpen={setOpen}
       key={open ? 1 : 0}
       icon={<Disc3Icon size={16} />}
-      title={"Operating System"}
+      title={t("Operating System")}
       modalWidthClass={"max-w-xl"}
-      description={
-        "Restrict access in your network based on the operating system."
+      description={t(
+        "Restrict access in your network based on the operating system.",
+      )}
+      iconClass={
+        "bg-gradient-to-tr from-[#616E79] to-[#7C8994] dark:to-[#A3ADB5]"
       }
-      iconClass={"bg-gradient-to-tr from-[#616E79] to-[#7C8994] dark:to-[#A3ADB5]"}
       active={value !== undefined}
       onReset={() => onChange(undefined)}
     >
@@ -81,6 +86,8 @@ export const PostureCheckOperatingSystem = ({
 };
 
 const CheckContent = ({ value, onChange, disabled }: Props) => {
+  const { t } = useLocale();
+
   const [tab] = useState(String(OperatingSystem.LINUX));
 
   const firstTimeCheck = value === undefined;
@@ -230,21 +237,21 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/how-to/manage-posture-checks#operating-system-version-check"
               }
               target={"_blank"}
             >
-              Operating System Check
+              {t("Operating System Check")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
           <Button
             disabled={!!versionError}
@@ -275,7 +282,7 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
               }
             }}
           >
-            Save
+            {t("Save")}
           </Button>
         </div>
       </ModalFooter>
@@ -313,6 +320,8 @@ export const OperatingSystemTab = ({
   onError,
   disabled,
 }: OperatingSystemTabProps) => {
+  const { t } = useLocale();
+
   const [allow, setAllow] = useState(value == "-" ? "block" : "allow");
   const [allOrMin, setAllOrMin] = useState(
     value == "" || value == "-" || value == "0" ? "all" : "min",
@@ -372,19 +381,21 @@ export const OperatingSystemTab = ({
     <div className={""}>
       <div className={"flex justify-between items-start gap-10 "}>
         <div>
-          <Label>Allow or Block</Label>
+          <Label>{t("Allow or Block")}</Label>
           <HelpText>
-            Choose whether you want to allow or block the operating system.
+            {t(
+              "Choose whether you want to allow or block the operating system.",
+            )}
           </HelpText>
         </div>
         <RadioGroup value={allow} onChange={changeAllow}>
           <RadioGroupItem value={"allow"} variant={"green"}>
             <ShieldCheck size={14} />
-            Allow
+            {t("Allow")}
           </RadioGroupItem>
           <RadioGroupItem value={"block"} variant={"red"}>
             <ShieldXIcon size={14} />
-            Block
+            {t("Block")}
           </RadioGroupItem>
         </RadioGroup>
       </div>
@@ -399,7 +410,7 @@ export const OperatingSystemTab = ({
           <SelectDropdown
             value={value || "0"}
             showSearch={true}
-            placeholder={"Select version..."}
+            placeholder={t("Select version...")}
             onChange={onChange}
             options={versionList}
             disabled={allOrMin === "all" || allow === "block" || disabled}
@@ -427,10 +438,12 @@ export const OperatingSystemTab = ({
             label={
               <>
                 <FileCog size={14} />
-                Use custom version number
+                {t("Use custom version number")}
               </>
             }
-            helpText={"Use a custom version number if you need more control."}
+            helpText={t(
+              "Use a custom version number if you need more control.",
+            )}
           />
         </div>
       )}

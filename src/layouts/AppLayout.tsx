@@ -23,6 +23,7 @@ import InstanceSetupProvider from "@/contexts/InstanceSetupProvider";
 import { NavigationEvents } from "@/contexts/NavigationEvents";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { useSignupSource } from "@/hooks/useSignupSource";
+import { LocaleProvider } from "@/i18n/locale";
 
 const inter = localFont({
   src: "../assets/fonts/Inter.ttf",
@@ -73,7 +74,7 @@ export default function AppLayout({
                   <InstanceSetupProvider>
                     <OIDCProvider>
                       <TooltipProvider delayDuration={0}>
-                        {children}
+                        <LocaleProvider>{children}</LocaleProvider>
                       </TooltipProvider>
                     </OIDCProvider>
                   </InstanceSetupProvider>

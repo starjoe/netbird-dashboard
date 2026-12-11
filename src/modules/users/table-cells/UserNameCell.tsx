@@ -13,12 +13,15 @@ import {
   TooltipTrigger,
 } from "@components/Tooltip";
 import { idpIcon } from "@/assets/icons/IdentityProviderIcons";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   user: User;
 };
 
 export default function UserNameCell({ user }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const account = useAccount();
   const embeddedIdpEnabled = account?.settings.embedded_idp_enabled;
 
@@ -104,7 +107,7 @@ export default function UserNameCell({ user }: Readonly<Props>) {
                 "bg-sky-100 border border-sky-700 text-sky-800 dark:bg-sky-900 dark:text-sky-200 rounded-full text-[9px] uppercase tracking-wider px-2 py-2 leading-[0]"
               }
             >
-              You
+              {t("You")}
             </span>
           )}
         </span>

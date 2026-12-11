@@ -17,6 +17,7 @@ import { cn } from "@utils/helpers";
 import { Clock, FileText, ScrollText } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import { useLocale } from "@/i18n/locale";
 
 // Retention options for access-log rows. "0" keeps them indefinitely. Usage
 // records are retained independently and aren't affected by this.
@@ -30,6 +31,8 @@ const RETENTION_OPTIONS = [
 ];
 
 export default function AgentAccountControlsCard() {
+  const { t: translate } = useLocale();
+
   const { settings, settingsLoading, updateAgentNetworkSettings } =
     useAIProviders();
 
@@ -83,7 +86,7 @@ export default function AgentAccountControlsCard() {
   return (
     <div className={"p-default py-6 max-w-2xl"}>
       <div className={"flex items-start justify-between"}>
-        <h1>Log Collection</h1>
+        <h1>{translate("Log Collection")}</h1>
 
         <Button
           variant={"primary"}
@@ -91,7 +94,7 @@ export default function AgentAccountControlsCard() {
           onClick={onSave}
           data-testid={"save-account-controls"}
         >
-          Save Changes
+          {translate("Save Changes")}
         </Button>
       </div>
 

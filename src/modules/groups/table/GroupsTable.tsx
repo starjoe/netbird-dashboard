@@ -43,6 +43,7 @@ import useGroupsUsage, {
   GroupUsage,
   isGroupInUse,
 } from "@/modules/groups/useGroupsUsage";
+import { useLocale } from "@/i18n/locale";
 
 export const GroupsTableColumns: ColumnDef<GroupUsage>[] = [
   {
@@ -318,6 +319,8 @@ type Props = {
 };
 
 export default function GroupsTable({ headingTarget }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { data: groups, isLoading } = useGroupsUsage();
   const { permission } = usePermissions();
   const path = usePathname();
@@ -365,18 +368,18 @@ export default function GroupsTable({ headingTarget }: Readonly<Props>) {
 
   const usageOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All" },
-      { value: true, label: "Used" },
-      { value: false, label: "Unused" },
+      { value: undefined, label: t("All") },
+      { value: true, label: t("Used") },
+      { value: false, label: t("Unused") },
     ],
-    [],
+    [t],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "in_use",
-        label: "Usage",
+        label: t("Usage"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -389,7 +392,7 @@ export default function GroupsTable({ headingTarget }: Readonly<Props>) {
           formatRadioChip(v as boolean | undefined, usageOptions),
       },
     ],
-    [usageOptions],
+    [t, usageOptions],
   );
 
   return (
@@ -407,7 +410,7 @@ export default function GroupsTable({ headingTarget }: Readonly<Props>) {
         }
         useRowId={true}
         resetRowSelectionOnFilter={true}
-        text={"Groups"}
+        text={t("Groups")}
         sorting={sorting}
         isLoading={isLoading}
         setSorting={setSorting}
@@ -415,7 +418,7 @@ export default function GroupsTable({ headingTarget }: Readonly<Props>) {
         data={groups}
         initialPageSize={25}
         showResetFilterButton={false}
-        searchPlaceholder={"Search group by name..."}
+        searchPlaceholder={t("Search group by name...")}
         rightSide={() => <AddGroupButton />}
         aboveTable={(table) => (
           <TableFilterChips table={table} filters={filterDefs} />

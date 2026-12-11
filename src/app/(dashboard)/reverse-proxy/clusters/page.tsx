@@ -10,12 +10,15 @@ import React, { lazy, Suspense } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { REVERSE_PROXY_CLUSTERS_DOCS_LINK } from "@/interfaces/ReverseProxy";
 import PageContainer from "@/layouts/PageContainer";
+import { useLocale } from "@/i18n/locale";
 
 const ClustersTable = lazy(
   () => import("@/modules/reverse-proxy/clusters/ClustersTable"),
 );
 
 export default function ReverseProxyClustersPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { ref: headingRef, portalTarget } =
@@ -24,13 +27,13 @@ export default function ReverseProxyClustersPage() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Clusters</h1>
+        <h1 ref={headingRef}>{t("Clusters")}</h1>
         <Paragraph>
-          Proxy clusters route inbound traffic to your services. Shared clusters
-          are run by the platform; account clusters (self-hosted) run on your
-          own infrastructure.{" "}
+          {t(
+            "Proxy clusters route inbound traffic to your services. Shared clusters are run by the platform; account clusters (self-hosted) run on your own infrastructure.",
+          )}{" "}
           <InlineLink href={REVERSE_PROXY_CLUSTERS_DOCS_LINK} target={"_blank"}>
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

@@ -43,6 +43,7 @@ import { Peer } from "@/interfaces/Peer";
 import { Route } from "@/interfaces/Route";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { RoutingPeerMasqueradeSwitch } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   route: Route;
@@ -79,6 +80,8 @@ type ModalProps = {
 };
 
 function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
+  const { t } = useLocale();
+
   const { updateRoute } = useRoutes();
   const { peers } = usePeers();
   const { groups: allGroups } = useGroups();
@@ -194,7 +197,9 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
   const [masquerade, setMasquerade] = useState<boolean>(
     route?.masquerade ?? true,
   );
-  const [isForced, setIsForced] = useState<boolean>(route?.skip_auto_apply === false);
+  const [isForced, setIsForced] = useState<boolean>(
+    route?.skip_auto_apply === false,
+  );
 
   // Refs to manage focus on tab change
   const networkRangeRef = useRef<HTMLInputElement>(null);
@@ -324,7 +329,7 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
     <ModalContent flow="route_update" maxWidthClass={"max-w-2xl"}>
       <ModalHeader
         icon={<NetworkRoutesIcon className={"fill-current"} />}
-        title={"Update " + route.network_id}
+        title={t("Update") + route.network_id}
         description={routeInfo}
         color={"netbird"}
         truncate={true}
@@ -350,7 +355,7 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Route
+            {t("Route")}
           </TabsTrigger>
           <TabsTrigger
             value={"general"}
@@ -362,7 +367,7 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Description
+            {t("Description")}
           </TabsTrigger>
           <TabsTrigger value={"settings"}>
             <Settings2
@@ -371,7 +376,7 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Settings
+            {t("Settings")}
           </TabsTrigger>
         </TabsList>
 
@@ -379,10 +384,10 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
           <div className={"px-8 flex-col flex gap-6"}>
             {route.peer ? (
               <div>
-                <Label>Routing Peer</Label>
+                <Label>{t("Routing Peer")}</Label>
                 <HelpText>
-                  Assign a single peer as a routing peer for the
-                  {isExitNode ? " exit node." : " network route."}
+                  {t("Assign a single peer as a routing peer for the")}
+                  {isExitNode ? t("exit node.") : t("network route.")}
                 </HelpText>
                 <PeerSelector
                   onChange={setRoutingPeer}
@@ -392,10 +397,10 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
               </div>
             ) : (
               <div>
-                <Label>Peer Group</Label>
+                <Label>{t("Peer Group")}</Label>
                 <HelpText>
-                  Assign a peer group with machines to be used as
-                  {isExitNode ? " exit nodes." : " routing peers."}
+                  {t("Assign a peer group with machines to be used as")}
+                  {isExitNode ? t("exit nodes.") : t("routing peers.")}
                 </HelpText>
                 <PeerGroupSelector
                   max={1}
@@ -406,20 +411,21 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
             )}
 
             <div>
-              <Label>Distribution Groups</Label>
+              <Label>{t("Distribution Groups")}</Label>
               <HelpText>
-                Advertise this route to peers that belong to the following
-                groups
+                {t(
+                  "Advertise this route to peers that belong to the following groups",
+                )}
               </HelpText>
               <PeerGroupSelector onChange={setGroups} values={groups} />
             </div>
 
             <div>
-              <Label>Access Control Groups (optional)</Label>
+              <Label>{t("Access Control Groups (optional)")}</Label>
               <HelpText>
-                These groups offer a more granular control of internal services
-                in your network. They can be used in access control policies to
-                limit and control access of this route.
+                {t(
+                  "These groups offer a more granular control of internal services in your network. They can be used in access control policies to limit and control access of this route.",
+                )}
               </HelpText>
               <PeerGroupSelector
                 onChange={setAccessControlGroups}
@@ -431,14 +437,16 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
         <TabsContent value={"general"} className={"px-8 pb-6"}>
           <div className={"flex flex-col gap-6"}>
             <div>
-              <Label>Description (optional)</Label>
+              <Label>{t("Description (optional)")}</Label>
               <HelpText>
-                Write a short description to add more context to this route.
+                {t(
+                  "Write a short description to add more context to this route.",
+                )}
               </HelpText>
               <Textarea
-                placeholder={
-                  "e.g., Route to access all devices in the AWS VPC, located in Frankfurt."
-                }
+                placeholder={t(
+                  "e.g., Route to access all devices in the AWS VPC, located in Frankfurt.",
+                )}
                 value={description}
                 rows={3}
                 onChange={(e) => setDescription(e.target.value)}
@@ -454,24 +462,26 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
               label={
                 <>
                   <Power size={15} />
-                  Enable Route
+                  {t("Enable Route")}
                 </>
               }
-              helpText={"Use this switch to enable or disable the route."}
+              helpText={t("Use this switch to enable or disable the route.")}
             />
 
             {isExitNode && (
-                              <FancyToggleSwitch
-                  value={isForced}
-                  onChange={setIsForced}
-                  label={
-                    <>
-                      <IconDirectionSign size={15} />
-                      Auto Apply Route
-                    </>
-                  }
-                  helpText={"Automatically apply this exit node to your distribution groups. This requires NetBird client v0.55.0 or higher."}
-                />
+              <FancyToggleSwitch
+                value={isForced}
+                onChange={setIsForced}
+                label={
+                  <>
+                    <IconDirectionSign size={15} />
+                    {t("Auto Apply Route")}
+                  </>
+                }
+                helpText={t(
+                  "Automatically apply this exit node to your distribution groups. This requires NetBird client v0.55.0 or higher.",
+                )}
+              />
             )}
 
             {!isExitNode && (
@@ -484,9 +494,9 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
             )}
             <div className={cn("flex justify-between")}>
               <div>
-                <Label>Metric</Label>
+                <Label>{t("Metric")}</Label>
                 <HelpText className={"max-w-[200px]"}>
-                  A lower metric indicates a higher priority route.
+                  {t("A lower metric indicates a higher priority route.")}
                 </HelpText>
               </div>
 
@@ -514,21 +524,21 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/how-to/routing-traffic-to-private-networks"
               }
               target={"_blank"}
             >
-              Network Routes
+              {t("Network Routes")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
 
           <Button
@@ -536,7 +546,7 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
             disabled={isDisabled}
             onClick={updateRouteHandler}
           >
-            Save Changes
+            {t("Save Changes")}
           </Button>
         </div>
       </ModalFooter>

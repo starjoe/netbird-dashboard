@@ -19,6 +19,7 @@ import {
 import React, { useMemo, useReducer, useRef } from "react";
 import { useHasChanges } from "@/hooks/useHasChanges";
 import type { HeaderAuthConfig } from "@/interfaces/ReverseProxy";
+import { useLocale } from "@/i18n/locale";
 
 type HeaderType = "basic" | "bearer" | "custom";
 
@@ -201,6 +202,8 @@ export default function AuthHeaderModal({
   onSave,
   onRemove,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const [items, dispatch] = useReducer(
     headersReducer,
     currentHeaders,
@@ -275,19 +278,23 @@ export default function AuthHeaderModal({
           <div className="flex gap-3 w-full justify-between mt-6">
             {isEditing ? (
               <>
-                <Button variant="danger-text" data-testid="remove-headers" onClick={handleRemoveAll}>
+                <Button
+                  variant="danger-text"
+                  data-testid="remove-headers"
+                  onClick={handleRemoveAll}
+                >
                   Remove All
                 </Button>
                 <div className="flex gap-3">
                   <ModalClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary">{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant="primary"
                     onClick={handleSave}
                     disabled={!canSave || !hasChanges}
                   >
-                    Save
+                    {t("Save")}
                   </Button>
                 </div>
               </>
@@ -296,7 +303,7 @@ export default function AuthHeaderModal({
                 <div />
                 <div className="flex gap-3">
                   <ModalClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary">{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant="primary"
@@ -331,6 +338,8 @@ function HeaderItemRow({
   onRemove,
   showRemove,
 }: Readonly<HeaderItemRowProps>) {
+  const { t } = useLocale();
+
   const isMaskedRef = useRef(item.existingSecret);
 
   const handleHeaderTypeChange = (value: string) => {
@@ -357,7 +366,7 @@ function HeaderItemRow({
           {showRemove && (
             <Button variant="danger-text" size="xs" onClick={onRemove}>
               <MinusCircleIcon size={12} />
-              Remove
+              {t("Remove")}
             </Button>
           )}
         </div>
@@ -432,7 +441,9 @@ function HeaderItemRow({
             {item.type === "custom" && (
               <div className="flex flex-col gap-2">
                 <Input
-                  customPrefix={<span className="min-w-[38px]">Name</span>}
+                  customPrefix={
+                    <span className="min-w-[38px]">{t("Name")}</span>
+                  }
                   placeholder="e.g., X-API-Key"
                   maxWidthClass="w-full"
                   value={item.header}

@@ -11,6 +11,7 @@ import { trim } from "lodash";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   initialName: string;
@@ -24,6 +25,8 @@ export const EditGroupNameModal = ({
   open,
   onSuccess,
 }: Props) => {
+  const { t } = useLocale();
+
   const [name, setName] = useState(initialName);
   const { groups } = useGroups();
   const [error, setError] = useState("");
@@ -50,8 +53,8 @@ export const EditGroupNameModal = ({
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent maxWidthClass={"max-w-md"}>
         <ModalHeader
-          title={"Rename Group"}
-          description={"Set an easily identifiable name for your group."}
+          title={t("Rename Group")}
+          description={t("Set an easily identifiable name for your group.")}
           color={"blue"}
         />
 
@@ -59,7 +62,7 @@ export const EditGroupNameModal = ({
           <div>
             <Input
               data-testid="group-name-input"
-              placeholder={"e.g., Developers"}
+              placeholder={t("e.g., Developers")}
               value={name}
               onChange={handleNameChange}
               error={error}
@@ -71,7 +74,7 @@ export const EditGroupNameModal = ({
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
               <Button variant={"secondary"} className={"w-full"}>
-                Cancel
+                {t("Cancel")}
               </Button>
             </ModalClose>
 
@@ -83,7 +86,7 @@ export const EditGroupNameModal = ({
               disabled={isDisabled}
               type={"submit"}
             >
-              Save
+              {t("Save")}
             </Button>
           </div>
         </ModalFooter>

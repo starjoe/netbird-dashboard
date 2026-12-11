@@ -1,14 +1,19 @@
 import CopyToClipboardText from "@components/CopyToClipboardText";
 import React from "react";
 import { NetworkResource } from "@/interfaces/Network";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   resource: NetworkResource;
 };
 export default function ResourceAddressCell({ resource }: Readonly<Props>) {
+  const { t } = useLocale();
+
   return (
     <CopyToClipboardText
-      message={`${resource.address} has been copied to your clipboard`}
+      message={t("{value} has been copied to your clipboard", {
+        value: resource.address,
+      })}
     >
       <div
         className={

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useMatomoVirtualPage } from "@/cloud/analytics/MatomoProvider";
+import { useLocale } from "@/i18n/locale";
 
 const parseApproverEmail = (message?: string): string =>
   message?.match(/[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}/i)?.[0] ?? "";
@@ -45,6 +46,8 @@ type Props = {
 };
 
 export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
+  const { t } = useLocale();
+
   const owner = parseApproverEmail(error?.message);
   useMatomoVirtualPage("pending_approval");
 
@@ -76,7 +79,9 @@ export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
               <span
                 className={cn(
                   "text-sm text-center",
-                  status === "upcoming" ? "text-nb-gray-400" : "text-neutral-900 dark:text-white",
+                  status === "upcoming"
+                    ? "text-nb-gray-400"
+                    : "text-neutral-900 dark:text-white",
                 )}
               >
                 {label}
@@ -86,8 +91,9 @@ export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
         </Steps>
 
         <Paragraph className={"block max-w-md mx-auto text-center"}>
-          Your organization requires new users to be manually approved before
-          joining.{" "}
+          {t(
+            "Your organization requires new users to be manually approved before joining.",
+          )}{" "}
           {owner ? (
             <>
               Ask the owner of the account at{" "}
@@ -95,36 +101,36 @@ export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
               your access.
             </>
           ) : (
-            "Ask the owner of the account to approve your access."
+            t("Ask the owner of the account to approve your access.")
           )}
         </Paragraph>
 
         <div className={"flex flex-col sm:flex-row gap-3 justify-center"}>
           <Button variant={"secondary"} size={"sm"} onClick={onRefresh}>
             <RefreshCwIcon size={16} />
-            Refresh
+            {t("Refresh")}
           </Button>
           <Button variant={"default-outline"} size={"sm"} onClick={onLogout}>
             <LogOut size={16} />
-            Log Out
+            {t("Log Out")}
           </Button>
         </div>
       </div>
 
       <Paragraph className={"text-sm"}>
-        Need help?
+        {t("Need help?")}
         <InlineLink
           href={"https://docs.netbird.io/manage/team/approve-users"}
           target={"_blank"}
         >
-          Read the Docs
+          {t("Read the Docs")}
         </InlineLink>
-        or
+        {t("or")}
         <InlineLink
           href={"https://docs.netbird.io/help/netbird-support"}
           target={"_blank"}
         >
-          Contact Support
+          {t("Contact Support")}
         </InlineLink>
       </Paragraph>
     </div>

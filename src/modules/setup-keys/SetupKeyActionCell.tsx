@@ -14,11 +14,14 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { SetupKey } from "@/interfaces/SetupKey";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey: SetupKey;
 };
 export default function SetupKeyActionCell({ setupKey }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const request = useApiCall<SetupKey>("/setup-keys/" + setupKey.id);
   const { mutate } = useSWRConfig();
@@ -30,18 +33,19 @@ export default function SetupKeyActionCell({ setupKey }: Readonly<Props>) {
 
   const handleRevoke = async () => {
     const choice = await confirm({
-      title: `Revoke '${setupKey?.name || "Setup Key"}'?`,
-      description:
+      title: t("Revoke '{value}'?", { value: setupKey?.name || "Setup Key" }),
+      description: t(
         "Are you sure you want to revoke the setup key? This action cannot be undone.",
-      confirmText: "Revoke",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Revoke"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
 
     notify({
-      title: setupKey?.name || "Setup Key",
-      description: "Setup key was successfully revoked",
+      title: setupKey?.name || t("Setup Key"),
+      description: t("Setup key was successfully revoked"),
       promise: request
         .put({
           name: setupKey?.name || "Setup Key",
@@ -57,29 +61,30 @@ export default function SetupKeyActionCell({ setupKey }: Readonly<Props>) {
           mutate("/setup-keys");
           mutate("/groups");
         }),
-      loadingMessage: "Revoking the setup key...",
+      loadingMessage: t("Revoking the setup key..."),
     });
   };
 
   const handleDelete = async () => {
     const choice = await confirm({
-      title: `Delete '${setupKey?.name || "Setup Key"}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: setupKey?.name || "Setup Key" }),
+      description: t(
         "Are you sure you want to delete the setup key? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
 
     notify({
-      title: setupKey?.name || "Setup Key",
-      description: "Setup key was successfully deleted",
+      title: setupKey?.name || t("Setup Key"),
+      description: t("Setup key was successfully deleted"),
       promise: request.del().then(() => {
         mutate("/setup-keys");
         mutate("/groups");
       }),
-      loadingMessage: "Deleting the setup key...",
+      loadingMessage: t("Deleting the setup key..."),
     });
   };
 
@@ -96,7 +101,7 @@ export default function SetupKeyActionCell({ setupKey }: Readonly<Props>) {
           <Button
             variant={"secondary"}
             className={"!px-3"}
-            aria-label={"Open actions menu"}
+            aria-label={t("Open actions menu")}
             data-testid={"setup-key-actions"}
           >
             <MoreVertical size={16} className={"shrink-0"} />
@@ -111,7 +116,7 @@ export default function SetupKeyActionCell({ setupKey }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <Undo2Icon size={14} className={"shrink-0"} />
-              Revoke
+              {t("Revoke")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -123,7 +128,7 @@ export default function SetupKeyActionCell({ setupKey }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

@@ -12,11 +12,14 @@ import * as React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Network } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   network: Network;
 };
 export default function NetworkActionCell({ network }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { deleteNetwork, openEditNetworkModal } = useNetworksContext();
   const router = useRouter();
@@ -31,7 +34,11 @@ export default function NetworkActionCell({ network }: Readonly<Props>) {
             e.preventDefault();
           }}
         >
-          <Button variant={"secondary"} className={"!px-3"} data-testid="network-actions">
+          <Button
+            variant={"secondary"}
+            className={"!px-3"}
+            data-testid="network-actions"
+          >
             <MoreVertical size={16} className={"shrink-0"} />
           </Button>
         </DropdownMenuTrigger>
@@ -42,7 +49,7 @@ export default function NetworkActionCell({ network }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <EyeIcon size={14} className={"shrink-0"} />
-              View Details
+              {t("View Details")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -52,7 +59,7 @@ export default function NetworkActionCell({ network }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <PencilLineIcon size={14} className={"shrink-0"} />
-              Rename
+              {t("Rename")}
             </div>
           </DropdownMenuItem>
 
@@ -65,7 +72,7 @@ export default function NetworkActionCell({ network }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

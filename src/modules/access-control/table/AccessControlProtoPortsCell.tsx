@@ -11,6 +11,7 @@ import React, { useMemo } from "react";
 import { Policy } from "@/interfaces/Policy";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 import { parsePortsToStrings } from "@/modules/access-control/useAccessControl";
+import { useLocale } from "@/i18n/locale";
 
 // AccessControlProtoPortsCell — single column combining the protocol
 // and ports indicators. Protocol is always shown. Ports rendering:
@@ -24,6 +25,8 @@ type Props = {
 export default function AccessControlProtoPortsCell({
   policy,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const rule = useMemo(() => {
     if (policy.rules.length > 0) return policy.rules[0];
     return undefined;
@@ -37,10 +40,7 @@ export default function AccessControlProtoPortsCell({
   const isNetBirdSSH = rule.protocol?.toLowerCase() === "netbird-ssh";
   const protocolLabel = isNetBirdSSH ? "NB-SSH" : rule.protocol;
   const protocolBadge = (
-    <Badge
-      variant={"gray"}
-      className={"uppercase tracking-wider font-medium"}
-    >
+    <Badge variant={"gray"} className={"uppercase tracking-wider font-medium"}>
       <Share2 size={12} />
       {protocolLabel}
     </Badge>
@@ -70,7 +70,7 @@ export default function AccessControlProtoPortsCell({
                   variant={"gray"}
                   className={"uppercase tracking-wider font-medium"}
                 >
-                  All
+                  {t("All")}
                 </Badge>
               )}
 
@@ -92,7 +92,7 @@ export default function AccessControlProtoPortsCell({
                     "px-3 whitespace-nowrap uppercase tracking-wider font-medium"
                   }
                 >
-                  {allPorts.length} Ports
+                  {allPorts.length} {t("Ports")}
                 </Badge>
               )}
             </div>

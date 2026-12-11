@@ -46,6 +46,7 @@ import DockerIcon from "@/assets/icons/DockerIcon";
 import HetznerIcon from "@/assets/icons/HetznerIcon";
 import KubernetesIcon from "@/assets/icons/KubernetesIcon";
 import { IconProps } from "@/assets/icons/IconProperties";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -97,6 +98,8 @@ const renderHighlightedCommand = (command: string, highlights: string[]) => {
 };
 
 export const ClustersModal = ({ open, onOpenChange, onFinish }: Props) => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const [tab, setTab] = useState("domain");
   const [domain, setDomain] = useState("");
@@ -232,32 +235,32 @@ spec:
   const deployment = {
     docker: {
       label: "Docker",
-      title: "Run with Docker",
+      title: t("Run with Docker"),
       command: dockerCommand,
     },
     compose: {
       label: "Docker Compose",
-      title: "Run with Docker Compose",
+      title: t("Run with Docker Compose"),
       command: composeCommand,
     },
     kubernetes: {
       label: "Kubernetes",
-      title: "Deploy on Kubernetes",
+      title: t("Deploy on Kubernetes"),
       command: kubernetesCommand,
     },
     hetzner: {
       label: "Hetzner Cloud",
-      title: "Deploy on Hetzner Cloud",
+      title: t("Deploy on Hetzner Cloud"),
       command: "",
     },
     digitalocean: {
       label: "DigitalOcean",
-      title: "Deploy on DigitalOcean",
+      title: t("Deploy on DigitalOcean"),
       command: "",
     },
     aws: {
       label: "AWS CloudFormation",
-      title: "Deploy on AWS",
+      title: t("Deploy on AWS"),
       command: "",
     },
   }[deployMethod];
@@ -335,8 +338,8 @@ spec:
       >
         <ModalHeader
           icon={<ServerIcon size={16} />}
-          title={"Setup Cluster"}
-          description={"Setup a proxy cluster on infra you own"}
+          title={t("Setup Cluster")}
+          description={t("Setup a proxy cluster on infra you own")}
           color={"netbird"}
         />
 
@@ -347,7 +350,7 @@ spec:
           <TabsList justify={"start"} className={"px-8"}>
             <TabsTrigger value={"domain"}>
               <GlobeIcon size={14} />
-              Domain
+              {t("Domain")}
             </TabsTrigger>
             {!isCloudDeploy && (
               <TabsTrigger
@@ -355,7 +358,7 @@ spec:
                 disabled={!domain.trim() || !!domainError}
               >
                 <ListIcon size={14} />
-                DNS Records
+                {t("DNS Records")}
               </TabsTrigger>
             )}
             <TabsTrigger
@@ -363,20 +366,20 @@ spec:
               disabled={!domain.trim() || !!domainError}
             >
               <SquareTerminalIcon size={14} />
-              {isCloudDeploy ? "Deploy" : "Run the Proxy"}
+              {isCloudDeploy ? "Deploy" : t("Run the Proxy")}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value={"domain"} className={"pb-8"}>
             <div className={"px-8 flex flex-col gap-6"}>
               <div>
-                <Label>Domain</Label>
+                <Label>{t("Domain")}</Label>
                 <HelpText>
-                  Enter a domain name that will be used for your cluster.
+                  {t("Enter a domain name that will be used for your cluster.")}
                 </HelpText>
                 <Input
                   autoFocus={true}
-                  placeholder={"e.g., proxy.company.com"}
+                  placeholder={t("e.g., proxy.company.com")}
                   value={domain}
                   error={domainError}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -385,7 +388,7 @@ spec:
                 />
               </div>
               <div>
-                <Label>Deployment Method</Label>
+                <Label>{t("Deployment Method")}</Label>
                 <HelpText>{deployDescription}</HelpText>
                 <SelectDropdown
                   value={deployMethod}
@@ -426,19 +429,27 @@ spec:
                   the following requirements:
                   <ul className={"list-disc pl-4 mt-2 flex flex-col gap-1"}>
                     <li>
-                      <span className={"text-sky-900 dark:text-white font-medium"}>
-                        Publicly accessible IP address
+                      <span
+                        className={"text-sky-900 dark:text-white font-medium"}
+                      >
+                        {t("Publicly accessible IP address")}
                       </span>
                     </li>
                     <li>
-                      <span className={"text-sky-900 dark:text-white font-medium"}>Docker</span>{" "}
+                      <span
+                        className={"text-sky-900 dark:text-white font-medium"}
+                      >
+                        Docker
+                      </span>{" "}
                       installed and running
                     </li>
                     <li>
-                      <span className={"text-sky-900 dark:text-white font-medium"}>
-                        Port 80 and 443
+                      <span
+                        className={"text-sky-900 dark:text-white font-medium"}
+                      >
+                        {t("Port 80 and 443")}
                       </span>{" "}
-                      open and not in use
+                      {t("open and not in use")}
                     </li>
                   </ul>
                 </Callout>
@@ -449,17 +460,20 @@ spec:
           <TabsContent value={"dns"} className={"pb-8"}>
             <div className={"px-8 flex flex-col"}>
               <div>
-                <Label>Configure DNS</Label>
+                <Label>{t("Configure DNS")}</Label>
                 <HelpText>
-                  Add the following DNS records pointing to your machine&apos;s
-                  public IP address.
+                  {t(
+                    "Add the following DNS records pointing to your machine's public IP address.",
+                  )}
                 </HelpText>
               </div>
               <CardTable>
                 <CardTable.Header>
-                  <CardTable.HeaderCell width={100}>Type</CardTable.HeaderCell>
-                  <CardTable.HeaderCell>Name</CardTable.HeaderCell>
-                  <CardTable.HeaderCell>Content</CardTable.HeaderCell>
+                  <CardTable.HeaderCell width={100}>
+                    {t("Type")}
+                  </CardTable.HeaderCell>
+                  <CardTable.HeaderCell>{t("Name")}</CardTable.HeaderCell>
+                  <CardTable.HeaderCell>{t("Content")}</CardTable.HeaderCell>
                 </CardTable.Header>
                 <CardTable.Body>
                   <CardTable.Row>
@@ -468,7 +482,7 @@ spec:
                       {domain}
                     </CardTable.Cell>
                     <CardTable.Cell className={"italic"}>
-                      Your machine&apos;s IP
+                      {t("Your machine's IP")}
                     </CardTable.Cell>
                   </CardTable.Row>
                   <CardTable.Row>
@@ -561,12 +575,12 @@ spec:
         <ModalFooter className={"items-center"}>
           <div className={"w-full"}>
             <Paragraph className={"text-sm mt-auto"}>
-              Learn more about
+              {t("Learn more about")}
               <InlineLink
                 href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
                 target={"_blank"}
               >
-                Proxy Cluster
+                {t("Proxy Cluster")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>
@@ -575,24 +589,26 @@ spec:
             {tab === "domain" && (
               <>
                 <ModalClose asChild={true}>
-                  <Button variant={"secondary"}>Cancel</Button>
+                  <Button variant={"secondary"}>{t("Cancel")}</Button>
                 </ModalClose>
                 <Button
                   variant={"primary"}
-                  onClick={() => (isCloudDeploy ? goToInstall() : setTab("dns"))}
+                  onClick={() =>
+                    isCloudDeploy ? goToInstall() : setTab("dns")
+                  }
                   disabled={!domain.trim() || !!domainError}
                 >
-                  Continue
+                  {t("Continue")}
                 </Button>
               </>
             )}
             {tab === "dns" && (
               <>
                 <Button variant={"secondary"} onClick={() => setTab("domain")}>
-                  Back
+                  {t("Back")}
                 </Button>
                 <Button variant={"primary"} onClick={goToInstall}>
-                  Continue
+                  {t("Continue")}
                 </Button>
               </>
             )}
@@ -602,7 +618,7 @@ spec:
                   variant={"secondary"}
                   onClick={() => setTab(isCloudDeploy ? "domain" : "dns")}
                 >
-                  Back
+                  {t("Back")}
                 </Button>
                 <Button
                   variant={"primary"}

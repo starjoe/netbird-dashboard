@@ -16,6 +16,7 @@ export const fixtures: Record<string, Handler> = {
   "GET /users/current": currentUser,
   "GET /accounts": [account],
   "GET /accounts/:id": account,
+  "GET /selfhost/capabilities": { traffic_events: false, peer_approval: false },
   ...coreFixtures,
   ...networkFixtures,
   ...platformFixtures,

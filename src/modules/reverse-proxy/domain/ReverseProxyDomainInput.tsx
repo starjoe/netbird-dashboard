@@ -6,6 +6,7 @@ import React from "react";
 import { CustomDomainSelector } from "./CustomDomainSelector";
 import { isNetBirdCloud } from "@utils/netbird";
 import InlineLink from "@components/InlineLink";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   subdomain: string;
@@ -28,13 +29,15 @@ export default function ReverseProxyDomainInput({
   subdomainRequired = false,
   clusterOffline,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   return (
     <div>
-      <Label>Domain</Label>
+      <Label>{t("Domain")}</Label>
       <HelpText>
         {subdomainRequired
-          ? "Enter a subdomain and select a domain for your service."
-          : "Optionally enter a subdomain, or use the domain directly."}
+          ? t("Enter a subdomain and select a domain for your service.")
+          : t("Optionally enter a subdomain, or use the domain directly.")}
       </HelpText>
       <div className="flex items-start mt-2">
         <div className="flex-1 min-w-0">
@@ -49,7 +52,7 @@ export default function ReverseProxyDomainInput({
             }}
             error={
               domainAlreadyExists
-                ? "This domain is already used by another service."
+                ? t("This domain is already used by another service.")
                 : undefined
             }
             placeholder={subdomainRequired ? "myapp" : "myapp (optional)"}
@@ -69,8 +72,8 @@ export default function ReverseProxyDomainInput({
       {clusterOffline &&
         (isNetBirdCloud() ? (
           <Callout variant={"warning"} className={"mt-3"}>
-            Cluster {clusterOffline.clusterName} is offline. Please try again in
-            a few minutes. If the issue persists, check{" "}
+            {t("Cluster")} {clusterOffline.clusterName} is offline. Please try
+            again in a few minutes. If the issue persists, check{" "}
             <InlineLink href={"https://status.netbird.io/"} target={"_blank"}>
               NetBird Status
             </InlineLink>{" "}
@@ -81,8 +84,9 @@ export default function ReverseProxyDomainInput({
           </Callout>
         ) : (
           <Callout variant={"error"} className={"mt-3"}>
-            Cluster {clusterOffline.clusterName} is offline. Make sure the proxy
-            server is running and connected to the right management address.
+            {t("Cluster")} {clusterOffline.clusterName} is offline. Make sure
+            the proxy server is running and connected to the right management
+            address.
           </Callout>
         ))}
     </div>

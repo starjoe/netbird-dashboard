@@ -53,6 +53,7 @@ import { ReverseProxyEventsAuthMethodCell } from "@/modules/reverse-proxy/events
 import { ReverseProxyEventsDurationCell } from "@/modules/reverse-proxy/events/ReverseProxyEventsDurationCell";
 import { ReverseProxyEventsBytesCell } from "@/modules/reverse-proxy/events/ReverseProxyEventsBytesCell";
 import ReverseProxyEventExpandedRow from "@/modules/reverse-proxy/events/ReverseProxyEventExpandedRow";
+import { useLocale } from "@/i18n/locale";
 
 export const makeEventsColumns = (
   servicesMap: Map<string, ReverseProxy>,
@@ -174,6 +175,8 @@ type Props = {
 export default function ReverseProxyEventsTable({
   headingTarget,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const {
     data: events,
     isLoading,
@@ -246,16 +249,16 @@ export default function ReverseProxyEventsTable({
 
   const statusOptions = useMemo<RadioOption<string | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: "success", label: "Success", dotClass: "bg-green-500" },
-      { value: "failed", label: "Failed", dotClass: "bg-red-500" },
+      { value: undefined, label: t("All"), dotClass: "bg-nb-gray-500" },
+      { value: "success", label: t("Success"), dotClass: "bg-green-500" },
+      { value: "failed", label: t("Failed"), dotClass: "bg-red-500" },
     ],
-    [],
+    [t],
   );
 
   const methodOptions = useMemo<RadioOption<string | undefined>[]>(
     () => [
-      { value: undefined, label: "All" },
+      { value: undefined, label: t("All") },
       { value: "GET", label: "GET" },
       { value: "POST", label: "POST" },
       { value: "PUT", label: "PUT" },
@@ -264,7 +267,7 @@ export default function ReverseProxyEventsTable({
       { value: "HEAD", label: "HEAD" },
       { value: "OPTIONS", label: "OPTIONS" },
     ],
-    [],
+    [t],
   );
 
   const userOptions = useMemo<UserOption[]>(() => {
@@ -284,7 +287,7 @@ export default function ReverseProxyEventsTable({
     () => [
       {
         id: "status_filter",
-        label: "Status",
+        label: t("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as string | undefined}
@@ -301,7 +304,7 @@ export default function ReverseProxyEventsTable({
       },
       {
         id: "method",
-        label: "Method",
+        label: t("Method"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as string | undefined}
@@ -318,7 +321,7 @@ export default function ReverseProxyEventsTable({
       },
       {
         id: "user",
-        label: "User",
+        label: t("User"),
         renderPicker: (p) => (
           <UsersPicker
             value={p.value as string | undefined}
@@ -338,7 +341,7 @@ export default function ReverseProxyEventsTable({
       },
       {
         id: "location_ip",
-        label: "Location / IP",
+        label: t("Location / IP"),
         renderPicker: (p) => (
           <TextInputPicker
             value={p.value as string | undefined}
@@ -354,7 +357,7 @@ export default function ReverseProxyEventsTable({
         formatChip: (v) => formatTextChip(v as string | undefined),
       },
     ],
-    [statusOptions, methodOptions, userOptions, setFilter],
+    [t, statusOptions, methodOptions, userOptions, setFilter],
   );
 
   const initialColumnFilters = useMemo<{ id: string; value: unknown }[]>(() => {
@@ -388,7 +391,7 @@ export default function ReverseProxyEventsTable({
       isLoading={isLoading}
       inset={false}
       tableCellClassName={"py-1 px-2"}
-      text={"Proxy Events"}
+      text={t("Proxy Events")}
       sorting={sorting}
       setSorting={setSorting}
       columns={columns}
@@ -404,7 +407,7 @@ export default function ReverseProxyEventsTable({
       renderExpandedRow={(event) => (
         <ReverseProxyEventExpandedRow event={event} />
       )}
-      searchPlaceholder={"Search by IP, host, path, user..."}
+      searchPlaceholder={t("Search by IP, host, path, user...")}
       getStartedCard={
         <GetStartedTest
           icon={
@@ -416,18 +419,18 @@ export default function ReverseProxyEventsTable({
               size={"large"}
             />
           }
-          title={"No Proxy Events Yet"}
-          description={
-            "No proxy traffic yet. Events appear here once your reverse proxy services start serving requests."
-          }
+          title={t("No Proxy Events Yet")}
+          description={t(
+            "No proxy traffic yet. Events appear here once your reverse proxy services start serving requests.",
+          )}
           learnMore={
             <>
-              Learn more about
+              {t("Learn more about")}
               <InlineLink
                 href={REVERSE_PROXY_EVENTS_DOCS_LINK}
                 target={"_blank"}
               >
-                Proxy Events
+                {t("Proxy Events")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </>

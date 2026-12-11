@@ -19,8 +19,11 @@ import AzureADConfiguration from "@/modules/integrations/idp-sync/azure-ad/Azure
 import AzureADSetup from "@/modules/integrations/idp-sync/azure-ad/AzureADSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
+import { useLocale } from "@/i18n/locale";
 
 export const AzureAD = () => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const [setupModal, setSetupModal] = useState(false);
   const { permission } = usePermissions();
@@ -71,7 +74,9 @@ export const AzureAD = () => {
     <>
       <IntegrationCard
         name="Entra ID (API)"
-        description="Microsoft Entra ID is a cloud-based identity and access management solution."
+        description={t(
+          "Microsoft Entra ID is a cloud-based identity and access management solution.",
+        )}
         url={{
           title: "microsoft.com",
           href: "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id",

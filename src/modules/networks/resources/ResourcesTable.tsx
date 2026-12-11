@@ -44,6 +44,7 @@ import { ResourceExposeServiceCell } from "@/modules/networks/resources/Resource
 import { ResourceGroupCell } from "@/modules/networks/resources/ResourceGroupCell";
 import ResourceNameCell from "@/modules/networks/resources/ResourceNameCell";
 import { ResourcePolicyCell } from "@/modules/networks/resources/ResourcePolicyCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   resources?: NetworkResource[];
@@ -153,6 +154,8 @@ export default function ResourcesTable({
   headingTarget,
   isGroupPage,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const params = useSearchParams();
   const resourceId = params.get("resource") ?? undefined;
@@ -208,27 +211,27 @@ export default function ResourcesTable({
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Inactive", dotClass: "bg-nb-gray-700" },
+      { value: undefined, label: t("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: t("Active"), dotClass: "bg-green-500" },
+      { value: false, label: t("Inactive"), dotClass: "bg-nb-gray-700" },
     ],
-    [],
+    [t],
   );
 
   const exposedOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All" },
-      { value: true, label: "Exposed" },
-      { value: false, label: "Not Exposed" },
+      { value: undefined, label: t("All") },
+      { value: true, label: t("Exposed") },
+      { value: false, label: t("Not Exposed") },
     ],
-    [],
+    [t],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "enabled",
-        label: "Status",
+        label: t("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -242,7 +245,7 @@ export default function ResourcesTable({
       },
       {
         id: "group_names",
-        label: "Groups",
+        label: t("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -255,7 +258,7 @@ export default function ResourcesTable({
       },
       {
         id: "exposed",
-        label: "Service",
+        label: t("Service"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -268,7 +271,7 @@ export default function ResourcesTable({
           formatRadioChip(v as boolean | undefined, exposedOptions),
       },
     ],
-    [statusOptions, exposedOptions, tableGroups],
+    [t, statusOptions, exposedOptions, tableGroups],
   );
 
   const removeResourceParam = React.useCallback(() => {
@@ -289,7 +292,7 @@ export default function ResourcesTable({
       showSearchAndFilters={true}
       inset={false}
       tableClassName={"mt-0"}
-      text={"Resources"}
+      text={t("Resources")}
       columns={columns}
       keepStateInLocalStorage={false}
       initialPageSize={25}
@@ -303,20 +306,24 @@ export default function ResourcesTable({
         <TableFilterChips table={table} filters={filterDefs} />
       )}
       data={resources}
-      searchPlaceholder={"Search by name, address or group..."}
+      searchPlaceholder={t("Search by name, address or group...")}
       isLoading={isLoading}
       getStartedCard={
         <NoResults
           className={"py-4"}
           title={
             isGroupPage
-              ? "This group has no assigned resources"
-              : "This network has no resources"
+              ? t("This group has no assigned resources")
+              : t("This network has no resources")
           }
           description={
             isGroupPage
-              ? "Assign this group to your resources inside your networks to see them listed here."
-              : "Add resources to this network to control what peers can access. Resources can be anything from a single IP, a subnet, or a domain."
+              ? t(
+                  "Assign this group to your resources inside your networks to see them listed here.",
+                )
+              : t(
+                  "Add resources to this network to control what peers can access. Resources can be anything from a single IP, a subnet, or a domain.",
+                )
           }
           icon={<Layers3Icon size={20} className={"text-nb-gray-400"} />}
         >
@@ -327,7 +334,7 @@ export default function ResourcesTable({
                 className={"mt-4"}
                 onClick={() => router.push("/networks")}
               >
-                Go to Networks
+                {t("Go to Networks")}
                 <ArrowUpRightIcon size={16} />
               </Button>
             </>
@@ -353,7 +360,7 @@ export default function ResourcesTable({
                 data-testid={"add-resource"}
               >
                 <PlusCircle size={16} />
-                Add
+                {t("Add")}
               </Button>
             )
           : undefined

@@ -8,6 +8,7 @@ import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import Image from "next/image";
 import * as React from "react";
 import { useMemo } from "react";
+import { useLocale } from "@/i18n/locale";
 
 type Props<T> = {
   image: StaticImport | string;
@@ -41,6 +42,7 @@ export function IntegrationCard<T>({
   hideSwitch = false,
   customButton,
 }: Props<T>) {
+  const { t } = useLocale();
   const IntegrationButton = useMemo(
     () =>
       customButton ? (
@@ -54,11 +56,11 @@ export function IntegrationCard<T>({
             onClick={onSetup}
           >
             <Repeat size={13} />
-            Connect {name}
+            {t("Connect {name}", { name })}
           </Button>
         </div>
       ),
-    [customButton, name],
+    [customButton, name, onSetup, t],
   );
 
   return (
@@ -107,7 +109,9 @@ export function IntegrationCard<T>({
           )}
         </div>
         <div>
-          <Paragraph className={"text-sm font-light"}>{description}</Paragraph>
+          <Paragraph className={"text-sm font-light"}>
+            {t(description)}
+          </Paragraph>
         </div>
       </div>
 

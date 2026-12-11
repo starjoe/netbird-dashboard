@@ -12,8 +12,11 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Network } from "@/interfaces/Network";
 import PageContainer from "@/layouts/PageContainer";
 import NetworksTable from "@/modules/networks/table/NetworksTable";
+import { useLocale } from "@/i18n/locale";
 
 export default function Networks() {
+  const { t } = useLocale();
+
   const { data: networks, isLoading } = useFetchApi<Network[]>("/networks");
   const { permission } = usePermissions();
   const { ref: headingRef, portalTarget } =
@@ -22,15 +25,16 @@ export default function Networks() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Networks</h1>
+        <h1 ref={headingRef}>{t("Networks")}</h1>
         <Paragraph>
-          Access internal resources in LANs and VPCs without installing NetBird
-          on every machine.{" "}
+          {t(
+            "Access internal resources in LANs and VPCs without installing NetBird on every machine.",
+          )}{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/networks"}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

@@ -12,12 +12,15 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { User } from "@/interfaces/User";
 import PageContainer from "@/layouts/PageContainer";
 import UsersTabs from "@/modules/users/UsersTabs";
+import { useLocale } from "@/i18n/locale";
 
 const ServiceUsersTable = lazy(
   () => import("@/modules/users/ServiceUsersTable"),
 );
 
 export default function ServiceUsers() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { data: users, isLoading } = useFetchApi<User[]>(
     "/users?service_user=true",
@@ -29,15 +32,16 @@ export default function ServiceUsers() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Service Users</h1>
+        <h1 ref={headingRef}>{t("Service Users")}</h1>
         <Paragraph>
-          Use service users to create API tokens and avoid losing automated
-          access.{" "}
+          {t(
+            "Use service users to create API tokens and avoid losing automated access.",
+          )}{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/access-netbird-public-api"}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

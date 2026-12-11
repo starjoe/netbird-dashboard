@@ -17,6 +17,7 @@ import AgentAccessLogTable from "@/modules/agent-network/AgentAccessLogTable";
 import AgentOverviewPanel from "@/modules/agent-network/AgentOverviewPanel";
 import AIProvidersProvider from "@/modules/agent-network/AIProvidersProvider";
 import { useMyAgentNetworkSetup } from "@/modules/agent-network/useMyAgentNetworkSetup";
+import { useLocale } from "@/i18n/locale";
 
 // Tab ids — kept stable so ?tab=<id> URL hand-off works (e.g.
 // /agent-network/usage?tab=access-logs), the same way Settings deep-links tabs.
@@ -28,6 +29,8 @@ const TAB_ACCESS_LOGS = "access-logs";
 // Configuration entry. Providers are mounted once at the top so switching
 // tabs is instant — no re-fetch on tab change.
 export default function UsageAndLogsPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -84,10 +87,11 @@ export default function UsageAndLogsPage() {
   return (
     <PageContainer>
       <div className={"p-default py-6 pb-0"}>
-        <h1>Usage & Logs</h1>
+        <h1>{t("Usage & Logs")}</h1>
         <Paragraph>
-          Per-request audit with real caller identity, cost attribution, and
-          budget controls.
+          {t(
+            "Per-request audit with real caller identity, cost attribution, and budget controls.",
+          )}
         </Paragraph>
       </div>
 
@@ -107,13 +111,13 @@ export default function UsageAndLogsPage() {
                   {canUseUsage && (
                     <TabsTrigger value={TAB_USAGE}>
                       <LayoutDashboard size={16} />
-                      Usage
+                      {t("Usage")}
                     </TabsTrigger>
                   )}
                   {canUseLogs && (
                     <TabsTrigger value={TAB_ACCESS_LOGS}>
                       <ScrollText size={16} />
-                      Access Logs
+                      {t("Access Logs")}
                     </TabsTrigger>
                   )}
                 </TabsList>

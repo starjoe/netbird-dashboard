@@ -39,6 +39,7 @@ import entraAssignUsers from "@/modules/integrations/idp-sync/entra-scim/images/
 import entraEditExternalId from "@/modules/integrations/idp-sync/entra-scim/images/entra-edit-externalid.png";
 import entraGroupMapping from "@/modules/integrations/idp-sync/entra-scim/images/entra-group-attribute-mapping.png";
 import { Lightbox } from "@components/ui/Lightbox";
+import { useLocale } from "@/i18n/locale";
 
 interface Props extends GenericSCIMProps {
   open: boolean;
@@ -91,6 +92,8 @@ export function SetupContent({
   onClose,
   provider = IdentityProvider.ENTRA,
 }: ModalProps) {
+  const { t: translate } = useLocale();
+
   const { isEmbeddedIdPEnabled } = useEmbeddedIdentityProviders();
   const [step, setStep] = useState(isEmbeddedIdPEnabled ? -1 : 0);
   const [authToken, setAuthToken] = useState("");
@@ -403,7 +406,7 @@ export function SetupContent({
                     "https://learn.microsoft.com/en-us/entra/identity/app-provisioning/application-provisioning-config-problem-scim-compatibility#flags-to-alter-the-scim-behavior"
                   }
                 >
-                  Learn more
+                  {translate("Learn more")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </Callout>
@@ -429,21 +432,21 @@ export function SetupContent({
             <Steps.Step step={1}>
               <p>
                 Navigate to the <Mark>Attribute mapping</Mark> section and
-                select the <Mark>Groups</Mark> tab
+                select the <Mark>{translate("Groups")}</Mark> tab
               </p>
             </Steps.Step>
             <Steps.Step step={2}>
               <p className={"font-normal"}>
                 In the attribute mappings list, locate the{" "}
                 <Mark>externalId</Mark> row <br />
-                and click <Mark>Delete</Mark>
+                and click <Mark>{translate("Delete")}</Mark>
               </p>
               <Lightbox image={entraGroupMapping} />
             </Steps.Step>
             <Steps.Step step={3} line={false}>
               <p className={"font-normal"}>
-                Click <Mark>Save</Mark> to apply the updated group attribute
-                mapping configuration
+                Click <Mark>{translate("Save")}</Mark> to apply the updated
+                group attribute mapping configuration
               </p>
             </Steps.Step>
           </Steps>
@@ -460,7 +463,7 @@ export function SetupContent({
             <Steps.Step step={1}>
               <p>
                 Navigate to the <Mark>Attribute mapping</Mark> section and
-                select the <Mark>Users</Mark> tab
+                select the <Mark>{translate("Users")}</Mark> tab
               </p>
             </Steps.Step>
             <Steps.Step step={2}>
@@ -470,7 +473,7 @@ export function SetupContent({
               </p>
               <div>
                 <Mark>userName</Mark>
-                <Mark>active</Mark>
+                <Mark>{translate("active")}</Mark>
                 <Mark>displayName</Mark>
                 <Mark>emails[type eq "work"].value</Mark>
                 <Mark>name.givenName</Mark>
@@ -482,17 +485,17 @@ export function SetupContent({
               <p className={"font-normal"}>
                 In the attribute mappings list, locate the{" "}
                 <Mark>externalId</Mark> row <br />
-                and click <Mark>Edit</Mark>. Change the{" "}
-                <Mark>Source attribute</Mark> from <Mark>mailNickname</Mark> to{" "}
-                <Mark>objectId</Mark> and click <Mark>Ok</Mark> to save the
-                change
+                and click <Mark>{translate("Edit")}</Mark>. Change the{" "}
+                <Mark>Source attribute</Mark> {translate("from")}{" "}
+                <Mark>mailNickname</Mark> to <Mark>objectId</Mark> and click{" "}
+                <Mark>Ok</Mark> to save the change
               </p>
               <Lightbox image={entraEditExternalId} />
             </Steps.Step>
             <Steps.Step step={4} line={false}>
               <p className={"font-normal"}>
-                Click <Mark>Save</Mark> to apply the final attribute mapping
-                configuration
+                Click <Mark>{translate("Save")}</Mark> to apply the final
+                attribute mapping configuration
               </p>
             </Steps.Step>
           </Steps>
@@ -538,9 +541,10 @@ export function SetupContent({
             <Steps.Step step={1}>
               <p>
                 After assigning users and groups, navigate back to the
-                provisioning configuration, click <Mark>Overview</Mark>, then
-                click the <Mark>Start provisioning</Mark> button to enable
-                automatic synchronization
+                provisioning configuration, click{" "}
+                <Mark>{translate("Overview")}</Mark>, then click the{" "}
+                <Mark>Start provisioning</Mark> button to enable automatic
+                synchronization
               </p>
               <Lightbox image={entraStartProvisioning} />
             </Steps.Step>
@@ -563,7 +567,7 @@ export function SetupContent({
             onClick={() => setStep(step + 1)}
             disabled={!connectorId || connectorId === ""}
           >
-            Continue
+            {translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -574,7 +578,7 @@ export function SetupContent({
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {translate("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -584,7 +588,7 @@ export function SetupContent({
             disabled={!entraConnection && isAuth0()}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}

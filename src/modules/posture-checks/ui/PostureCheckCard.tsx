@@ -5,6 +5,7 @@ import { cn } from "@utils/helpers";
 import { ScaleIcon } from "lucide-react";
 import * as React from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useLocale } from "@/i18n/locale";
 
 export const PostureCheckCard = ({
   children,
@@ -33,15 +34,18 @@ export const PostureCheckCard = ({
   active?: boolean;
   license?: React.ReactNode;
 }) => {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
 
   const handleReset = async () => {
     const reset = await confirm({
-      title: `Disable this check?`,
-      description:
+      title: t("Disable this check?"),
+      description: t(
         "Are you sure you want to disable this check? All settings of this check will be lost.",
-      confirmText: "Disable",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Disable"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (reset) onReset?.();
@@ -106,7 +110,7 @@ export const PostureCheckCard = ({
               }}
             >
               <IconCircleFilled size={7} className={"mt-[0.1px]"} />
-              {active ? "On" : "Off"}
+              {active ? t("On") : t("Off")}
             </span>
           </div>
         </div>

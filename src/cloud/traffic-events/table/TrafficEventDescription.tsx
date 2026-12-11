@@ -14,6 +14,7 @@ import {
 import { getTrafficEventTypeText } from "@/cloud/traffic-events/TrafficEventsTable";
 import { stripZeroPort } from "@/cloud/traffic-events/utils/parseAddress";
 import { usePeers } from "@/contexts/PeersProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   event: TrafficEvent;
@@ -28,13 +29,13 @@ const isResource = (m: TrafficEventMachine) => {
 const getNamePrefix = (m: TrafficEventMachine) => {
   switch (m.type) {
     case TrafficEventMachineType.PEER:
-      return "Peer ";
+      return "Peer {name}";
     case TrafficEventMachineType.ROUTE:
-      return "Route ";
+      return "Route {name}";
     case TrafficEventMachineType.UNKNOWN:
-      return "";
+      return "{name}";
     default:
-      return "Resource ";
+      return "Resource {name}";
   }
 };
 
@@ -44,11 +45,11 @@ export const TrafficEventDescription = ({
   showCaret = false,
 }: Props) => {
   const { peers } = usePeers();
-
+  const { locale, t, rich } = useLocale();
   const routerName = useMemo(() => {
     const reporter = peers?.find((peer) => peer.id === event.reporter_id);
-    return reporter ? <Mark>{reporter.name}</Mark> : <Mark>Unknown</Mark>;
-  }, [event.reporter_id, peers]);
+    return <Mark>{reporter?.name ?? t("Unknown")}</Mark>;
+  }, [event.reporter_id, peers, t]);
 
   const timestamp = event.events?.find((e) => e.type === type)?.timestamp;
 
@@ -74,18 +75,12 @@ export const TrafficEventDescription = ({
     const isDestinationAResource = isResource(event.destination);
     const sourceAddress = stripZeroPort(event.source.address);
     const destinationAddress = stripZeroPort(event.destination.address);
-    const sourceName = (
-      <>
-        {getNamePrefix(event.source)}
-        <Mark>{event.source.name || sourceAddress}</Mark>
-      </>
-    );
-    const destinationName = (
-      <>
-        {getNamePrefix(event.destination)}
-        <Mark>{event.destination.name || destinationAddress}</Mark>
-      </>
-    );
+    const sourceName = rich(getNamePrefix(event.source), {
+      name: <Mark>{event.source.name || sourceAddress}</Mark>,
+    });
+    const destinationName = rich(getNamePrefix(event.destination), {
+      name: <Mark>{event.destination.name || destinationAddress}</Mark>,
+    });
 
     return {
       isP2P,
@@ -99,49 +94,55 @@ export const TrafficEventDescription = ({
       destinationName,
       type,
     };
-  }, [event]);
+  }, [event, type, rich]);
+
+  const describe = (
+    text: string,
+    values: Record<string, React.ReactNode> = {},
+  ) =>
+    rich(text, {
+      source: info.sourceName,
+      destination: info.destinationName,
+      router: routerName,
+      ...values,
+    });
 
   const aggregatedMessage = () => {
     const { starts, ends, drops } = getTrafficEventCounts(event);
     const connections = (n: number) =>
-      `${n.toLocaleString()} ${n === 1 ? "connection" : "connections"}`;
+      t(n === 1 ? "{count} connection" : "{count} connections", {
+        count: n.toLocaleString(locale),
+      });
 
-    const joinClauses = (clauses: string[]) =>
-      clauses.map((clause, index) => (
-        <React.Fragment key={clause}>
-          {index > 0 && (index === clauses.length - 1 ? " and " : ", ")}
-          {clause}
-        </React.Fragment>
-      ));
-
-    const startVerb = info.isInbound ? "accepted" : "started";
     const initiated = [
-      starts > 0 && `${startVerb} ${connections(starts)}`,
-      ends > 0 && `ended ${connections(ends)}`,
-    ].filter(Boolean) as string[];
+      starts > 0 &&
+        t(info.isInbound ? "accepted {count}" : "started {count}", {
+          count: connections(starts),
+        }),
+      ends > 0 && t("ended {count}", { count: connections(ends) }),
+    ]
+      .filter(Boolean)
+      .join(t(" and "));
 
     const sentences: React.ReactNode[] = [];
-    if (initiated.length > 0) {
+    if (initiated) {
       sentences.push(
-        info.isInbound ? (
-          <>
-            {info.destinationName} {joinClauses(initiated)} from{" "}
-            {info.sourceName}
-          </>
-        ) : (
-          <>
-            {info.sourceName} {joinClauses(initiated)} to {info.destinationName}
-          </>
+        describe(
+          info.isInbound
+            ? "{destination} {actions} from {source}"
+            : "{source} {actions} to {destination}",
+          { actions: initiated },
         ),
       );
     }
     if (drops > 0) {
       sentences.push(
-        <>
-          {info.sourceName} got blocked {drops.toLocaleString()}{" "}
-          {drops === 1 ? "time" : "times"} trying to connect to{" "}
-          {info.destinationName}
-        </>,
+        describe(
+          drops === 1
+            ? "{source} got blocked {count} time trying to connect to {destination}"
+            : "{source} got blocked {count} times trying to connect to {destination}",
+          { count: drops.toLocaleString(locale) },
+        ),
       );
     }
 
@@ -149,7 +150,7 @@ export const TrafficEventDescription = ({
       <>
         {sentences.map((sentence, index) => (
           <React.Fragment key={index}>
-            {index > 0 && ". "}
+            {index > 0 && t(". ")}
             {sentence}
           </React.Fragment>
         ))}
@@ -169,11 +170,7 @@ export const TrafficEventDescription = ({
       info.isStarted &&
       info.isDestinationAResource
     ) {
-      return (
-        <>
-          {info.sourceName} requested connection to {info.destinationName}
-        </>
-      );
+      return describe("{source} requested connection to {destination}");
     }
 
     if (
@@ -182,11 +179,7 @@ export const TrafficEventDescription = ({
       info.isStopped &&
       info.isDestinationAResource
     ) {
-      return (
-        <>
-          {info.sourceName} stopped connection to {info.destinationName}
-        </>
-      );
+      return describe("{source} stopped connection to {destination}");
     }
 
     /**
@@ -198,11 +191,8 @@ export const TrafficEventDescription = ({
       info.isStarted &&
       info.isDestinationAResource
     ) {
-      return (
-        <>
-          Routing peer {routerName} received connection to{" "}
-          {info.destinationName} from {info.sourceName}
-        </>
+      return describe(
+        "Routing peer {router} received connection to {destination} from {source}",
       );
     }
 
@@ -212,11 +202,8 @@ export const TrafficEventDescription = ({
       info.isStarted &&
       info.isDestinationAResource
     ) {
-      return (
-        <>
-          Routing peer {routerName} started routing to {info.destinationName}{" "}
-          from {info.sourceName}
-        </>
+      return describe(
+        "Routing peer {router} started routing to {destination} from {source}",
       );
     }
 
@@ -226,11 +213,8 @@ export const TrafficEventDescription = ({
       info.isStopped &&
       info.isDestinationAResource
     ) {
-      return (
-        <>
-          Routing peer {routerName} stopped routing to {info.destinationName}{" "}
-          from {info.sourceName}
-        </>
+      return describe(
+        "Routing peer {router} stopped routing to {destination} from {source}",
       );
     }
 
@@ -240,11 +224,8 @@ export const TrafficEventDescription = ({
       info.isStopped &&
       info.isDestinationAResource
     ) {
-      return (
-        <>
-          Routing peer {routerName} stopped connection to {info.destinationName}{" "}
-          from {info.sourceName}
-        </>
+      return describe(
+        "Routing peer {router} stopped connection to {destination} from {source}",
       );
     }
 
@@ -254,7 +235,7 @@ export const TrafficEventDescription = ({
       info.isBlocked &&
       info.isOutbound
     ) {
-      return <>Connection to {info.destinationName} was blocked</>;
+      return describe("Connection to {destination} was blocked");
     }
 
     if (
@@ -263,10 +244,8 @@ export const TrafficEventDescription = ({
       info.isBlocked &&
       info.isInbound
     ) {
-      return (
-        <>
-          Routing peer {routerName} blocked connection to {info.destinationName}
-        </>
+      return describe(
+        "Routing peer {router} blocked connection to {destination}",
       );
     }
 
@@ -274,57 +253,31 @@ export const TrafficEventDescription = ({
      * P2P connection between two peers
      */
     if (info.isP2P && info.isOutbound && info.isStarted) {
-      return (
-        <>
-          {info.sourceName} requested P2P connection to {info.destinationName}
-        </>
-      );
+      return describe("{source} requested P2P connection to {destination}");
     }
 
     if (info.isP2P && info.isInbound && info.isStarted) {
-      return (
-        <>
-          {info.destinationName} received P2P connection from {info.sourceName}
-        </>
-      );
+      return describe("{destination} received P2P connection from {source}");
     }
 
     if (info.isP2P && info.isOutbound && info.isStopped) {
-      return (
-        <>
-          {info.sourceName} stopped P2P connection to {info.destinationName}
-        </>
-      );
+      return describe("{source} stopped P2P connection to {destination}");
     }
 
     if (info.isP2P && info.isInbound && info.isStopped) {
-      return (
-        <>
-          {info.destinationName} stopped P2P connection from {info.sourceName}
-        </>
-      );
+      return describe("{destination} stopped P2P connection from {source}");
     }
 
     if (info.isP2P && info.isOutbound && info.isBlocked) {
-      return (
-        <>
-          {info.sourceName} blocked P2P connection to {info.destinationName}
-        </>
-      );
+      return describe("{source} blocked P2P connection to {destination}");
     }
 
     if (info.isP2P && info.isInbound && info.isBlocked) {
-      return (
-        <>
-          {info.destinationName} blocked P2P connection from {info.sourceName}
-        </>
-      );
+      return describe("{destination} blocked P2P connection from {source}");
     }
 
     // Fallback to generic message
-    return (
-      <>{getTrafficEventTypeText(info.type, info.isP2P, event.direction)}</>
-    );
+    return t(getTrafficEventTypeText(info.type, info.isP2P, event.direction));
   };
 
   return (
@@ -333,15 +286,17 @@ export const TrafficEventDescription = ({
         <span className={"text-xs text-nb-gray-300 block"}>
           {isAggregated && eventWindow ? (
             <span>
-              {eventWindow.first.format("MMM D, YYYY [at] h:mm A")} &ndash;{" "}
+              {eventWindow.first.format(t("MMM D, YYYY [at] h:mm A"))} &ndash;{" "}
               {eventWindow.last.format(
                 eventWindow.first.isSame(eventWindow.last, "day")
-                  ? "h:mm A"
-                  : "MMM D, h:mm A",
+                  ? t("h:mm A")
+                  : t("MMM D, h:mm A"),
               )}
             </span>
           ) : (
-            <span>{dayjs(timestamp).format("MMM D, YYYY [at] h:mm:ss A")}</span>
+            <span>
+              {dayjs(timestamp).format(t("MMM D, YYYY [at] h:mm:ss A"))}
+            </span>
           )}
         </span>
       </div>

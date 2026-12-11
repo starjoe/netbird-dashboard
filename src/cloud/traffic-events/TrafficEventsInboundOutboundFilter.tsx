@@ -2,6 +2,7 @@ import { cn } from "@utils/helpers";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import * as React from "react";
 import { TrafficEventDirection } from "@/cloud/traffic-events/interfaces/TrafficEvent";
+import { useLocale } from "@/i18n/locale";
 
 interface Props {
   value: TrafficEventDirection;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function TrafficEventsInboundOutboundFilter({ value, onChange }: Props) {
+  const { t } = useLocale();
   const isInbound = value == TrafficEventDirection.INGRESS;
   const isOutbound = value == TrafficEventDirection.EGRESS;
 
@@ -24,14 +26,14 @@ export function TrafficEventsInboundOutboundFilter({ value, onChange }: Props) {
         onClick={() => onChange(TrafficEventDirection.INGRESS)}
       >
         <ArrowDownIcon size={14} className={cn("text-sky-400")} />
-        Inbound
+        {t("Inbound")}
       </InnerButton>
       <InnerButton
         isActive={isOutbound}
         onClick={() => onChange(TrafficEventDirection.EGRESS)}
       >
         <ArrowUpIcon size={14} className={cn("text-netbird")} />
-        Outbound
+        {t("Outbound")}
       </InnerButton>
     </div>
   );

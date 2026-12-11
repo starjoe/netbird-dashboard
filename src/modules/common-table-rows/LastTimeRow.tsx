@@ -5,7 +5,9 @@ import {
   TooltipTrigger,
 } from "@components/Tooltip";
 import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
 import { History } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 
 type Props = {
@@ -18,6 +20,7 @@ export default function LastTimeRow({
   text = "Last seen on",
   prefix,
 }: Props) {
+  const { locale, t } = useLocale();
   const neverUsed = dayjs(date).isBefore(dayjs().subtract(2000, "years"));
 
   return !neverUsed ? (
@@ -31,16 +34,20 @@ export default function LastTimeRow({
           >
             <>
               <History size={14} />
-              {prefix && <>{prefix} </>}
-              {dayjs().to(date)}
+              {prefix && <>{t(prefix)} </>}
+              {dayjs().locale(locale.toLowerCase()).to(date)}
             </>
           </div>
         </TooltipTrigger>
         <TooltipContent>
-          <div className={"text-nb-gray-300 dark:text-neutral-300 flex flex-col gap-1"}>
-            <span className={"text-xs"}>{text}</span>
+          <div
+            className={
+              "text-nb-gray-300 dark:text-neutral-300 flex flex-col gap-1"
+            }
+          >
+            <span className={"text-xs"}>{t(text)}</span>
             <span className={"text-nb-gray-200 dark:text-neutral-200"}>
-              {dayjs(date).format("D MMMM, YYYY [at] h:mm A")}
+              {dayjs(date).format(t("D MMMM, YYYY [at] h:mm A"))}
             </span>
           </div>
         </TooltipContent>

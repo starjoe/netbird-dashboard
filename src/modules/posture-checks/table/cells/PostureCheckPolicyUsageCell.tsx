@@ -10,12 +10,15 @@ import CircleIcon from "@/assets/icons/CircleIcon";
 import { usePolicies } from "@/contexts/PoliciesProvider";
 import { Policy } from "@/interfaces/Policy";
 import { PostureCheck } from "@/interfaces/PostureCheck";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   check: PostureCheck;
 };
 
 export const PostureCheckPolicyUsageCell = ({ check }: Props) => {
+  const { t } = useLocale();
+
   const router = useRouter();
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const policyCount = check?.policies?.length || 0;
@@ -83,7 +86,9 @@ export const PostureCheckPolicyUsageCell = ({ check }: Props) => {
           <Badge
             variant={"gray"}
             useHover={false}
-            className={"select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910"}
+            className={
+              "select-none hover:bg-nb-gray-910 dark:hover:bg-nb-gray-910"
+            }
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -100,8 +105,9 @@ export const PostureCheckPolicyUsageCell = ({ check }: Props) => {
       <FullTooltip
         content={
           <div className={"text-xs max-w-[260px]"}>
-            To assign this posture check to your policies, visit the Policies
-            page.
+            {t(
+              "To assign this posture check to your policies, visit the Policies page.",
+            )}
           </div>
         }
         interactive={false}
@@ -113,7 +119,7 @@ export const PostureCheckPolicyUsageCell = ({ check }: Props) => {
           onClick={() => router.push("/access-control")}
         >
           <>
-            Go to Policies
+            {t("Go to Policies")}
             <ArrowUpRightIcon size={12} />
           </>
         </Button>

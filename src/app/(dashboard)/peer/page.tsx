@@ -75,8 +75,11 @@ import { RDPButton } from "@/modules/remote-access/rdp/RDPButton";
 import { SSHButton } from "@/modules/remote-access/ssh/SSHButton";
 import { VNCButton } from "@/modules/remote-access/vnc/VNCButton";
 import { PeerExpirationSettings } from "@/modules/peer/PeerExpirationSettings";
+import { useLocale } from "@/i18n/locale";
 
 export default function PeerPage() {
+  const { t } = useLocale();
+
   const queryParameter = useSearchParams();
   const { isRestricted } = usePermissions();
   const peerId = queryParameter.get("id");
@@ -100,9 +103,9 @@ export default function PeerPage() {
     return (
       <PageNotFound
         title={error?.message}
-        description={
-          "The peer you are attempting to access cannot be found. It may have been deleted, or you may not have permission to view it. Please verify the URL or return to the dashboard."
-        }
+        description={t(
+          "The peer you are attempting to access cannot be found. It may have been deleted, or you may not have permission to view it. Please verify the URL or return to the dashboard.",
+        )}
       />
     );
 
@@ -124,6 +127,7 @@ function peerListPath(user: User | undefined): string {
 }
 
 function PeerOverview() {
+  const { t } = useLocale();
   const { peer, user } = usePeer();
 
   return (
@@ -134,7 +138,7 @@ function PeerOverview() {
             <Breadcrumbs>
               <Breadcrumbs.Item
                 href={peerListPath(user)}
-                label={"Peers"}
+                label={t("Peers")}
                 icon={<PeerIcon size={13} />}
               />
               <Breadcrumbs.Item label={peer.ip} active />
@@ -185,6 +189,7 @@ const PEER_TAB_GATES = new Map<string, PeerTabGate>([
 ]);
 
 const PeerSettingsProvider = ({ children }: { children: React.ReactNode }) => {
+  const { t } = useLocale();
   const { mutate } = useSWRConfig();
   const { peer, peerGroups, update } = usePeer();
   const { permission } = usePermissions();
@@ -224,13 +229,13 @@ const PeerSettingsProvider = ({ children }: { children: React.ReactNode }) => {
 
     notify({
       title: name,
-      description: "Peer was successfully saved",
+      description: t("Peer was successfully saved"),
       promise: Promise.all(batchCall).then(() => {
         mutate("/peers/" + peer.id);
         mutate("/groups");
         updateHasChangedRef([selectedGroups]);
       }),
-      loadingMessage: "Saving the peer...",
+      loadingMessage: t("Saving the peer..."),
     });
   };
 
@@ -253,6 +258,7 @@ const PeerSettingsProvider = ({ children }: { children: React.ReactNode }) => {
 };
 
 const PeerHeader = () => {
+  const { t } = useLocale();
   const router = useRouter();
   const { peer, user } = usePeer();
   const { permission } = usePermissions();
@@ -326,7 +332,7 @@ const PeerHeader = () => {
               className={"w-full"}
               onClick={() => router.push(peerListPath(user))}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant={"primary"}
@@ -338,7 +344,7 @@ const PeerHeader = () => {
                 !permission.groups.update
               }
             >
-              Save Changes
+              {t("Save Changes")}
             </Button>
           </div>
         )}
@@ -348,6 +354,7 @@ const PeerHeader = () => {
 };
 
 const PeerOverviewTabs = () => {
+  const { t } = useLocale();
   const { peer } = usePeer();
   const { permission } = usePermissions();
   const { reverseProxies, isLoading: isServicesLoading } = useReverseProxies();
@@ -368,20 +375,20 @@ const PeerOverviewTabs = () => {
       <TabsList justify={"start"} className={"px-8"}>
         <TabsTrigger value={"overview"}>
           <ListIcon size={16} />
-          Overview
+          {t("Overview")}
         </TabsTrigger>
 
         {permission.routes.read && (
           <TabsTrigger value={"network-routes"}>
             <NetworkIcon size={16} />
-            Network Routes
+            {t("Network Routes")}
           </TabsTrigger>
         )}
 
         {peer?.id && (
           <TabsTrigger value={"accessible-peers"}>
             <MonitorSmartphoneIcon size={16} />
-            Accessible Peers
+            {t("Accessible Peers")}
           </TabsTrigger>
         )}
 
@@ -398,7 +405,7 @@ const PeerOverviewTabs = () => {
         {peer?.id && permission.peers.delete && (
           <TabsTrigger value={"peer-job"}>
             <RadioTowerIcon size={16} />
-            Remote Jobs
+            {t("Remote Jobs")}
           </TabsTrigger>
         )}
 
@@ -427,10 +434,10 @@ const PeerOverviewTabs = () => {
             targets={flatTargets}
             isLoading={isServicesLoading}
             hideResourceColumn
-            emptyTableTitle={"This peer has no services"}
-            emptyTableDescription={
-              "Add your services to this peer and securely expose them through NetBird's reverse proxy"
-            }
+            emptyTableTitle={t("This peer has no services")}
+            emptyTableDescription={t(
+              "Add your services to this peer and securely expose them through NetBird's reverse proxy",
+            )}
           />
         </TabsContent>
       )}
@@ -451,6 +458,7 @@ const PeerOverviewTabs = () => {
 };
 
 const PeerOverviewTabContent = () => {
+  const { t } = useLocale();
   const { peer } = usePeer();
   const { permission } = usePermissions();
   const { selectedGroups, setSelectedGroups } = usePeerSettings();
@@ -475,9 +483,9 @@ const PeerOverviewTabContent = () => {
           <PeerExpirationSettings />
           {permission.groups.read && (
             <div>
-              <Label>Assigned Groups</Label>
+              <Label>{t("Assigned Groups")}</Label>
               <HelpText>
-                Use groups to control what this peer can access.
+                {t("Use groups to control what this peer can access.")}
               </HelpText>
               <PeerGroupSelector
                 disabled={!permission.groups.update}
@@ -492,9 +500,9 @@ const PeerOverviewTabContent = () => {
           {isSSHSupported && <PeerSSHToggle />}
 
           <div>
-            <Label>Remote Access</Label>
+            <Label>{t("Remote Access")}</Label>
             <HelpText>
-              Connect directly to this peer via {remoteAccessMethods}.
+              {t("Connect directly to this peer via")} {remoteAccessMethods}.
             </HelpText>
             <div className="flex gap-3">
               <SSHButton peer={peer} />
@@ -509,6 +517,7 @@ const PeerOverviewTabContent = () => {
 };
 
 function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
+  const { t } = useLocale();
   const { isLoading, getRegionByPeer } = useCountries();
   const { update } = usePeer();
   const { mutate } = useSWRConfig();
@@ -523,24 +532,24 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
   const handleSaveIP = (newIP: string) => {
     notify({
       title: peer.name,
-      description: "NetBird Peer IP was successfully updated",
+      description: t("NetBird Peer IP was successfully updated"),
       promise: update({ ip: newIP }).then(() => {
         mutate("/peers/" + peer.id);
         setShowEditIPModal(false);
       }),
-      loadingMessage: "Updating peer IP...",
+      loadingMessage: t("Updating peer IP..."),
     });
   };
 
   const handleSaveIPv6 = (newIPv6: string) => {
     notify({
       title: peer.name,
-      description: "NetBird Peer IPv6 was successfully updated",
+      description: t("NetBird Peer IPv6 was successfully updated"),
       promise: update({ ipv6: newIPv6 }).then(() => {
         mutate("/peers/" + peer.id);
         setShowEditIPv6Modal(false);
       }),
-      loadingMessage: "Updating peer IPv6...",
+      loadingMessage: t("Updating peer IPv6..."),
     });
   };
 
@@ -567,11 +576,11 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
           <Card.ListItem
             copy
             tooltip={false}
-            copyText={"NetBird IP Address"}
+            copyText={t("NetBird IP Address")}
             label={
               <>
                 <MapPin size={16} className={"shrink-0"} />
-                NetBird IP Address
+                {t("NetBird IP Address")}
               </>
             }
             valueToCopy={peer.ip}
@@ -588,11 +597,11 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             <Card.ListItem
               copy
               tooltip={false}
-              copyText={"NetBird IPv6 Address"}
+              copyText={t("NetBird IPv6 Address")}
               label={
                 <>
                   <MapPin size={16} className={"shrink-0"} />
-                  NetBird IPv6 Address
+                  {t("NetBird IPv6 Address")}
                 </>
               }
               valueToCopy={peer.ipv6}
@@ -608,11 +617,11 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
 
           <Card.ListItem
             copy
-            copyText={"Public IP Address"}
+            copyText={t("Public IP Address")}
             label={
               <>
                 <NetworkIcon size={16} className={"shrink-0"} />
-                Public IP Address
+                {t("Public IP Address")}
               </>
             }
             value={peer.connection_ip}
@@ -624,7 +633,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             label={
               <>
                 <Globe size={16} className={"shrink-0"} />
-                Domain Name
+                {t("Domain Name")}
               </>
             }
             className={
@@ -638,11 +647,11 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
 
           <Card.ListItem
             copy
-            copyText={"Hostname"}
+            copyText={t("Hostname")}
             label={
               <>
                 <MonitorSmartphoneIcon size={16} className={"shrink-0"} />
-                Hostname
+                {t("Hostname")}
               </>
             }
             value={peer.hostname}
@@ -652,7 +661,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             label={
               <>
                 <FlagIcon size={16} className={"shrink-0"} />
-                Region
+                {t("Region")}
               </>
             }
             tooltip={false}
@@ -682,7 +691,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             label={
               <>
                 <Cpu size={16} className={"shrink-0"} />
-                Operating System
+                {t("Operating System")}
               </>
             }
             value={peer.os}
@@ -693,7 +702,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
               label={
                 <>
                   <Barcode size={16} className={"shrink-0"} />
-                  Serial Number
+                  {t("Serial Number")}
                 </>
               }
               value={peer.serial_number}
@@ -707,12 +716,10 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
               label={
                 <>
                   <NetworkIcon size={16} className={"shrink-0"} />
-                  MAC Address
+                  {t("MAC Address")}
                 </>
               }
-              className={
-                peerMacAddresses(peer).length > 1 ? "items-start" : ""
-              }
+              className={peerMacAddresses(peer).length > 1 ? "items-start" : ""}
               value={peerMacAddresses(peer)[0]}
               extraText={peerMacAddresses(peer).slice(1)}
             />
@@ -723,7 +730,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
               label={
                 <>
                   <CalendarDays size={16} className={"shrink-0"} />
-                  Registered on
+                  {t("Registered on")}
                 </>
               }
               value={
@@ -739,7 +746,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             label={
               <>
                 <History size={16} className={"shrink-0"} />
-                Last seen
+                {t("Last seen")}
               </>
             }
             value={
@@ -756,7 +763,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
             label={
               <>
                 <NetBirdIcon size={16} className={"shrink-0"} />
-                Agent Version
+                {t("Agent Version")}
               </>
             }
             value={peer.version}
@@ -767,7 +774,7 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
               label={
                 <>
                   <NetBirdIcon size={16} className={"shrink-0"} />
-                  UI Version
+                  {t("UI Version")}
                 </>
               }
               value={peer.ui_version?.replace("netbird-desktop-ui/", "")}

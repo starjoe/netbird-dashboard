@@ -31,6 +31,7 @@ import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefix
 import { GroupPrefixInput } from "@/modules/integrations/idp-sync/GroupPrefixInput";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { useSSOConnections } from "@/modules/integrations/sso/useSSOConnections";
+import { useLocale } from "@/i18n/locale";
 
 interface Props extends GenericSCIMProps {
   open: boolean;
@@ -74,6 +75,8 @@ export function SetupContent({
   onClose,
   provider,
 }: ModalProps) {
+  const { t } = useLocale();
+
   const { isEmbeddedIdPEnabled } = useEmbeddedIdentityProviders();
   const [step, setStep] = useState(isEmbeddedIdPEnabled ? -1 : 0);
   const [authToken, setAuthToken] = useState("");
@@ -169,7 +172,10 @@ export function SetupContent({
 
   return (
     <ModalContent
-      maxWidthClass={cn("relative", step === -1 ? "max-w-lg" : maxWidthClasses[step])}
+      maxWidthClass={cn(
+        "relative",
+        step === -1 ? "max-w-lg" : maxWidthClasses[step],
+      )}
       showClose={true}
       className={""}
       onEscapeKeyDown={(e) => step > 0 && e.preventDefault()}
@@ -308,7 +314,7 @@ export function SetupContent({
           <MinimalList
             data={[
               {
-                label: "Name",
+                label: t("Name"),
                 value: "NetBird",
               },
               {
@@ -348,7 +354,7 @@ export function SetupContent({
             onClick={() => setStep(step + 1)}
             disabled={!connectorId || connectorId === ""}
           >
-            Continue
+            {t("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -359,7 +365,7 @@ export function SetupContent({
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {t("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -369,7 +375,7 @@ export function SetupContent({
             disabled={!genericConnection && isAuth0()}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : t("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}

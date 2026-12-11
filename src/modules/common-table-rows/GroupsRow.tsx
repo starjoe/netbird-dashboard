@@ -20,6 +20,7 @@ import * as React from "react";
 import { useMemo } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
@@ -51,6 +52,7 @@ export default function GroupsRow({
   disabled = false,
   countOnly = false,
 }: Readonly<Props>) {
+  const { t } = useLocale();
   const { groups: allGroups } = useGroups();
   const { permission } = usePermissions();
 
@@ -75,7 +77,7 @@ export default function GroupsRow({
         {foundGroups?.length == 0 && showAddGroupButton ? (
           <Badge variant={"gray"} useHover={true}>
             <IconCirclePlus size={14} />
-            Add Groups
+            {t("Add Groups")}
           </Badge>
         ) : (
           <div
@@ -86,7 +88,7 @@ export default function GroupsRow({
           >
             <MultipleGroups
               groups={foundGroups}
-              label={label}
+              label={t(label)}
               countOnly={countOnly}
             />
             {!disabled && <TransparentEditIconButton />}
@@ -96,8 +98,8 @@ export default function GroupsRow({
       <EditGroupsModal
         groups={foundGroups}
         onSave={onSave}
-        label={label}
-        description={description}
+        label={t(label)}
+        description={t(description)}
         peer={peer}
         hideAllGroup={hideAllGroup}
         disabled={disabled}

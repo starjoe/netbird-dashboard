@@ -49,6 +49,7 @@ import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import { User } from "@/interfaces/User";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
+import { useLocale } from "@/i18n/locale";
 
 export type PeerGroupSelectorTab =
   | "peers"
@@ -204,6 +205,8 @@ export function PeerGroupSelector({
   selectedCluster,
   onClusterChange,
 }: Readonly<MultiSelectProps>) {
+  const { t: translate } = useLocale();
+
   // Network resources sit behind the networks permission; callers without
   // it (e.g. agent_network_admin opening the policy modal) get a plain
   // group selector instead of a 403.
@@ -581,7 +584,9 @@ export function PeerGroupSelector({
 
               {values.length == 0 && !resource && !selectedCluster && (
                 <span className={cn(typeof placeholder === "string" && "pl-1")}>
-                  {placeholder}
+                  {typeof placeholder === "string"
+                    ? translate(placeholder)
+                    : placeholder}
                 </span>
               )}
             </div>
@@ -620,7 +625,7 @@ export function PeerGroupSelector({
                 ref={searchRef}
                 value={search}
                 onValueChange={setSearch}
-                placeholder={searchPlaceholder}
+                placeholder={translate(searchPlaceholder)}
               />
               <div
                 className={
@@ -689,7 +694,7 @@ export function PeerGroupSelector({
                         >
                           Add this group by pressing{" "}
                           <span className={"font-bold text-netbird"}>
-                            {"'Enter'"}
+                            {translate("'Enter'")}
                           </span>
                         </div>
                       </CommandItem>
@@ -850,6 +855,8 @@ const TabTriggers = ({
   hideGroupsTab?: boolean;
   tabOrder?: PeerGroupSelectorTab[];
 }) => {
+  const { t } = useLocale();
+
   const tabCount =
     (!hideGroupsTab ? 1 : 0) +
     (showResources ? 1 : 0) +
@@ -870,7 +877,7 @@ const TabTriggers = ({
         }
         size={14}
       />
-      Groups
+      {t("Groups")}
     </TabsTrigger>
   );
 
@@ -887,7 +894,7 @@ const TabTriggers = ({
         }
         size={14}
       />
-      Resources
+      {t("Resources")}
     </TabsTrigger>
   );
 
@@ -904,7 +911,7 @@ const TabTriggers = ({
         }
         size={14}
       />
-      Peers
+      {t("Peers")}
     </TabsTrigger>
   );
 
@@ -921,7 +928,7 @@ const TabTriggers = ({
         }
         size={14}
       />
-      Proxy Clusters
+      {t("Proxy Clusters")}
     </TabsTrigger>
   );
 
@@ -992,6 +999,8 @@ const PeerCounter = ({
   group: Group;
   showResourceCounter?: boolean;
 }) => {
+  const { t } = useLocale();
+
   const peerCount = group.peers?.length ?? group?.peers_count ?? 0;
   const resourcesCount = group?.resources_count ?? 0;
   const hidePeerCounter =
@@ -1005,12 +1014,14 @@ const PeerCounter = ({
       )}
     >
       <MonitorSmartphoneIcon size={14} className={"shrink-0"} />
-      {peerCount} Peer(s)
+      {peerCount} {t("Peer(s)")}
     </div>
   );
 };
 
 const ResourcesCounter = ({ group }: { group: Group }) => {
+  const { t } = useLocale();
+
   return group?.resources_count && group.resources_count > 0 ? (
     <div
       className={
@@ -1018,7 +1029,7 @@ const ResourcesCounter = ({ group }: { group: Group }) => {
       }
     >
       <Layers3 size={14} className={"shrink-0"} />
-      {group.resources_count} Resource(s)
+      {group.resources_count} {t("Resource(s)")}
     </div>
   ) : null;
 };
@@ -1030,6 +1041,8 @@ const PolicyCounter = ({
   group: Group;
   policies: Policy[];
 }) => {
+  const { t } = useLocale();
+
   const count = useMemo(() => {
     if (!group.id) return 0;
     return policies.filter((policy) => {
@@ -1051,7 +1064,7 @@ const PolicyCounter = ({
       }
     >
       <ShieldCheck size={14} className={"shrink-0"} />
-      {count} {count === 1 ? "Policy" : "Policies"}
+      {count} {count === 1 ? t("Policy") : t("Policies")}
     </div>
   );
 };
@@ -1075,6 +1088,8 @@ const ResourcesList = ({
   value?: PolicyRuleResource;
   onChange: (resource: NetworkResource) => void;
 }) => {
+  const { t } = useLocale();
+
   const [filteredItems, _, setSearch] = useSearch(
     resources || [],
     resourcesSearchPredicate,
@@ -1109,8 +1124,8 @@ const ResourcesList = ({
     return (
       <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
         There are no resources available yet. <br />
-        Go to <InlineLink href={"/networks"}>Networks</InlineLink> to add some
-        resources.
+        Go to <InlineLink href={"/networks"}>{t("Networks")}</InlineLink> to add
+        some resources.
       </DropdownInfoText>
     );
   }
@@ -1177,12 +1192,14 @@ const ClustersList = ({
   value?: string;
   onChange: (cluster?: ClusterOption) => void;
 }) => {
+  const { t } = useLocale();
+
   if (clusters.length === 0) {
     return (
       <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
         No proxy clusters available. Go to{" "}
         <InlineLink href={"/reverse-proxy/custom-domains"}>
-          Custom Domains
+          {t("Custom Domains")}
         </InlineLink>{" "}
         to configure one that supports private services.
       </DropdownInfoText>
@@ -1249,6 +1266,8 @@ const PeersList = ({
   value?: PolicyRuleResource;
   onChange: (peer: Peer) => void;
 }) => {
+  const { t } = useLocale();
+
   const [filteredItems, _, setSearch] = useSearch(
     peers || [],
     peersSearchPredicate,
@@ -1283,7 +1302,8 @@ const PeersList = ({
     return (
       <DropdownInfoText className={"mt-5 max-w-sm mx-auto"}>
         There are no peers available yet. <br />
-        Go to <InlineLink href={"/peers"}>Peers</InlineLink> to add some peers.
+        Go to <InlineLink href={"/peers"}>{t("Peers")}</InlineLink> to add some
+        peers.
       </DropdownInfoText>
     );
   }

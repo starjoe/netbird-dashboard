@@ -5,12 +5,15 @@ import { useGroupContext } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Peer } from "@/interfaces/Peer";
 import { User } from "@/interfaces/User";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   onRemove: () => void;
 };
 
 export function GroupDetailsRemoveCell({ onRemove }: Props) {
+  const { t } = useLocale();
+
   return (
     <div className={"flex justify-end pr-4"}>
       <Button
@@ -19,7 +22,7 @@ export function GroupDetailsRemoveCell({ onRemove }: Props) {
         onClick={() => onRemove()}
       >
         <MinusCircle size={14} />
-        Remove
+        {t("Remove")}
       </Button>
     </div>
   );

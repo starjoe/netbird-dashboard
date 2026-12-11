@@ -38,6 +38,7 @@ import oktaSyncGroups from "@/modules/integrations/idp-sync/okta-scim/images/okt
 import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/EmbeddedIdentityProviderSelect";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { useEnterpriseConnections } from "@/modules/integrations/sso/useEnterpriseConnections";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -119,6 +120,8 @@ export function SetupContent({
   connectorId = "",
   onConnectorIdChange,
 }: ModalProps) {
+  const { t: translate } = useLocale();
+
   const { isEmbeddedIdPEnabled } = useEmbeddedIdentityProviders();
   const [step, setStep] = useState(isEmbeddedIdPEnabled ? -1 : 0);
   const maxSteps = 5;
@@ -245,14 +248,14 @@ export function SetupContent({
             <Steps.Step step={2}>
               <p className={"font-normal"}>
                 Go to <Mark>{"Sign On > Settings"}</Mark> and select{" "}
-                <Mark>Edit</Mark>
+                <Mark>{translate("Edit")}</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={3} line={false}>
               <p className={"font-normal"}>
                 In the <Mark>Credentials Details</Mark> section, change the
                 <Mark>Application username format</Mark> to <Mark>Email</Mark>{" "}
-                and select <Mark>Save</Mark>
+                and select <Mark>{translate("Save")}</Mark>
               </p>
               <Lightbox image={oktaSSO} />
             </Steps.Step>
@@ -293,7 +296,7 @@ export function SetupContent({
             <Steps.Step step={4} line={false}>
               <p className={"font-normal"}>
                 Click <Mark>Test API Credentials</Mark> to verify the SCIM
-                connection, then select <Mark>Save</Mark>
+                connection, then select <Mark>{translate("Save")}</Mark>
               </p>
             </Steps.Step>
           </Steps>
@@ -310,14 +313,15 @@ export function SetupContent({
             <Steps.Step step={1}>
               <p>
                 Go to the <Mark>{"Provisioning > Settings > To App"}</Mark> and
-                click <Mark>Edit</Mark>
+                click <Mark>{translate("Edit")}</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={2} line={false}>
               <p className={"font-normal"}>
-                Enable <Mark>Create Users</Mark>,{" "}
+                {translate("Enable")} <Mark>Create Users</Mark>,{" "}
                 <Mark>Update User Attributes</Mark>, and{" "}
-                <Mark>Deactivate Users</Mark> and click <Mark>Save</Mark>
+                <Mark>Deactivate Users</Mark> and click{" "}
+                <Mark>{translate("Save")}</Mark>
               </p>
               <Lightbox image={oktaSCIMToApp} />
             </Steps.Step>
@@ -347,9 +351,10 @@ export function SetupContent({
             </Steps.Step>
             <Steps.Step step={3} line={false}>
               <p className={"font-normal"}>
-                Select <Mark>Done</Mark> after you have finished assigning
-                groups. At this point, all members of the groups assigned to the
-                application will be synced to NetBird.
+                {translate("Select")} <Mark>{translate("Done")}</Mark> after you
+                have finished assigning groups. At this point, all members of
+                the groups assigned to the application will be synced to
+                NetBird.
               </p>
             </Steps.Step>
           </Steps>
@@ -373,8 +378,9 @@ export function SetupContent({
             </Steps.Step>
             <Steps.Step step={2} line={false}>
               <p className={"font-normal"}>
-                Search groups to push and then click <Mark>Save</Mark>. The
-                selected groups will then be synced to NetBird.
+                Search groups to push and then click{" "}
+                <Mark>{translate("Save")}</Mark>. The selected groups will then
+                be synced to NetBird.
               </p>
             </Steps.Step>
           </Steps>
@@ -389,7 +395,7 @@ export function SetupContent({
             onClick={() => setStep(step + 1)}
             disabled={!connectorId || connectorId === ""}
           >
-            Continue
+            {translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -400,7 +406,7 @@ export function SetupContent({
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {translate("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -409,7 +415,7 @@ export function SetupContent({
             className={"w-full"}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -443,6 +449,8 @@ export function SetupContent({
 }
 
 export function SetupSSOContent() {
+  const { t: translate } = useLocale();
+
   const [step, setStep] = useState(0);
   const maxSteps = 2;
 
@@ -553,7 +561,8 @@ export function SetupSSOContent() {
             </Steps.Step>
             <Steps.Step step={2}>
               <p className={"font-normal"}>
-                Click <Mark>+ Add Integration</Mark> and then <Mark>Done</Mark>
+                Click <Mark>+ Add Integration</Mark> and then{" "}
+                <Mark>{translate("Done")}</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={3} line={false}>
@@ -578,7 +587,8 @@ export function SetupSSOContent() {
             <Steps.Step step={1}>
               <p className={"font-normal"}>
                 Click on the <Mark>{"Sign On"}</Mark> tab and take note <br />
-                of the <Mark>Client ID</Mark> and <Mark>Client secret</Mark>
+                of the <Mark>{translate("Client ID")}</Mark> and{" "}
+                <Mark>Client secret</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={2}>
@@ -589,8 +599,9 @@ export function SetupSSOContent() {
             </Steps.Step>
             <Steps.Step step={3}>
               <p className={"font-normal"}>
-                Share your <Mark>Client ID</Mark> <Mark>Client secret</Mark>{" "}
-                <Mark>Okta account domain</Mark> and your {"user's"}
+                Share your <Mark>{translate("Client ID")}</Mark>{" "}
+                <Mark>Client secret</Mark> <Mark>Okta account domain</Mark> and
+                your {"user's"}
                 <Mark>Primary email domain</Mark> with the NetBird team
               </p>
             </Steps.Step>
@@ -644,7 +655,7 @@ export function SetupSSOContent() {
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {translate("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -653,14 +664,14 @@ export function SetupSSOContent() {
             className={"w-full"}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
         {step == maxSteps && (
           <ModalClose asChild={true}>
             <Button variant={"primary"} className={"w-full"}>
-              Close
+              {translate("Close")}
             </Button>
           </ModalClose>
         )}

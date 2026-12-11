@@ -14,8 +14,11 @@ import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import RouteAddRoutingPeerModal from "@/modules/routes/RouteAddRoutingPeerModal";
 import { RouteModalContent } from "@/modules/routes/RouteModal";
+import { useLocale } from "@/i18n/locale";
 
 export default function AddRouteDropdownButton() {
+  const { t } = useLocale();
+
   const [modal, setModal] = useState(false);
   const [existingNetworkModal, setExistingNetworkModal] = useState(false);
   const { peer } = usePeer();
@@ -44,7 +47,7 @@ export default function AddRouteDropdownButton() {
           }}
         >
           <Button variant={"primary"}>
-            Add Route
+            {t("Add Route")}
             <ChevronDown size={16} />
           </Button>
         </DropdownMenuTrigger>
@@ -85,7 +88,9 @@ export default function AddRouteDropdownButton() {
                 size={"small"}
               />
               <div className={"flex flex-col text-left"}>
-                <div className={"text-left text-nb-gray-100 dark:text-white"}>Existing Network</div>
+                <div className={"text-left text-nb-gray-100 dark:text-white"}>
+                  Existing Network
+                </div>
                 <div className={"text-xs"}>
                   Add this peer to an existing network
                 </div>

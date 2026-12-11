@@ -4,11 +4,14 @@ import { ShieldCheck } from "lucide-react";
 import React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Policy } from "@/interfaces/Policy";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policy: Policy;
 };
 export default function AccessControlPostureCheckCell({ policy }: Props) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const isDisabled = !permission.policies.create || !permission.policies.update;
@@ -18,7 +21,7 @@ export default function AccessControlPostureCheckCell({ policy }: Props) {
     <div className={"flex"}>
       <Badge variant={"gray"} useHover={true}>
         <ShieldCheck size={14} className={"text-green-500"} />
-        {policy.source_posture_checks.length} Posture Check(s)
+        {policy.source_posture_checks.length} {t("Posture Check(s)")}
       </Badge>
     </div>
   ) : (
@@ -32,7 +35,7 @@ export default function AccessControlPostureCheckCell({ policy }: Props) {
         disabled={isDisabled}
       >
         <IconCirclePlus size={14} />
-        Add Posture Check
+        {t("Add Posture Check")}
       </Badge>
     </div>
   );

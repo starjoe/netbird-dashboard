@@ -20,6 +20,7 @@ import { PostureCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckChecksCell } from "@/modules/posture-checks/table/cells/PostureCheckChecksCell";
 import { PostureCheckNameCell } from "@/modules/posture-checks/table/cells/PostureCheckNameCell";
 import { PostureCheckNoChecksInfo } from "@/modules/posture-checks/ui/PostureCheckNoChecksInfo";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   data: PostureCheck[];
@@ -36,6 +37,8 @@ export default function PostureCheckMinimalTable({
   onRemoveClick,
   onEditClick,
 }: Props) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   return data && data.length > 0 ? (
@@ -44,10 +47,12 @@ export default function PostureCheckMinimalTable({
         <div>
           <Label>
             {data.length}{" "}
-            {data.length == 1 ? "Posture Check" : "Posture Checks"}
+            {data.length == 1 ? t("Posture Check") : t("Posture Checks")}
           </Label>
           <HelpText className={"mb-0"}>
-            Use posture checks to further restrict access in your network.
+            {t(
+              "Use posture checks to further restrict access in your network.",
+            )}
           </HelpText>
         </div>
         <div className={"flex items-center justify-center gap-4"}>
@@ -60,7 +65,7 @@ export default function PostureCheckMinimalTable({
             }
           >
             <FolderSearch size={14} />
-            Browse Checks
+            {t("Browse Checks")}
           </Button>
           <Button
             variant={"primary"}
@@ -71,7 +76,7 @@ export default function PostureCheckMinimalTable({
             }
           >
             <PlusCircle size={14} />
-            New Posture Check
+            {t("New Posture Check")}
           </Button>
         </div>
       </div>
@@ -119,7 +124,7 @@ export default function PostureCheckMinimalTable({
                       >
                         <div className={"flex gap-3 items-center"}>
                           <Edit size={14} className={"shrink-0"} />
-                          Edit Posture Check
+                          {t("Edit Posture Check")}
                         </div>
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -128,7 +133,7 @@ export default function PostureCheckMinimalTable({
                       >
                         <div className={"flex gap-3 items-center"}>
                           <MinusCircleIcon size={14} className={"shrink-0"} />
-                          Remove Posture Check
+                          {t("Remove Posture Check")}
                         </div>
                       </DropdownMenuItem>
                     </DropdownMenuContent>

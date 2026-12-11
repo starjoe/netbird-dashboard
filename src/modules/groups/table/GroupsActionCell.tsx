@@ -15,6 +15,7 @@ import { useGroupContext } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { GROUP_TOOLTIP_TEXT } from "@/interfaces/Group";
 import { GroupUsage } from "@/modules/groups/useGroupsUsage";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   group: GroupUsage;
@@ -22,6 +23,8 @@ type Props = {
 };
 
 export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const router = useRouter();
 
@@ -52,7 +55,11 @@ export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
               e.preventDefault();
             }}
           >
-            <Button variant={"secondary"} className={"!px-3"} data-testid="group-actions">
+            <Button
+              variant={"secondary"}
+              className={"!px-3"}
+              data-testid="group-actions"
+            >
               <MoreVertical size={16} className={"shrink-0"} />
             </Button>
           </DropdownMenuTrigger>
@@ -64,7 +71,7 @@ export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
             >
               <div className="flex gap-3 items-center">
                 <FolderIcon size={14} className="shrink-0" />
-                View Details
+                {t("View Details")}
               </div>
             </DropdownMenuItem>
 
@@ -90,7 +97,7 @@ export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
                   >
                     <div className="flex gap-3 items-center">
                       <Pencil size={14} className="shrink-0" />
-                      Rename
+                      {t("Rename")}
                     </div>
                   </DropdownMenuItem>
                 </FullTooltip>
@@ -117,7 +124,7 @@ export default function GroupsActionCell({ group, inUse }: Readonly<Props>) {
                 >
                   <div className="flex gap-3 items-center">
                     <Trash2 size={14} className="shrink-0" />
-                    Delete
+                    {t("Delete")}
                   </div>
                 </DropdownMenuItem>
               </FullTooltip>

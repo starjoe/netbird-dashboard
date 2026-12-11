@@ -18,6 +18,7 @@ import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode
 import AgentAccountControlsCard from "@/modules/agent-network/AgentAccountControlsCard";
 import AgentBudgetRulesTable from "@/modules/agent-network/AgentBudgetRulesTable";
 import AIProvidersProvider from "@/modules/agent-network/AIProvidersProvider";
+import { useLocale } from "@/i18n/locale";
 
 const ClustersTable = lazy(
   () => import("@/modules/reverse-proxy/clusters/ClustersTable"),
@@ -32,6 +33,8 @@ const TAB_CLUSTERS = "clusters";
 // vertical-tab layout (and per-tab breadcrumb/heading/description) as the main
 // Settings page so it reads as "settings for the Agent Network".
 export default function AgentNetworkConfigurationPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { only: agentNetworkOnly } = useAgentNetworkMode();
   const queryParams = useSearchParams();
@@ -65,16 +68,16 @@ export default function AgentNetworkConfigurationPage() {
         <VerticalTabs.List>
           <VerticalTabs.Trigger value={TAB_BUDGET_SETTINGS}>
             <Gauge size={14} />
-            Global Limits
+            {t("Global Limits")}
           </VerticalTabs.Trigger>
           <VerticalTabs.Trigger value={TAB_LOG_SETTINGS}>
             <ScrollText size={14} />
-            Log Collection
+            {t("Log Collection")}
           </VerticalTabs.Trigger>
           {canReadClusters && (
             <VerticalTabs.Trigger value={TAB_CLUSTERS}>
               <ServerIcon size={14} />
-              Clusters
+              {t("Clusters")}
             </VerticalTabs.Trigger>
           )}
         </VerticalTabs.List>
@@ -91,12 +94,12 @@ export default function AgentNetworkConfigurationPage() {
                     className={"w-full"}
                   >
                     <ConfigTabHeader
-                      label={"Global Limits"}
+                      label={t("Global Limits")}
                       href={"/agent-network/configuration?tab=budget-settings"}
                     >
-                      Account-wide caps on token usage and spend, applied across
-                      every policy. Scope a limit to specific groups or users,
-                      or leave it account-wide.
+                      {t(
+                        "Account-wide caps on token usage and spend, applied across every policy. Scope a limit to specific groups or users, or leave it account-wide.",
+                      )}
                     </ConfigTabHeader>
                     {/* DataTable applies its own p-default, so it is rendered
                         directly (no extra wrapper) to align with the header. */}
@@ -116,17 +119,21 @@ export default function AgentNetworkConfigurationPage() {
                   {canReadClusters && (
                     <Tabs.Content value={TAB_CLUSTERS} className={"w-full"}>
                       <ConfigTabHeader
-                        label={"Clusters"}
+                        label={t("Clusters")}
                         href={"/agent-network/configuration?tab=clusters"}
                       >
                         {agentNetworkOnly
-                          ? "Proxy clusters route your agents' traffic to AI providers and run on your own infrastructure. Add multiple clusters to scale your environment."
-                          : "Proxy clusters route inbound traffic to your services. Shared clusters are run by the platform; account clusters (self-hosted) run on your own infrastructure."}{" "}
+                          ? t(
+                              "Proxy clusters route your agents' traffic to AI providers and run on your own infrastructure. Add multiple clusters to scale your environment.",
+                            )
+                          : t(
+                              "Proxy clusters route inbound traffic to your services. Shared clusters are run by the platform; account clusters (self-hosted) run on your own infrastructure.",
+                            )}{" "}
                         <InlineLink
                           href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
                           target={"_blank"}
                         >
-                          Learn more
+                          {t("Learn more")}
                           <ExternalLinkIcon size={12} />
                         </InlineLink>
                       </ConfigTabHeader>

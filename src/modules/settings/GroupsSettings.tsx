@@ -28,12 +28,15 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useHasChanges } from "@/hooks/useHasChanges";
 import { Account } from "@/interfaces/Account";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;
 };
 
 export default function GroupsSettings({ account }: Props) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const router = useRouter();
   const { mutate } = useSWRConfig();
@@ -83,7 +86,7 @@ export default function GroupsSettings({ account }: Props) {
       ? await confirm({
           title: `JWT allow group - ${jwtAllowGroups[0]}`,
           description: `Only users part of the ${jwtAllowGroups[0]} group will be able to access NetBird. Are you sure you want to save the changes?`,
-          confirmText: "Save",
+          confirmText: t("Save"),
           children: (
             <div
               className={
@@ -94,7 +97,7 @@ export default function GroupsSettings({ account }: Props) {
               To prevent losing access, ensure you are part of this group.
             </div>
           ),
-          cancelText: "Cancel",
+          cancelText: t("Cancel"),
           type: "default",
         })
       : true;
@@ -102,8 +105,8 @@ export default function GroupsSettings({ account }: Props) {
     if (!choice) return;
 
     notify({
-      title: "Group Settings",
-      description: "Group settings were updated successfully.",
+      title: t("Group Settings"),
+      description: t("Group settings were updated successfully."),
       promise: saveRequest
         .put({
           id: account.id,
@@ -126,7 +129,7 @@ export default function GroupsSettings({ account }: Props) {
             jwtGroupSync,
           ]);
         }),
-      loadingMessage: "Updating group settings...",
+      loadingMessage: t("Updating group settings..."),
     });
   };
 
@@ -134,14 +137,14 @@ export default function GroupsSettings({ account }: Props) {
     <Tabs.Content value={"groups"} className={"w-full"}>
       <div className={"p-default py-6 max-w-xl"}>
         <div className={"flex items-start justify-between -mt-1"}>
-          <h1>User Groups</h1>
+          <h1>{t("User Groups")}</h1>
           <Button
             variant={"primary"}
             disabled={!hasChanges}
             onClick={saveChanges}
             data-testid="save-groups-settings"
           >
-            Save Changes
+            {t("Save Changes")}
           </Button>
         </div>
 
@@ -153,12 +156,12 @@ export default function GroupsSettings({ account }: Props) {
             label={
               <>
                 <FolderInput size={15} />
-                Enable user group propagation
+                {t("Enable user group propagation")}
               </>
             }
-            helpText={
-              "Allow group propagation from user's auto-groups to peers, sharing membership information."
-            }
+            helpText={t(
+              "Allow group propagation from user's auto-groups to peers, sharing membership information.",
+            )}
             disabled={!permission.settings.update}
           />
           {(!isNetBirdCloud() || isLocalDev()) && (
@@ -168,12 +171,12 @@ export default function GroupsSettings({ account }: Props) {
               label={
                 <>
                   <FolderSync size={15} />
-                  Enable JWT group sync
+                  {t("Enable JWT group sync")}
                 </>
               }
-              helpText={
-                "Extract & sync groups from JWT claims with user's auto-groups, auto-creating groups from tokens."
-              }
+              helpText={t(
+                "Extract & sync groups from JWT claims with user's auto-groups, auto-creating groups from tokens.",
+              )}
               disabled={!permission.settings.update}
             />
           )}
@@ -196,7 +199,7 @@ export default function GroupsSettings({ account }: Props) {
                     )}
                   >
                     <div>
-                      <Label>JWT claim</Label>
+                      <Label>{t("JWT claim")}</Label>
                       <HelpText>
                         Specify the JWT claim for extracting group names, e.g.,
                         roles or groups, to add to account groups (this claim
@@ -219,7 +222,7 @@ export default function GroupsSettings({ account }: Props) {
                       />
                     </div>
                     <div>
-                      <Label>JWT allow groups</Label>
+                      <Label>{t("JWT allow groups")}</Label>
                       <HelpText>
                         Limit access to NetBird for the specified group names,
                         e.g., NetBird users. To use the groups, you need to
@@ -264,7 +267,7 @@ export default function GroupsSettings({ account }: Props) {
                               className={"text-nb-gray-300"}
                             />
                           }
-                          placeholder={"Add a group and press Enter"}
+                          placeholder={t("Add a group and press Enter")}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();

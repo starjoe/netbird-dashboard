@@ -21,6 +21,7 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Account } from "@/interfaces/Account";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;
@@ -37,6 +38,7 @@ export default function NetworkSettingsTab({ account }: Readonly<Props>) {
 }
 
 function NetworkSettingsTabContent({ account }: Readonly<Props>) {
+  const { t } = useLocale();
   const { permission } = usePermissions();
 
   const { mutate } = useSWRConfig();
@@ -65,10 +67,12 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
 
   const toggleNetworkDNSSetting = async (toggle: boolean) => {
     notify({
-      title: "Routing Peer DNS Resolution",
-      description: `Routing Peer DNS Resolution successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: t("Routing Peer DNS Resolution"),
+      description: t(
+        toggle
+          ? "Routing Peer DNS Resolution successfully enabled."
+          : "Routing Peer DNS Resolution successfully disabled.",
+      ),
       promise: saveRequest
         .put({
           id: account.id,
@@ -81,7 +85,7 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
           setRoutingPeerDNSSetting(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating routing peer DNS resolution setting...",
+      loadingMessage: t("Updating routing peer DNS resolution setting..."),
     });
   };
 
@@ -122,8 +126,8 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
     }
 
     notify({
-      title: "Network Settings",
-      description: `Network settings successfully updated.`,
+      title: t("Network Settings"),
+      description: t("Network settings successfully updated."),
       promise: saveRequest
         .put({
           id: account.id,
@@ -138,7 +142,7 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
             ipv6GroupNames,
           ]);
         }),
-      loadingMessage: "Updating network settings...",
+      loadingMessage: t("Updating network settings..."),
     });
   };
 
@@ -150,14 +154,16 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
       preventLeadingAndTrailingDots: true,
     });
     if (!valid) {
-      return "Please enter a valid domain, e.g. internal, company.internal or intra.example.com";
+      return t(
+        "Please enter a valid domain, e.g. internal, company.internal or intra.example.com",
+      );
     }
-  }, [customDNSDomain]);
+  }, [customDNSDomain, t]);
 
   const networkRangeError = useMemo(() => {
     if (networkRange == "") {
       if (account.settings.network_range) {
-        return "Network range cannot be empty";
+        return t("Network range cannot be empty");
       }
       return "";
     }
@@ -165,30 +171,34 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
     try {
       const validCIDR = isValidCIDR(networkRange);
       if (!validCIDR) {
-        return "Please enter a valid IPv4 CIDR range, e.g. 100.64.0.0/16 or 192.168.1.0/24";
+        return t(
+          "Please enter a valid IPv4 CIDR range, e.g. 100.64.0.0/16 or 192.168.1.0/24",
+        );
       }
     } catch (error) {
-      return "Please enter a valid IPv4 CIDR range, e.g. 100.64.0.0/16 or 192.168.1.0/24";
+      return t(
+        "Please enter a valid IPv4 CIDR range, e.g. 100.64.0.0/16 or 192.168.1.0/24",
+      );
     }
-  }, [networkRange, account.settings.network_range]);
+  }, [networkRange, account.settings.network_range, t]);
 
   const networkRangeV6Error = useMemo(() => {
     if (networkRangeV6 == "") return "";
     if (!networkRangeV6.includes(":") || !isValidCIDR(networkRangeV6)) {
-      return "Please enter a valid IPv6 CIDR range, e.g. fd00:1234::/64";
+      return t("Please enter a valid IPv6 CIDR range, e.g. fd00:1234::/64");
     }
     const prefixLen = parseInt(networkRangeV6.split("/")[1], 10);
     if (prefixLen < 48 || prefixLen > 112) {
-      return "Prefix length must be between /48 and /112";
+      return t("Prefix length must be between /48 and /112");
     }
-  }, [networkRangeV6]);
+  }, [networkRangeV6, t]);
 
   return (
     <Tabs.Content value={"networks"}>
       <div className={"p-default py-6 max-w-2xl"}>
         <div className={"flex items-start justify-between -mt-1"}>
           <div>
-            <h1>Networks</h1>
+            <h1>{t("Networks")}</h1>
           </div>
           <Button
             variant={"primary"}
@@ -202,7 +212,7 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
             onClick={saveChanges}
             data-testid="save-network-settings"
           >
-            Save Changes
+            {t("Save Changes")}
           </Button>
         </div>
 
@@ -214,10 +224,11 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
               }
             >
               <div className={"min-w-[330px]"}>
-                <Label>DNS Domain</Label>
+                <Label>{t("DNS Domain")}</Label>
                 <HelpText>
-                  Specify a custom peer DNS domain for your network. This should
-                  not point to a valid domain to avoid overriding DNS results.
+                  {t(
+                    "Specify a custom peer DNS domain for your network. This should not point to a valid domain to avoid overriding DNS results.",
+                  )}
                 </HelpText>
               </div>
               <div className={"w-full"}>
@@ -244,15 +255,16 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
               }
             >
               <div className={"min-w-[330px]"}>
-                <Label>Network Range</Label>
+                <Label>{t("Network Range")}</Label>
                 <HelpText>
-                  Specify a custom IPv4 range for your network in CIDR format.
-                  All peer IPs will be re-allocated when changed.
+                  {t(
+                    "Specify a custom IPv4 range for your network in CIDR format. All peer IPs will be re-allocated when changed.",
+                  )}
                 </HelpText>
               </div>
               <div className={"w-full"}>
                 <Input
-                  placeholder={"e.g. 100.64.0.0/16"}
+                  placeholder={t("e.g. 100.64.0.0/16")}
                   errorTooltip={true}
                   errorTooltipPosition={"top"}
                   error={networkRangeError}
@@ -272,15 +284,16 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
               }
             >
               <div className={"min-w-[330px]"}>
-                <Label>IPv6 Network Range</Label>
+                <Label>{t("IPv6 Network Range")}</Label>
                 <HelpText>
-                  Specify a custom IPv6 range for your network in CIDR format.
-                  All peer IPv6 addresses will be re-allocated when changed.
+                  {t(
+                    "Specify a custom IPv6 range for your network in CIDR format. All peer IPv6 addresses will be re-allocated when changed.",
+                  )}
                 </HelpText>
               </div>
               <div className={"w-full"}>
                 <Input
-                  placeholder={"e.g. fd00:1234:5678::/64"}
+                  placeholder={t("e.g. fd00:1234:5678::/64")}
                   errorTooltip={true}
                   errorTooltipPosition={"top"}
                   error={networkRangeV6Error}
@@ -294,16 +307,16 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
           </div>
 
           <div>
-            <Label>IPv6 Enabled Groups</Label>
+            <Label>{t("IPv6 Enabled Groups")}</Label>
             <HelpText>
-              Peers in the selected groups will receive IPv6 overlay addresses
-              (dual-stack). Remove all groups to disable IPv6. Changes apply on
-              save and will restart affected clients.
+              {t(
+                "Peers in the selected groups will receive IPv6 overlay addresses (dual-stack). Remove all groups to disable IPv6. Changes apply on save and will restart affected clients.",
+              )}
             </HelpText>
             <PeerGroupSelector
               values={ipv6EnabledGroups}
               onChange={setIpv6EnabledGroups}
-              placeholder="Select groups to enable IPv6..."
+              placeholder={t("Select groups to enable IPv6...")}
               showResourceCounter={false}
               disabled={!permission.settings.update}
               data-testid="ipv6-enabled-groups-selector"
@@ -319,14 +332,14 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
             label={
               <>
                 <GlobeIcon size={15} />
-                Enable Routing Peer DNS Resolution
+                {t("Enable Routing Peer DNS Resolution")}
               </>
             }
             helpText={
               <>
-                Resolves DNS for routed domains on the routing peer instead of
-                on the client. Requires NetBird client v0.35 or higher. Changes
-                will only take effect after restarting the clients.{" "}
+                {t(
+                  "Resolves DNS for routed domains on the routing peer instead of on the client. Requires NetBird client v0.35 or higher. Changes will only take effect after restarting the clients.",
+                )}{" "}
                 <InlineLink
                   href={
                     "https://docs.netbird.io/how-to/accessing-entire-domains-within-networks#enabling-dns-wildcard-routing"
@@ -334,7 +347,7 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
                   target={"_blank"}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  Learn more
+                  {t("Learn more")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </>

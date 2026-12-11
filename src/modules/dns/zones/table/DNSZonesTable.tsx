@@ -40,6 +40,7 @@ import { DNSZonesSearchDomainCell } from "@/modules/dns/zones/table/DNSZonesSear
 import { Group } from "@/interfaces/Group";
 import DNSZoneIcon from "@/assets/icons/DNSZoneIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useLocale } from "@/i18n/locale";
 
 export const DNSZonesColumns: ColumnDef<DNSZone>[] = [
   {
@@ -71,7 +72,7 @@ export const DNSZonesColumns: ColumnDef<DNSZone>[] = [
   {
     id: "group_names_filter",
     accessorFn: (row) =>
-      ((row as DNSZone & { _group_names?: string[] })._group_names) ?? [],
+      (row as DNSZone & { _group_names?: string[] })._group_names ?? [],
     filterFn: "arrIncludesSome",
   },
   {
@@ -116,6 +117,8 @@ export default function DNSZonesTable({
   isGroupPage = false,
   distributionGroups,
 }: Props) {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const { groups } = useGroups();
@@ -163,18 +166,22 @@ export default function DNSZonesTable({
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Inactive", dotClass: "bg-nb-gray-700" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: translate("Active"), dotClass: "bg-green-500" },
+      {
+        value: false,
+        label: translate("Inactive"),
+        dotClass: "bg-nb-gray-700",
+      },
     ],
-    [],
+    [translate],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "enabled",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -188,7 +195,7 @@ export default function DNSZonesTable({
       },
       {
         id: "group_names_filter",
-        label: "Groups",
+        label: translate("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -200,14 +207,14 @@ export default function DNSZonesTable({
         formatChip: (v) => formatGroupsChip(v as string[] | undefined),
       },
     ],
-    [statusOptions, tableGroups],
+    [translate, statusOptions, tableGroups],
   );
 
   return (
     <DataTable
       headingTarget={headingTarget}
       isLoading={isLoading}
-      text={"DNS Zones"}
+      text={translate("DNS Zones")}
       sorting={sorting}
       setSorting={setSorting}
       columns={DNSZonesColumns}
@@ -222,7 +229,7 @@ export default function DNSZonesTable({
       keepStateInLocalStorage={!isGroupPage}
       initialPageSize={25}
       showResetFilterButton={false}
-      searchPlaceholder={"Search by domain, ip, content or group..."}
+      searchPlaceholder={translate("Search by domain, ip, content or group...")}
       aboveTable={(table) => (
         <TableFilterChips table={table} filters={filterDefs} />
       )}
@@ -247,10 +254,10 @@ export default function DNSZonesTable({
             icon={<DNSZoneIcon className={"fill-nb-gray-200"} size={24} />}
             className={"py-4"}
             contentClassName={"max-w-lg"}
-            title={"This group is not used within any zones yet"}
-            description={
-              "Assign this group as a distribution group in your zones to see them listed here."
-            }
+            title={translate("This group is not used within any zones yet")}
+            description={translate(
+              "Assign this group as a distribution group in your zones to see them listed here.",
+            )}
           >
             <div className={"gap-x-4 flex items-center justify-center mt-4"}>
               <AddZoneButton distributionGroups={distributionGroups} />
@@ -265,10 +272,10 @@ export default function DNSZonesTable({
                 size={"large"}
               />
             }
-            title={"Create New Zone"}
-            description={
-              "It looks like you don't have any zones. Control domain name resolution for your network by adding a zone."
-            }
+            title={translate("Create New Zone")}
+            description={translate(
+              "It looks like you don't have any zones. Control domain name resolution for your network by adding a zone.",
+            )}
             button={
               <div className={"gap-x-4 flex items-center justify-center"}>
                 <AddZoneButton distributionGroups={distributionGroups} />
@@ -276,9 +283,9 @@ export default function DNSZonesTable({
             }
             learnMore={
               <>
-                Learn more about
+                {translate("Learn more about")}
                 <InlineLink href={DNS_ZONE_DOCS_LINK} target={"_blank"}>
-                  DNS Zones
+                  {translate("DNS Zones")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </>
@@ -329,6 +336,8 @@ type AddZoneButtonProps = {
 };
 
 const AddZoneButton = ({ distributionGroups }: AddZoneButtonProps) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { openZoneModal } = useDNSZones();
 
@@ -341,7 +350,7 @@ const AddZoneButton = ({ distributionGroups }: AddZoneButtonProps) => {
       data-testid="add-dns-zone"
     >
       <PlusCircle size={16} />
-      Add Zone
+      {t("Add Zone")}
     </Button>
   );
 };

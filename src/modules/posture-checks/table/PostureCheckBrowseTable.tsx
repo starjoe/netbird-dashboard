@@ -14,12 +14,15 @@ import { useSWRConfig } from "swr";
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckChecksCell } from "@/modules/posture-checks/table/cells/PostureCheckChecksCell";
 import { PostureCheckNameCell } from "@/modules/posture-checks/table/cells/PostureCheckNameCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   onAdd: (checks: PostureCheck[]) => void;
 };
 
 export default function PostureCheckBrowseTable({ onAdd }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { data: postureChecks, isLoading } =
     useFetchApi<PostureCheck[]>("/posture-checks");
   const { mutate } = useSWRConfig();
@@ -42,7 +45,7 @@ export default function PostureCheckBrowseTable({ onAdd }: Readonly<Props>) {
         setRowSelection={setSelectedRows}
         isLoading={isLoading}
         keepStateInLocalStorage={false}
-        text={"Posture Check"}
+        text={t("Posture Check")}
         sorting={sorting}
         wrapperClassName={""}
         setSorting={setSorting}
@@ -54,7 +57,7 @@ export default function PostureCheckBrowseTable({ onAdd }: Readonly<Props>) {
         tableClassName={"mt-6 !border-0"}
         rowClassName={"!border-b-0 px-10"}
         data={postureChecks}
-        searchPlaceholder={"Search by name and description..."}
+        searchPlaceholder={t("Search by name and description...")}
         onRowClick={(row) => row.toggleSelected()}
         rightSide={(table) => (
           <>

@@ -9,6 +9,7 @@ import { trim, uniqBy } from "lodash";
 import { SearchIcon } from "lucide-react";
 import * as React from "react";
 import { useMemo, useRef } from "react";
+import { useLocale } from "@/i18n/locale";
 import { ActivityEvent } from "@/interfaces/ActivityEvent";
 import ActivityTypeIcon from "@/modules/activity/ActivityTypeIcon";
 
@@ -34,6 +35,7 @@ export function ActivityTypePicker({
   onChange,
   events,
 }: Readonly<Props>) {
+  const { t } = useLocale();
   const searchRef = useRef<HTMLInputElement>(null);
   const selected = value ?? [];
 
@@ -80,7 +82,7 @@ export function ActivityTypePicker({
               "dark:placeholder:text-nb-gray-400 font-light placeholder:text-neutral-500 pl-9",
             )}
             ref={searchRef}
-            placeholder={"Search event..."}
+            placeholder={t("Search event...")}
           />
           <div
             className={
@@ -104,7 +106,7 @@ export function ActivityTypePicker({
                     "!text-nb-gray-400 text-xs uppercase font-medium tracking-wider pb-1 pl-2"
                   }
                 >
-                  {group}
+                  {t(group)}
                 </p>
                 <div className={"grid grid-cols-1 pl-1 gap-0.5"}>
                   {grouped[group].map((event) => {
@@ -113,7 +115,7 @@ export function ActivityTypePicker({
                     return (
                       <CommandItem
                         key={code}
-                        value={`${code} ${event.activity ?? ""}`}
+                        value={`${code} ${event.activity} ${t(event.activity)}`}
                         className={"p-1"}
                         onSelect={() => {
                           toggle(code);
@@ -132,7 +134,7 @@ export function ActivityTypePicker({
                             }
                           >
                             <ActivityTypeIcon code={code} size={14} />
-                            {event.activity}
+                            {t(event.activity)}
                           </div>
                         </div>
                       </CommandItem>

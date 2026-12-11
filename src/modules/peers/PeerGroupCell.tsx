@@ -5,8 +5,11 @@ import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import GroupsRow from "@/modules/common-table-rows/GroupsRow";
+import { useLocale } from "@/i18n/locale";
 
 export default function PeerGroupCell() {
+  const { t } = useLocale();
+
   const { peer, peerGroups } = usePeer();
   const [modal, setModal] = useState(false);
   const { mutate } = useSWRConfig();
@@ -38,7 +41,7 @@ export default function PeerGroupCell() {
 
   return (
     <GroupsRow
-      label={"Assigned Groups"}
+      label={t("Assigned Groups")}
       description={"Use groups to control what this peer can access"}
       groups={groupIDs || []}
       hideAllGroup={true}

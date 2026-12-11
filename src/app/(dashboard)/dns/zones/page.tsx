@@ -12,12 +12,15 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { DNS_ZONE_DOCS_LINK, DNSZone } from "@/interfaces/DNS";
 import PageContainer from "@/layouts/PageContainer";
 import { DNSZonesProvider } from "@/modules/dns/zones/DNSZonesProvider";
+import { useLocale } from "@/i18n/locale";
 
 const DNSZonesTable = lazy(
   () => import("@/modules/dns/zones/table/DNSZonesTable"),
 );
 
 export default function DNSZonePage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { data: zones, isLoading } = useFetchApi<DNSZone[]>("/dns/zones");
@@ -28,11 +31,13 @@ export default function DNSZonePage() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Zones</h1>
+        <h1 ref={headingRef}>{t("Zones")}</h1>
         <Paragraph>
-          Manage DNS zones to control domain name resolution for your network.{" "}
+          {t(
+            "Manage DNS zones to control domain name resolution for your network.",
+          )}{" "}
           <InlineLink href={DNS_ZONE_DOCS_LINK} target={"_blank"}>
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

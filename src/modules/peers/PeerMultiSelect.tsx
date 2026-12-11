@@ -28,14 +28,12 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePeers } from "@/contexts/PeersProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import {
-  useBypass,
-  useBypassedPeers,
-} from "@/cloud/edr/useBypass";
+import { useBypass, useBypassedPeers } from "@/cloud/edr/useBypass";
 import { Group, GroupPeer } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   selectedPeers?: RowSelectionState;
@@ -58,6 +56,8 @@ const PeerGroupMassAssignmentContent = ({
   selectedPeers = {},
   onCanceled,
 }: Props) => {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
   const { permission } = usePermissions();
@@ -99,7 +99,7 @@ const PeerGroupMassAssignmentContent = ({
         title: `Overwrite existing groups?`,
         description: `Are you sure you want to overwrite the existing groups of your ${peerCount} selected peer(s)? This action cannot be undone.`,
         confirmText: "Overwrite",
-        cancelText: "Cancel",
+        cancelText: translate("Cancel"),
         type: "warning",
       });
       if (!choice) return;
@@ -223,8 +223,8 @@ const PeerGroupMassAssignmentContent = ({
     const choice = await confirm({
       title: `Delete '${peerCount}' ${peerCount > 1 ? "peers" : "peer"}?`,
       description: `Are you sure you want to delete these peers? This action cannot be undone.`,
-      confirmText: "Delete All",
-      cancelText: "Cancel",
+      confirmText: translate("Delete All"),
+      cancelText: translate("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -268,17 +268,19 @@ const PeerGroupMassAssignmentContent = ({
     if (peersNeedingBypass.length === 0) return;
 
     const choice = await confirm({
-      title: `Bypass compliance for ${peersNeedingBypass.length} ${peersNeedingBypass.length > 1 ? "peers" : "peer"}?`,
+      title: `Bypass compliance for ${peersNeedingBypass.length} ${
+        peersNeedingBypass.length > 1 ? "peers" : "peer"
+      }?`,
       description:
         "This will override compliance checks and grant network access to these peers. The bypass will be automatically removed if devices become compliant.",
-      confirmText: "Bypass Compliance",
-      cancelText: "Cancel",
+      confirmText: translate("Bypass Compliance"),
+      cancelText: translate("Cancel"),
       type: "warning",
     });
     if (!choice) return;
 
     notify({
-      title: "Bypass Compliance",
+      title: translate("Bypass Compliance"),
       description: "Compliance was successfully bypassed for selected peers",
       promise: Promise.all(
         peersNeedingBypass.map((id) => bypassCompliance(id)),
@@ -294,11 +296,13 @@ const PeerGroupMassAssignmentContent = ({
     if (bypassedSelectedPeers.length === 0) return;
 
     const choice = await confirm({
-      title: `Revoke compliance bypass for ${bypassedSelectedPeers.length} ${bypassedSelectedPeers.length > 1 ? "peers" : "peer"}?`,
+      title: `Revoke compliance bypass for ${bypassedSelectedPeers.length} ${
+        bypassedSelectedPeers.length > 1 ? "peers" : "peer"
+      }?`,
       description:
         "These peers will return to normal compliance validation. If they are non-compliant, they will lose network access.",
-      confirmText: "Revoke",
-      cancelText: "Cancel",
+      confirmText: translate("Revoke"),
+      cancelText: translate("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -447,10 +451,12 @@ const PeerGroupMassAssignmentContent = ({
                 <div className={"flex gap-2 items-center"}>
                   <MonitorSmartphoneIcon size={16} className={""} />
                   <span>
-                    <span className={"font-medium text-nb-gray-100 dark:text-white"}>
+                    <span
+                      className={"font-medium text-nb-gray-100 dark:text-white"}
+                    >
                       {peerCount}
                     </span>{" "}
-                    Peer(s) selected
+                    {translate("Peer(s) selected")}
                   </span>
                 </div>
                 <div className={"flex gap-2 items-center"}>
@@ -480,8 +486,7 @@ const PeerGroupMassAssignmentContent = ({
                           <FullTooltip
                             content={
                               <span className={"text-xs"}>
-                                Bypass Compliance ({peersNeedingBypass.length}
-                                )
+                                Bypass Compliance ({peersNeedingBypass.length})
                               </span>
                             }
                           >
@@ -518,7 +523,11 @@ const PeerGroupMassAssignmentContent = ({
                           </FullTooltip>
                         )}
                       <FullTooltip
-                        content={<span className={"text-xs"}>Delete All</span>}
+                        content={
+                          <span className={"text-xs"}>
+                            {translate("Delete All")}
+                          </span>
+                        }
                       >
                         <Button
                           variant={"danger-outline"}
@@ -531,7 +540,11 @@ const PeerGroupMassAssignmentContent = ({
                         </Button>
                       </FullTooltip>
                       <FullTooltip
-                        content={<span className={"text-xs"}>Cancel</span>}
+                        content={
+                          <span className={"text-xs"}>
+                            {translate("Cancel")}
+                          </span>
+                        }
                       >
                         <Button
                           onClick={onCanceled}
@@ -551,7 +564,7 @@ const PeerGroupMassAssignmentContent = ({
                         className={"!h-9 !px-3.5"}
                         onClick={onCanceled}
                       >
-                        Cancel
+                        {translate("Cancel")}
                       </Button>
                       <Button
                         size={"xs"}
@@ -569,7 +582,8 @@ const PeerGroupMassAssignmentContent = ({
                         ) : (
                           <CirclePlus size={14} />
                         )}
-                        {replaceAllGroups ? "Overwrite" : "Add"} Groups
+                        {replaceAllGroups ? "Overwrite" : translate("Add")}{" "}
+                        {translate("Groups")}
                       </Button>
                     </>
                   )}

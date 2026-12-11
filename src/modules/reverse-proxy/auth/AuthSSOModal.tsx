@@ -8,6 +8,7 @@ import { Group } from "@/interfaces/Group";
 import { useUsers } from "@/contexts/UsersProvider";
 import Badge from "@components/Badge";
 import { CircleUser } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -26,6 +27,8 @@ export default function AuthSSOModal({
   onSave,
   onRemove,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { users } = useUsers();
   const [groups, setGroups] = useState<Group[]>(currentGroups);
   const isEditing = isEnabled;
@@ -70,15 +73,19 @@ export default function AuthSSOModal({
           <div className="flex gap-3 w-full justify-between mt-6">
             {isEditing ? (
               <>
-                <Button variant="danger-text" data-testid="remove-sso" onClick={handleRemove}>
-                  Remove
+                <Button
+                  variant="danger-text"
+                  data-testid="remove-sso"
+                  onClick={handleRemove}
+                >
+                  {t("Remove")}
                 </Button>
                 <div className="flex gap-3">
                   <ModalClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary">{t("Cancel")}</Button>
                   </ModalClose>
                   <Button variant="primary" onClick={handleSave}>
-                    Save
+                    {t("Save")}
                   </Button>
                 </div>
               </>
@@ -87,7 +94,7 @@ export default function AuthSSOModal({
                 <div />
                 <div className="flex gap-3">
                   <ModalClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary">{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant="primary"

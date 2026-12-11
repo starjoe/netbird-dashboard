@@ -8,6 +8,7 @@ import * as React from "react";
 import { useMemo } from "react";
 import { User } from "@/interfaces/User";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   users: User[];
@@ -24,6 +25,8 @@ export const HorizontalUsersStack = ({
   side = "top",
   isAllGroup = false,
 }: Props) => {
+  const { t } = useLocale();
+
   let usersToDisplay = orderBy(users?.slice(0, max) || [], ["name"]);
 
   const userCountText = useMemo(() => {
@@ -59,7 +62,7 @@ export const HorizontalUsersStack = ({
                     <TextWithTooltip
                       text={
                         user?.email === "NetBird"
-                          ? "System"
+                          ? t("System")
                           : user?.name || user?.id
                       }
                       maxChars={500}

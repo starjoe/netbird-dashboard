@@ -8,6 +8,7 @@ import { DNSRecord, DNSZone } from "@/interfaces/DNS";
 import { Group } from "@/interfaces/Group";
 import DNSRecordModal from "@/modules/dns/zones/DNSRecordModal";
 import DNSZoneModal from "@/modules/dns/zones/DNSZoneModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;
@@ -31,6 +32,8 @@ const DNSZonesContext = React.createContext(
 );
 
 export const DNSZonesProvider = ({ children }: Props) => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const zoneRequest = useApiCall<DNSZone>("/dns/zones", true);
   const recordRequest = useApiCall<DNSRecord>("/dns/zones", true);
@@ -49,10 +52,10 @@ export const DNSZonesProvider = ({ children }: Props) => {
     });
 
     notify({
-      title: `DNS Zone '${zone.domain}'`,
-      description: `DNS Zone was added successfully.`,
+      title: t("DNS Zone '{value}'", { value: zone.domain }),
+      description: t("DNS Zone was added successfully."),
       promise: promise,
-      loadingMessage: "Adding DNS Zone...",
+      loadingMessage: t("Adding DNS Zone..."),
     });
 
     return promise;
@@ -66,10 +69,10 @@ export const DNSZonesProvider = ({ children }: Props) => {
     });
 
     notify({
-      title: `DNS Zone '${zone.domain}'`,
-      description: `DNS Zone was updated successfully.`,
+      title: t("DNS Zone '{value}'", { value: zone.domain }),
+      description: t("DNS Zone was updated successfully."),
       promise: promise,
-      loadingMessage: "Updating DNS Zone...",
+      loadingMessage: t("Updating DNS Zone..."),
     });
 
     return promise;
@@ -79,11 +82,12 @@ export const DNSZonesProvider = ({ children }: Props) => {
     if (!zone?.id) return Promise.reject("Can not delete DNS Zone without ID");
 
     const choice = await confirm({
-      title: `Delete zone '${zone.domain}'?`,
-      description:
+      title: t("Delete zone '{value}'?", { value: zone.domain }),
+      description: t(
         "Are you sure you want to delete this zone? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
       maxWidthClass: "max-w-md",
     });
@@ -95,10 +99,10 @@ export const DNSZonesProvider = ({ children }: Props) => {
     });
 
     notify({
-      title: `DNS Zone '${zone.domain}'`,
-      description: `DNS Zone was deleted successfully.`,
+      title: t("DNS Zone '{value}'", { value: zone.domain }),
+      description: t("DNS Zone was deleted successfully."),
       promise: promise,
-      loadingMessage: "Deleting DNS Zone...",
+      loadingMessage: t("Deleting DNS Zone..."),
     });
 
     return promise;
@@ -118,10 +122,13 @@ export const DNSZonesProvider = ({ children }: Props) => {
       });
 
     notify({
-      title: `${record.type} Record '${record.name}'`,
-      description: `DNS Record was added successfully.`,
+      title: t("{value} Record '{value1}'", {
+        value: record.type,
+        value1: record.name,
+      }),
+      description: t("DNS Record was added successfully."),
       promise: promise,
-      loadingMessage: "Adding DNS Record...",
+      loadingMessage: t("Adding DNS Record..."),
     });
 
     return promise;
@@ -143,10 +150,13 @@ export const DNSZonesProvider = ({ children }: Props) => {
       });
 
     notify({
-      title: `${record.type} Record '${record.name}'`,
-      description: `DNS Record was updated successfully.`,
+      title: t("{value} Record '{value1}'", {
+        value: record.type,
+        value1: record.name,
+      }),
+      description: t("DNS Record was updated successfully."),
       promise: promise,
-      loadingMessage: "Updating DNS Record...",
+      loadingMessage: t("Updating DNS Record..."),
     });
 
     return promise;
@@ -162,11 +172,12 @@ export const DNSZonesProvider = ({ children }: Props) => {
       return Promise.reject("Can not delete DNS Record without ID");
 
     const choice = await confirm({
-      title: `Delete record '${record.name}'?`,
-      description:
+      title: t("Delete record '{value}'?", { value: record.name }),
+      description: t(
         "Are you sure you want to delete this record? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
       maxWidthClass: "max-w-md",
     });
@@ -180,10 +191,13 @@ export const DNSZonesProvider = ({ children }: Props) => {
       });
 
     notify({
-      title: `${record.type} Record '${record.name}'`,
-      description: `DNS Record was deleted successfully.`,
+      title: t("{value} Record '{value1}'", {
+        value: record.type,
+        value1: record.name,
+      }),
+      description: t("DNS Record was deleted successfully."),
       promise: promise,
-      loadingMessage: "Deleting DNS Record...",
+      loadingMessage: t("Deleting DNS Record..."),
     });
 
     return promise;
@@ -203,11 +217,12 @@ export const DNSZonesProvider = ({ children }: Props) => {
 
   const askForRecord = async (zone: DNSZone) => {
     const choice = await confirm({
-      title: `Add new record to '${zone.name}'?`,
-      description:
+      title: t("Add new record to '{value}'?", { value: zone.name }),
+      description: t(
         "Add either an A, AAAA or a CNAME record to control domain name resolution for your network.",
-      confirmText: "Add Record",
-      cancelText: "Later",
+      ),
+      confirmText: t("Add Record"),
+      cancelText: t("Later"),
       type: "default",
       maxWidthClass: "max-w-md",
     });

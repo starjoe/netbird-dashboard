@@ -43,6 +43,7 @@ import GroupedRouteTypeCell from "@/modules/route-group/GroupedRouteTypeCell";
 import { RouteAddRoutingPeerProvider } from "@/modules/routes/RouteAddRoutingPeerProvider";
 import RouteModal from "@/modules/routes/RouteModal";
 import RouteTable from "@/modules/routes/RouteTable";
+import { useLocale } from "@/i18n/locale";
 
 export const GroupedRouteTableColumns: ColumnDef<GroupedRoute>[] = [
   {
@@ -148,6 +149,8 @@ export default function NetworkRoutesTable({
   isGroupPage = false,
   distributionGroups,
 }: Props) {
+  const { t: translate } = useLocale();
+
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const path = usePathname();
@@ -176,11 +179,15 @@ export default function NetworkRoutesTable({
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Enabled", dotClass: "bg-green-500" },
-      { value: false, label: "Disabled", dotClass: "bg-nb-gray-700" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: translate("Enabled"), dotClass: "bg-green-500" },
+      {
+        value: false,
+        label: translate("Disabled"),
+        dotClass: "bg-nb-gray-700",
+      },
     ],
-    [],
+    [translate],
   );
 
   const tableGroups = useMemo(() => {
@@ -200,7 +207,7 @@ export default function NetworkRoutesTable({
     () => [
       {
         id: "enabled",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -214,7 +221,7 @@ export default function NetworkRoutesTable({
       },
       {
         id: "group_names_filter",
-        label: "Groups",
+        label: translate("Groups"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -226,7 +233,7 @@ export default function NetworkRoutesTable({
         formatChip: (v) => formatGroupsChip(v as string[] | undefined),
       },
     ],
-    [statusOptions, tableGroups],
+    [translate, statusOptions, tableGroups],
   );
 
   return (
@@ -239,7 +246,7 @@ export default function NetworkRoutesTable({
       <DataTable
         headingTarget={headingTarget}
         isLoading={isLoading}
-        text={"Network Routes"}
+        text={translate("Network Routes")}
         sorting={sorting}
         setSorting={setSorting}
         columns={GroupedRouteTableColumns}
@@ -253,7 +260,9 @@ export default function NetworkRoutesTable({
         keepStateInLocalStorage={!isGroupPage}
         initialPageSize={25}
         showResetFilterButton={false}
-        searchPlaceholder={"Search by network, range, name or groups..."}
+        searchPlaceholder={translate(
+          "Search by network, range, name or groups...",
+        )}
         aboveTable={(table) => (
           <TableFilterChips table={table} filters={filterDefs} />
         )}
@@ -282,7 +291,9 @@ export default function NetworkRoutesTable({
                 <NetworkRoutesIcon className={"fill-nb-gray-200"} size={20} />
               }
               className={"py-4"}
-              title={"This group is not used within any network routes yet"}
+              title={translate(
+                "This group is not used within any network routes yet",
+              )}
               description={
                 "Assign this group when creating a new route to see them listed here."
               }
@@ -296,7 +307,7 @@ export default function NetworkRoutesTable({
                   disabled={!permission.routes.create}
                 >
                   <PlusCircle size={16} />
-                  Add Route
+                  {translate("Add Route")}
                 </Button>
               </div>
             </NoResults>
@@ -314,10 +325,10 @@ export default function NetworkRoutesTable({
                   size={"large"}
                 />
               }
-              title={"Create New Route"}
-              description={
-                "It looks like you don't have any routes. Access LANs and VPC by adding a network route."
-              }
+              title={translate("Create New Route")}
+              description={translate(
+                "It looks like you don't have any routes. Access LANs and VPC by adding a network route.",
+              )}
               button={
                 <div className={"gap-x-4 flex items-center justify-center"}>
                   <AddExitNodeButton distributionGroups={distributionGroups} />
@@ -329,20 +340,20 @@ export default function NetworkRoutesTable({
                     data-testid="open-add-route"
                   >
                     <PlusCircle size={16} />
-                    Add Route
+                    {translate("Add Route")}
                   </Button>
                 </div>
               }
               learnMore={
                 <>
-                  Learn more about
+                  {translate("Learn more about")}
                   <InlineLink
                     href={
                       "https://docs.netbird.io/how-to/routing-traffic-to-private-networks"
                     }
                     target={"_blank"}
                   >
-                    Network Routes
+                    {translate("Network Routes")}
                     <ExternalLinkIcon size={12} />
                   </InlineLink>
                 </>
@@ -363,7 +374,7 @@ export default function NetworkRoutesTable({
                   data-testid="open-add-route"
                 >
                   <PlusCircle size={16} />
-                  Add Route
+                  {translate("Add Route")}
                 </Button>
               </div>
             )}

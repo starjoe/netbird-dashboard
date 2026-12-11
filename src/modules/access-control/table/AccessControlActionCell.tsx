@@ -14,16 +14,23 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { usePolicies } from "@/contexts/PoliciesProvider";
 import { Policy } from "@/interfaces/Policy";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policy: Policy;
 };
 
 export default function AccessControlActionCell({ policy }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const { permission } = usePermissions();
-  const { deletePolicy, updatePolicy, serializeRules, openDuplicatePolicyModal } =
-    usePolicies();
+  const {
+    deletePolicy,
+    updatePolicy,
+    serializeRules,
+    openDuplicatePolicyModal,
+  } = usePolicies();
   const [open, setOpen] = useState(false);
 
   const canCreate = permission.policies.create;
@@ -34,7 +41,10 @@ export default function AccessControlActionCell({ policy }: Readonly<Props>) {
     const nextEnabled = !policy.enabled;
     updatePolicy(
       policy,
-      { enabled: nextEnabled, rules: serializeRules(policy.rules, nextEnabled) },
+      {
+        enabled: nextEnabled,
+        rules: serializeRules(policy.rules, nextEnabled),
+      },
       () => {
         mutate("/policies");
       },
@@ -46,11 +56,12 @@ export default function AccessControlActionCell({ policy }: Readonly<Props>) {
 
   const handleDelete = async () => {
     const choice = await confirm({
-      title: `Delete '${policy.name}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: policy.name }),
+      description: t(
         "Are you sure you want to delete this access control policy? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -70,7 +81,7 @@ export default function AccessControlActionCell({ policy }: Readonly<Props>) {
           <Button
             variant={"secondary"}
             className={"!px-3"}
-            aria-label={"Policy actions"}
+            aria-label={t("Policy actions")}
             data-testid={"policy-actions"}
           >
             <MoreVertical size={16} className={"shrink-0"} />
@@ -87,7 +98,7 @@ export default function AccessControlActionCell({ policy }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <Copy size={14} className={"shrink-0"} />
-              Duplicate
+              {t("Duplicate")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -99,7 +110,7 @@ export default function AccessControlActionCell({ policy }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <PowerIcon size={14} className={"shrink-0"} />
-              {policy.enabled ? "Disable" : "Enable"}
+              {policy.enabled ? t("Disable") : t("Enable")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -111,7 +122,7 @@ export default function AccessControlActionCell({ policy }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

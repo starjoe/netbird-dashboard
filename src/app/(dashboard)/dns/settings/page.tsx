@@ -21,8 +21,11 @@ import { NameserverSettings } from "@/interfaces/NameserverSettings";
 import PageContainer from "@/layouts/PageContainer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { useGroupIdsToGroups } from "@/modules/groups/useGroupIdsToGroups";
+import { useLocale } from "@/i18n/locale";
 
 export default function NameServerSettings() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { data: settings, isLoading } =
@@ -35,14 +38,14 @@ export default function NameServerSettings() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1>DNS Settings</h1>
+        <h1>{t("DNS Settings")}</h1>
         <Paragraph>
-          {"Manage your account's DNS settings."}{" "}
+          {t("Manage your account's DNS settings.")}{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/manage-dns-in-your-network"}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>
@@ -69,6 +72,8 @@ const SettingDisabledManagementGroups = ({
 }: {
   initialGroups: Group[];
 }) => {
+  const { t: translate } = useLocale();
+
   const settingRequest = useApiCall<NameserverSettings>("/dns/settings");
   const { mutate } = useSWRConfig();
   const { permission } = usePermissions();
@@ -85,8 +90,8 @@ const SettingDisabledManagementGroups = ({
   const saveSettings = async () => {
     const savedGroups = await saveGroups();
     notify({
-      title: "DNS Settings",
-      description: "Settings saved successfully.",
+      title: translate("DNS Settings"),
+      description: translate("Settings saved successfully."),
       promise: settingRequest
         .put({
           disabled_management_groups: savedGroups.map((g) => g.id),
@@ -95,16 +100,18 @@ const SettingDisabledManagementGroups = ({
           mutate("/dns/settings");
           updateChangesRef([selectedGroups]);
         }),
-      loadingMessage: "Saving the settings...",
+      loadingMessage: translate("Saving the settings..."),
     });
   };
 
   return (
     <Card className={"mt-8 max-w-xl"}>
       <div className={"px-8 py-8"}>
-        <Label>Disable DNS management for these groups</Label>
+        <Label>{translate("Disable DNS management for these groups")}</Label>
         <HelpText>
-          Peers in these groups will require manual domain name resolution
+          {translate(
+            "Peers in these groups will require manual domain name resolution",
+          )}
         </HelpText>
         <PeerGroupSelector
           data-testid={"dns-groups-selector"}
@@ -125,7 +132,7 @@ const SettingDisabledManagementGroups = ({
           disabled={!hasChanges || !permission.dns.update}
           data-testid={"save-changes"}
         >
-          Save Changes
+          {translate("Save Changes")}
         </Button>
       </div>
     </Card>

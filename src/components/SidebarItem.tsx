@@ -8,6 +8,7 @@ import { ChevronDownIcon, ChevronUpIcon, DotIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo } from "react";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
+import { useLocale } from "@/i18n/locale";
 import { useToggleAnimation } from "@/modules/navigation/useToggleAnimation";
 import { withDefaultIconSize } from "@/modules/navigation/withDefaultIconSize";
 
@@ -49,6 +50,7 @@ export default function SidebarItem({
   visible,
 }: Readonly<SidebarItemProps>) {
   const path = usePathname();
+  const { t } = useLocale();
 
   // Hrefs of nested child items, so a collapsible parent without its
   // own href (e.g. "Network Routing") can still tell when one of its
@@ -191,7 +193,7 @@ export default function SidebarItem({
                     "opacity-0 group-hover/navigation:opacity-100",
                 )}
               >
-                {label}
+                {typeof label === "string" ? t(label) : label}
               </span>
               {collapsible &&
                 (open ? (

@@ -2,6 +2,7 @@ import { isNetBirdCloud, testEditionOverride } from "@utils/netbird";
 import { useTrial } from "@/cloud/cloud-hooks/useTrial";
 import { useBilling } from "@/contexts/BillingProvider";
 import { useIsLicensed } from "@/hooks/useIsLicensed";
+import { useSelfhostCapabilities } from "@/hooks/useSelfhostCapabilities";
 import { PlanTier } from "@/interfaces/Subscription";
 
 export enum PlanFeatures {
@@ -48,10 +49,15 @@ export const useIsFeatureLocked = (feature: keyof typeof PlanFeatures) => {
   const { subscription, isLoading } = useBilling();
   const { isTrial, currentPlan } = useTrial();
   const { isLicensed } = useIsLicensed();
+  const { data: selfhost } = useSelfhostCapabilities(
+    feature === "TRAFFIC_EVENTS" || feature === "DEVICE_APPROVALS",
+  );
 
   if (process.env.APP_ENV === "test" && !testEditionOverride()) return false;
 
   if (!isNetBirdCloud()) {
+    if (feature === "TRAFFIC_EVENTS" && selfhost?.traffic_events) return false;
+    if (feature === "DEVICE_APPROVALS" && selfhost?.peer_approval) return false;
     if (OPEN_SOURCE_FEATURES.includes(feature)) return false;
     return !isLicensed;
   }

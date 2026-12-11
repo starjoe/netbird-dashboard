@@ -34,6 +34,7 @@ import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/
 import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefixHelpText";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { GroupPrefixInput } from "../GroupPrefixInput";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -61,6 +62,8 @@ type ModalProps = {
 };
 
 export function SetupContent({ onSuccess }: ModalProps) {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const azureRequest = useApiCall<AzureADIntegration>(
     "/integrations/azure-idp",
@@ -252,7 +255,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
           <MinimalList
             data={[
               {
-                label: "Name",
+                label: translate("Name"),
                 value: "NetBird",
               },
               {
@@ -330,8 +333,8 @@ export function SetupContent({ onSuccess }: ModalProps) {
             </Steps.Step>
             <Steps.Step step={3}>
               <p className={"font-normal"}>
-                Add <Mark copy>NetBird</Mark> as the description and click{" "}
-                <Mark>Add</Mark>
+                {translate("Add")} <Mark copy>NetBird</Mark> as the description
+                and click <Mark>{translate("Add")}</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={4} line={false}>
@@ -380,8 +383,9 @@ export function SetupContent({ onSuccess }: ModalProps) {
             </Steps.Step>
             <Steps.Step step={2} line={false}>
               <p className={"font-normal"}>
-                Select <Mark>NetBird</Mark> application in overview page and
-                enter your <Mark>Application (client) ID</Mark> and{" "}
+                {translate("Select")} <Mark>NetBird</Mark> application in
+                overview page and enter your{" "}
+                <Mark>Application (client) ID</Mark> and{" "}
                 <Mark>Directory (tenant) ID</Mark>
               </p>
             </Steps.Step>
@@ -466,7 +470,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             onClick={() => setStep(step + 1)}
             disabled={!connectorId || connectorId === ""}
           >
-            Continue
+            {translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -477,7 +481,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {translate("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -487,7 +491,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             disabled={isDisabled}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -499,7 +503,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             onClick={connect}
           >
             <Repeat size={16} />
-            Connect
+            {translate("Connect")}
           </Button>
         )}
       </ModalFooter>

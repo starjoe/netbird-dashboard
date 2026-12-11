@@ -18,6 +18,7 @@ import PoliciesProvider from "@/contexts/PoliciesProvider";
 import { ResourceIcon } from "@/assets/icons/ResourceIcon";
 import CopyToClipboardText from "@components/CopyToClipboardText";
 import { cn } from "@utils/helpers";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;
@@ -78,6 +79,8 @@ export const NetworkProvider = ({
   onNetworkCreated,
   onResourceCreated,
 }: Props) => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
   const deleteCall = useApiCall("/networks").del;
@@ -200,10 +203,11 @@ export const NetworkProvider = ({
     if (!isMulti && action === "edit") return true;
     return confirm({
       title: isMulti ? (
-        <>This policy is used by multiple resources</>
+        <>{t("This policy is used by multiple resources")}</>
       ) : (
         <>
-          {action === "edit" ? "Edit" : "Delete"} policy &apos;{policy.name}
+          {action === "edit" ? t("Edit") : t("Delete")} policy &apos;
+          {policy.name}
           &apos;?
         </>
       ),
@@ -212,13 +216,15 @@ export const NetworkProvider = ({
             action === "edit" ? "Updating" : "Deleting"
           } this policy will also affect following resources:`
         : action === "delete"
-        ? "Are you sure you want to delete this policy? This action cannot be undone."
+        ? t(
+            "Are you sure you want to delete this policy? This action cannot be undone.",
+          )
         : undefined,
       children: isMulti ? (
         <AffectedResourceList resources={affectedResources} />
       ) : undefined,
-      confirmText: action === "edit" ? "Edit Policy" : "Delete Policy",
-      cancelText: "Cancel",
+      confirmText: action === "edit" ? t("Edit Policy") : t("Delete Policy"),
+      cancelText: t("Cancel"),
       hideIcon: isMulti,
       type: action === "edit" ? "warning" : "danger",
       maxWidthClass: isMulti ? "max-w-lg" : undefined,
@@ -227,11 +233,12 @@ export const NetworkProvider = ({
 
   const deleteNetwork = async (network: Network) => {
     const choice = await confirm({
-      title: `Delete network '${network.name}'?`,
-      description:
+      title: t("Delete network '{value}'?", { value: network.name }),
+      description: t(
         "Are you sure you want to delete this network? Every resource and routing peers will be removed from this network. This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
 
@@ -244,8 +251,8 @@ export const NetworkProvider = ({
 
     notify({
       title: network.name,
-      description: "Network deleted successfully.",
-      loadingMessage: "Deleting network...",
+      description: t("Network deleted successfully."),
+      loadingMessage: t("Deleting network..."),
       promise,
     });
 
@@ -257,11 +264,12 @@ export const NetworkProvider = ({
     resource: NetworkResource,
   ) => {
     const choice = await confirm({
-      title: `Delete resource '${resource.name}'?`,
-      description:
+      title: t("Delete resource '{value}'?", { value: resource.name }),
+      description: t(
         "Are you sure you want to delete this resource? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
 
@@ -269,8 +277,8 @@ export const NetworkProvider = ({
 
     notify({
       title: resource.name,
-      description: "Resource deleted successfully.",
-      loadingMessage: "Deleting resource...",
+      description: t("Resource deleted successfully."),
+      loadingMessage: t("Deleting resource..."),
       promise: deleteCall({}, `/${network.id}/resources/${resource.id}`).then(
         () => {
           onResourceDelete?.();
@@ -284,19 +292,19 @@ export const NetworkProvider = ({
 
   const deleteRouter = async (network: Network, router: NetworkRouter) => {
     const choice = await confirm({
-      title: `Remove this router?`,
-      description: "Are you sure you want to remove this router?",
-      confirmText: "Remove",
-      cancelText: "Cancel",
+      title: t("Remove this router?"),
+      description: t("Are you sure you want to remove this router?"),
+      confirmText: t("Remove"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
 
     if (!choice) return;
 
     notify({
-      title: "Router of " + network.name,
-      description: "Router deleted successfully.",
-      loadingMessage: "Deleting router...",
+      title: t("Router of") + network.name,
+      description: t("Router deleted successfully."),
+      loadingMessage: t("Deleting router..."),
       promise: deleteCall({}, `/${network.id}/routers/${router.id}`).then(
         () => {
           mutate(`/networks/${network.id}/routers`);
@@ -307,11 +315,12 @@ export const NetworkProvider = ({
 
   const askForRoutingPeer = async (network: Network) => {
     const choice = await confirm({
-      title: `Add Routing Peer to '${network.name}'?`,
-      description:
+      title: t("Add Routing Peer to '{value}'?", { value: network.name }),
+      description: t(
         "Without a routing peer, the resources inside this network will not be accessible by any peers.",
-      confirmText: "Add Routing Peer",
-      cancelText: "Later",
+      ),
+      confirmText: t("Add Routing Peer"),
+      cancelText: t("Later"),
       type: "default",
     });
     if (!choice) return;
@@ -320,11 +329,12 @@ export const NetworkProvider = ({
 
   const askForResource = async (network: Network) => {
     const choice = await confirm({
-      title: `Add Resource to '${network.name}'?`,
-      description:
+      title: t("Add Resource to '{value}'?", { value: network.name }),
+      description: t(
         "Peers will be able to access your network resources once you add them.",
-      confirmText: "Add Resource",
-      cancelText: "Later",
+      ),
+      confirmText: t("Add Resource"),
+      cancelText: t("Later"),
       type: "default",
     });
     if (!choice) return;
@@ -510,6 +520,8 @@ export const useNetworksContext = () => {
 };
 
 function AffectedResourceList({ resources }: { resources: NetworkResource[] }) {
+  const { t: translate } = useLocale();
+
   const maxVisible = 6;
   const visible = resources.slice(0, maxVisible);
   const remaining = resources.length - maxVisible;
@@ -536,7 +548,7 @@ function AffectedResourceList({ resources }: { resources: NetworkResource[] }) {
       ))}
       {remaining > 0 && (
         <div className="border-t border-nb-gray-900 px-3 py-2 text-nb-gray-200">
-          + {remaining} more
+          + {remaining} {translate("more")}
         </div>
       )}
     </div>

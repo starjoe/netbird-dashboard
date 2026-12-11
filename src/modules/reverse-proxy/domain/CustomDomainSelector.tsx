@@ -11,6 +11,7 @@ import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { ReverseProxyDomainType } from "@/interfaces/ReverseProxy";
 import { isNetBirdCloud } from "@utils/netbird";
 import TruncatedText from "@components/ui/TruncatedText";
+import { useLocale } from "@/i18n/locale";
 
 interface DomainSelectorProps {
   value: string;
@@ -27,6 +28,8 @@ export function CustomDomainSelector({
   className,
   "data-testid": dataTestId,
 }: DomainSelectorProps) {
+  const { t } = useLocale();
+
   const router = useRouter();
   const { domains, isSelfHostedCluster } = useReverseProxies();
 
@@ -49,11 +52,11 @@ export function CustomDomainSelector({
                 <TruncatedText text={`.${domain.domain}`} maxWidth={"260px"} />
               </div>
               {isAccountCluster ? (
-                <SmallBadge text="Account" variant="sky" size="md" />
+                <SmallBadge text={t("Account")} variant="sky" size="md" />
               ) : isNetBirdCloud() ? (
                 <SmallBadge text="Free" variant="green" size="md" />
               ) : (
-                <SmallBadge text="Shared" variant="green" size="md" />
+                <SmallBadge text={t("Shared")} variant="green" size="md" />
               )}
             </div>
           ),
@@ -79,11 +82,11 @@ export function CustomDomainSelector({
     // Add "Add Custom Domain" option
     opts.push({
       value: "add_custom",
-      label: "Add Custom Domain",
+      label: t("Add Custom Domain"),
       renderItem: () => (
         <div className="flex items-center justify-between gap-2 text-netbird text-sm w-full">
           <div className={"flex items-center gap-2"}>
-            <span>Add Custom Domain</span>
+            <span>{t("Add Custom Domain")}</span>
           </div>
           <ArrowUpRight size={16} />
         </div>
@@ -91,7 +94,7 @@ export function CustomDomainSelector({
     });
 
     return opts;
-  }, [domains, isSelfHostedCluster]);
+  }, [t, domains, isSelfHostedCluster]);
 
   const handleChange = (selectedValue: string) => {
     if (selectedValue === "add_custom") {

@@ -11,8 +11,10 @@ import { useIsLicensed } from "@/hooks/useIsLicensed";
 import { EventStream } from "@/interfaces/EventStream";
 import DatadogSetup from "@/modules/integrations/event-streaming/datadog/DatadogSetup";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
+import { useLocale } from "@/i18n/locale";
 
 export default function Datadog() {
+  const { t } = useLocale();
   const { permission } = usePermissions();
   // Event Streaming is a licensed feature; skip the call on open-source.
   const { isLicensed } = useIsLicensed();
@@ -50,7 +52,7 @@ export default function Datadog() {
       description:
         "Disconnecting deletes the current configuration. You will need to start the setup process again.",
       confirmText: "Disconnect",
-      cancelText: "Cancel",
+      cancelText: t("Cancel"),
       type: "warning",
     });
     if (!choice) return;

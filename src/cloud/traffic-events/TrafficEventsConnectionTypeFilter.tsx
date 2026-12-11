@@ -1,5 +1,6 @@
 import ButtonGroup from "@components/ButtonGroup";
 import * as React from "react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: string;
@@ -10,6 +11,7 @@ export const TrafficEventsConnectionTypeFilter = ({
   value,
   onChange,
 }: Props) => {
+  const { t } = useLocale();
   return (
     <ButtonGroup>
       <ButtonGroup.Button
@@ -28,7 +30,7 @@ export const TrafficEventsConnectionTypeFilter = ({
         onClick={() => onChange?.("ROUTED")}
         variant={value === "ROUTED" ? "tertiary" : "secondary"}
       >
-        Routed
+        {t("Routed")}
       </ButtonGroup.Button>
     </ButtonGroup>
   );

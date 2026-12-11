@@ -33,6 +33,7 @@ import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalH
 import { useWebhookConfig } from "@/cloud/webhooks/useWebhookConfig";
 import { WebhookGeneralTabContent } from "@/cloud/webhooks/WebhookGeneralTabContent";
 import { WebhookHeadersTabContent } from "@/cloud/webhooks/WebhookHeadersTabContent";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -94,6 +95,7 @@ export function GenericHTTPModalContent({
   onDelete,
   stream,
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
   const integrationRequest = useApiCall("/integrations/event-streaming", true);
@@ -145,8 +147,8 @@ export function GenericHTTPModalContent({
     };
 
     notify({
-      title: "Generic HTTP Integration",
-      description: "HTTP Integration was successfully connected.",
+      title: t("Generic HTTP Integration"),
+      description: t("HTTP Integration was successfully connected."),
       loadingMessage: "Setting up HTTP integration...",
       promise: integrationRequest.post(payload).then(() => {
         mutate("/integrations/event-streaming");
@@ -169,8 +171,8 @@ export function GenericHTTPModalContent({
     };
 
     notify({
-      title: "Generic HTTP Integration",
-      description: "HTTP Integration was updated successfully.",
+      title: t("Generic HTTP Integration"),
+      description: t("HTTP Integration was updated successfully."),
       loadingMessage: "Updating HTTP integration...",
       promise: integrationRequest.put(payload, `/${stream?.id}`).then(() => {
         mutate("/integrations/event-streaming");
@@ -182,19 +184,19 @@ export function GenericHTTPModalContent({
   const deleteIntegration = async () => {
     if (!stream) return;
     const choice = await confirm({
-      title: `Delete Generic HTTP Integration?`,
+      title: t("Delete Generic HTTP Integration?"),
       description:
         "Are you sure you want to delete this integration? You will need to start the setup process again.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
       maxWidthClass: "max-w-lg",
     });
     if (!choice) return;
 
     notify({
-      title: "Generic HTTP Integration",
-      description: `Generic HTTP was successfully deleted`,
+      title: t("Generic HTTP Integration"),
+      description: t("Generic HTTP was successfully deleted"),
       promise: integrationRequest.del({}, "/" + stream.id).then(() => {
         onDelete?.();
         mutate("/integrations/event-streaming");
@@ -208,7 +210,8 @@ export function GenericHTTPModalContent({
     return !config.headerError;
   }, [config.headerError, config.authHeaderConflict]);
 
-  const canCreateOrUpdate = config.canContinueToHeaders && canContinueToBodyTemplate;
+  const canCreateOrUpdate =
+    config.canContinueToHeaders && canContinueToBodyTemplate;
 
   return (
     <ModalContent
@@ -245,20 +248,25 @@ export function GenericHTTPModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            General
+            {t("General")}
           </TabsTrigger>
-          <TabsTrigger value={"headers"} disabled={!config.canContinueToHeaders}>
+          <TabsTrigger
+            value={"headers"}
+            disabled={!config.canContinueToHeaders}
+          >
             <FileCode2Icon
               size={16}
               className={
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Headers
+            {t("Headers")}
           </TabsTrigger>
           <TabsTrigger
             value={"template"}
-            disabled={!canContinueToBodyTemplate || !config.canContinueToHeaders}
+            disabled={
+              !canContinueToBodyTemplate || !config.canContinueToHeaders
+            }
           >
             <BracesIcon
               size={16}
@@ -266,7 +274,7 @@ export function GenericHTTPModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Body Template
+            {t("Body Template")}
           </TabsTrigger>
           {stream && (
             <TabsTrigger value={"danger"}>
@@ -276,7 +284,7 @@ export function GenericHTTPModalContent({
                   "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
                 }
               />
-              Danger Zone
+              {t("Danger Zone")}
             </TabsTrigger>
           )}
         </TabsList>
@@ -294,7 +302,7 @@ export function GenericHTTPModalContent({
             label={
               <>
                 <BracesIcon size={15} />
-                Custom Body Template (optional)
+                {t("Custom Body Template (optional)")}
               </>
             }
             helpText={
@@ -321,7 +329,7 @@ export function GenericHTTPModalContent({
                   }
                   className={"relative top-[0px] ml-1"}
                 >
-                  Body Template Variables
+                  {t("Body Template Variables")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </HelpText>
@@ -334,7 +342,7 @@ export function GenericHTTPModalContent({
             <Label>
               <div className={"flex gap-2 items-center"}>
                 <AlertOctagon size={16} />
-                Delete Integration
+                {t("Delete Integration")}
               </div>
             </Label>
             <HelpText className={"max-w-lg mt-2"}>
@@ -349,7 +357,7 @@ export function GenericHTTPModalContent({
             className={"mt-3"}
             onClick={deleteIntegration}
           >
-            Delete Integration
+            {t("Delete Integration")}
           </Button>
         </TabsContent>
       </Tabs>
@@ -358,14 +366,14 @@ export function GenericHTTPModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/how-to/stream-activity-to-generic-http"
               }
               target={"_blank"}
             >
-              Generic HTTP Streaming
+              {t("Generic HTTP Streaming")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -373,12 +381,12 @@ export function GenericHTTPModalContent({
         <div className={"flex gap-3 w-full justify-end"}>
           {tab === "general" && !stream && (
             <ModalClose asChild={true}>
-              <Button variant={"secondary"}>Cancel</Button>
+              <Button variant={"secondary"}>{t("Cancel")}</Button>
             </ModalClose>
           )}
           {tab !== "general" && !stream && (
             <Button variant={"secondary"} onClick={goBack}>
-              Back
+              {t("Back")}
             </Button>
           )}
           {tab === "general" && !stream && (
@@ -387,17 +395,19 @@ export function GenericHTTPModalContent({
               disabled={!config.canContinueToHeaders}
               onClick={() => setTab("headers")}
             >
-              Continue
+              {t("Continue")}
               <IconArrowRight size={16} />
             </Button>
           )}
           {tab === "headers" && !stream && (
             <Button
               variant={"primary"}
-              disabled={!config.canContinueToHeaders || !canContinueToBodyTemplate}
+              disabled={
+                !config.canContinueToHeaders || !canContinueToBodyTemplate
+              }
               onClick={() => setTab("template")}
             >
-              Continue
+              {t("Continue")}
               <IconArrowRight size={16} />
             </Button>
           )}
@@ -409,21 +419,21 @@ export function GenericHTTPModalContent({
               onClick={connect}
             >
               <Repeat size={16} />
-              Connect
+              {t("Connect")}
             </Button>
           )}
 
           {stream && (
             <>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
                 onClick={update}
                 disabled={!canCreateOrUpdate}
               >
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </>
           )}

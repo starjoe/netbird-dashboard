@@ -6,12 +6,15 @@ import * as React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Network } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   network: Network;
 };
 
 export const NetworkResourceCell = ({ network }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { openResourceModal } = useNetworksContext();
@@ -42,7 +45,7 @@ export const NetworkResourceCell = ({ network }: Props) => {
         data-testid={"add-resource"}
       >
         <PlusCircle size={12} />
-        Add
+        {t("Add")}
       </Button>
     </div>
   ) : (
@@ -55,7 +58,7 @@ export const NetworkResourceCell = ({ network }: Props) => {
         data-testid={"add-resource"}
       >
         <PlusCircle size={12} />
-        Add
+        {t("Add")}
       </Button>
     </>
   );

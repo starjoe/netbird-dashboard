@@ -51,6 +51,7 @@ import {
 } from "@/modules/agent-network/data/mockData";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -87,6 +88,8 @@ function AgentBudgetRuleModalContent({
   initialTab?: string;
   onSuccess: () => void;
 }) {
+  const { t } = useLocale();
+
   const { addBudgetRule, updateBudgetRule } = useAIProviders();
   const { mutate } = useSWRConfig();
   const { users: allUsers } = useUsers();
@@ -213,7 +216,7 @@ function AgentBudgetRuleModalContent({
                     <div className={"flex items-center gap-2"}>
                       <Badge className={"py-[3px]"} variant={"gray-ghost"}>
                         <CircleUser size={12} />
-                        All
+                        {t("All")}
                       </Badge>
                       Select target group(s)...
                     </div>
@@ -261,12 +264,12 @@ function AgentBudgetRuleModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/agent-network"}
               target={"_blank"}
             >
-              Agent Network
+              {t("Agent Network")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -277,21 +280,21 @@ function AgentBudgetRuleModalContent({
               {tab === "rule" && (
                 <>
                   <ModalClose asChild>
-                    <Button variant={"secondary"}>Cancel</Button>
+                    <Button variant={"secondary"}>{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant={"primary"}
                     onClick={() => setTab("limits")}
                     disabled={name.trim().length === 0}
                   >
-                    Continue
+                    {t("Continue")}
                   </Button>
                 </>
               )}
               {tab === "limits" && (
                 <>
                   <Button variant={"secondary"} onClick={() => setTab("rule")}>
-                    Back
+                    {t("Back")}
                   </Button>
                   <Button
                     variant={"primary"}
@@ -307,14 +310,14 @@ function AgentBudgetRuleModalContent({
           ) : (
             <>
               <ModalClose asChild>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
                 onClick={handleSubmit}
                 disabled={submitDisabled}
               >
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </>
           )}

@@ -11,6 +11,7 @@ import ReverseProxyTargetSelector, {
   type Target,
 } from "@/modules/reverse-proxy/targets/ReverseProxyTargetSelector";
 import { HelpTooltip } from "@components/HelpTooltip";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   l4Target: Target | undefined;
@@ -37,6 +38,8 @@ export default function ReverseProxyLayer4Content({
   initialPeer,
   initialNetwork,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const listenPortRef = useRef<HTMLInputElement>(null);
   const portRef = useRef<HTMLInputElement>(null);
 
@@ -64,7 +67,7 @@ export default function ReverseProxyLayer4Content({
       <div className={"flex gap-4 items-center"}>
         <div className={"w-full max-w-[180px]"}>
           <Label>
-            Listen Port
+            {t("Listen Port")}
             <HelpTooltip
               className={isListenPortSupported ? "max-w-sm" : "max-w-xs"}
               content={
@@ -80,11 +83,11 @@ export default function ReverseProxyLayer4Content({
               type="number"
               min={1}
               max={65535}
-              placeholder={!isListenPortSupported ? "Auto" : "443"}
+              placeholder={!isListenPortSupported ? t("Auto") : "443"}
               value={!isListenPortSupported ? "" : listenPort || ""}
               onChange={(e) => setListenPort(parseInt(e.target.value) || 0)}
               disabled={!isListenPortSupported || !l4Target}
-              aria-label="Public listen port"
+              aria-label={t("Public listen port")}
               data-testid="listen-port-input"
             />
           </div>
@@ -93,7 +96,7 @@ export default function ReverseProxyLayer4Content({
         <div className={"w-full flex"}>
           <div className={"w-full"}>
             <Label>
-              Host / IP
+              {t("Host / IP")}
               <CidrHelpText target={l4Target} />
             </Label>
             <div className="flex w-full mt-2 relative">
@@ -105,7 +108,7 @@ export default function ReverseProxyLayer4Content({
           </div>
           <div>
             <Label>
-              Port
+              {t("Port")}
               <HelpTooltip
                 content={
                   "Enter the port where your service (e.g., webserver, app, API) is currently listening."
@@ -122,7 +125,7 @@ export default function ReverseProxyLayer4Content({
                 value={port || ""}
                 onChange={(e) => setPort(parseInt(e.target.value) || 0)}
                 disabled={!l4Target}
-                aria-label="Destination port"
+                aria-label={t("Destination port")}
                 className={"rounded-l-none"}
                 data-testid="destination-port-input"
               />

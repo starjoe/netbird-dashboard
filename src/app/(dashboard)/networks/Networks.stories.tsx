@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { screen } from "storybook/test";
 import NetworksPage from "@/app/(dashboard)/networks/page";
+import { LocaleProvider } from "@/i18n/locale";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import {
   clickSelector,
@@ -35,6 +37,38 @@ export const Empty: Story = {
   parameters: { api: { "GET /networks": [] } },
   play: async () => {
     await findText(/Add Network/);
+  },
+};
+
+const chinese = {
+  parameters: { api: { "GET /networks": [] } },
+  render: () => (
+    <LocaleProvider>
+      <DashboardLayout>
+        <NetworksPage />
+      </DashboardLayout>
+    </LocaleProvider>
+  ),
+};
+
+async function selectChinese() {
+  await clickSelector("[data-testid='user-dropdown']");
+  await user.hover(await screen.findByRole("menuitem", { name: "Language" }));
+  await user.click(
+    await screen.findByRole("menuitemradio", { name: "简体中文" }),
+  );
+  await screen.findByRole("heading", { name: "创建网络" });
+}
+
+export const EmptyChinese: Story = { ...chinese, play: selectChinese };
+
+export const AddNetworkChinese: Story = {
+  ...chinese,
+  play: async () => {
+    await selectChinese();
+    await clickSelector("[data-testid='add-network']");
+    await findDialog();
+    await screen.findByPlaceholderText("例如：办公室网络");
   },
 };
 

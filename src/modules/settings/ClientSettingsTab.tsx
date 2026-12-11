@@ -34,6 +34,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Account, PostQuantumMode } from "@/interfaces/Account";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;
@@ -80,6 +81,8 @@ export default function ClientSettingsTab({ account }: Readonly<Props>) {
 }
 
 function ClientSettingsTabContent({ account }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const { permission } = usePermissions();
   const { enabled: agentNetworkEnabled } = useAgentNetworkMode();
 
@@ -183,8 +186,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
       .filter(Boolean) as string[];
 
     notify({
-      title: "Client Settings",
-      description: `Client settings successfully updated.`,
+      title: translate("Client Settings"),
+      description: translate("Client settings successfully updated."),
       promise: saveRequest
         .put({
           id: account.id,
@@ -211,16 +214,16 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             peerExposeGroupNames,
           ]);
         }),
-      loadingMessage: "Updating client settings...",
+      loadingMessage: translate("Updating client settings..."),
     });
   };
 
   const toggleLazyConnection = async (toggle: boolean) => {
     notify({
-      title: "Lazy Connections",
-      description: `Lazy Connections successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: translate("Lazy Connections"),
+      description: translate("Lazy Connections successfully {value}.", {
+        value: toggle ? "enabled" : "disabled",
+      }),
       promise: saveRequest
         .put({
           id: account.id,
@@ -233,16 +236,16 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           setLazyConnection(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating Lazy Connections setting...",
+      loadingMessage: translate("Updating Lazy Connections setting..."),
     });
   };
 
   const toggleHostnameCollisionRejected = async (toggle: boolean) => {
     notify({
-      title: "Unique Peer Hostnames",
-      description: `Unique peer hostnames successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: translate("Unique Peer Hostnames"),
+      description: translate("Unique peer hostnames successfully {value}.", {
+        value: toggle ? "enabled" : "disabled",
+      }),
       promise: saveRequest
         .put({
           id: account.id,
@@ -255,16 +258,17 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           setHostnameCollisionRejected(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating unique peer hostnames setting...",
+      loadingMessage: translate("Updating unique peer hostnames setting..."),
     });
   };
 
   const toggleAgentNetworkOnly = async (toggle: boolean) => {
     notify({
-      title: "Agent Network Focused View",
-      description: `Agent Network focused view successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: translate("Agent Network Focused View"),
+      description: translate(
+        "Agent Network focused view successfully {value}.",
+        { value: toggle ? "enabled" : "disabled" },
+      ),
       promise: saveRequest
         .put({
           id: account.id,
@@ -277,7 +281,9 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           setAgentNetworkOnly(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating Agent Network focused view setting...",
+      loadingMessage: translate(
+        "Updating Agent Network focused view setting...",
+      ),
     });
   };
 
@@ -285,14 +291,14 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     <Tabs.Content value={"clients"}>
       <div className={"p-default py-6 max-w-2xl"}>
         <div className={"flex items-start justify-between -mt-1"}>
-          <h1>Clients</h1>
+          <h1>{translate("Clients")}</h1>
           <Button
             variant={"primary"}
             disabled={isSaveButtonDisabled}
             onClick={saveChanges}
             data-testid={"save-clients-settings"}
           >
-            Save Changes
+            {translate("Save Changes")}
           </Button>
         </div>
 
@@ -300,24 +306,27 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           <div className={"flex flex-col relative"}>
             <Label>
               <RefreshCcw size={15} />
-              Automatic Updates
+              {translate("Automatic Updates")}
               <SmallBadge
-                text={"Beta"}
+                text={translate("Beta")}
                 variant={"sky"}
                 className={"text-[9px] leading-none py-[3px] px-[5px]"}
                 textClassName={"top-0"}
               />
             </Label>
             <HelpText>
-              Configure how NetBird clients receive update notifications. When
-              enabled, users will be prompted to install the selected version.
-              This requires at least NetBird{" "}
-              <span className={"text-nb-gray-100 dark:text-white font-medium"}>v0.61.0</span>.{" "}
+              {translate(
+                "Configure how NetBird clients receive update notifications. When enabled, users will be prompted to install the selected version. This requires at least NetBird",
+              )}{" "}
+              <span className={"text-nb-gray-100 dark:text-white font-medium"}>
+                v0.61.0
+              </span>
+              .{" "}
               <InlineLink
                 href={"https://docs.netbird.io/manage/peers/auto-update"}
                 target={"_blank"}
               >
-                Learn more
+                {translate("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </HelpText>
@@ -349,12 +358,12 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               label={
                 <>
                   <AlertTriangle size={15} className={"text-yellow-400"} />
-                  Force Automatic Updates
+                  {translate("Force Automatic Updates")}
                 </>
               }
-              helpText={
-                "When enabled, updates are installed automatically in the background without user interaction."
-              }
+              helpText={translate(
+                "When enabled, updates are installed automatically in the background without user interaction.",
+              )}
               disabled={
                 !permission.settings.update || autoUpdateMethod === "disabled"
               }
@@ -370,9 +379,9 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
                   />
                 }
               >
-                Enabling automatic updates will restart the NetBird client
-                during updates, which can temporarily disrupt active
-                connections. Use with caution in production environments.
+                {translate(
+                  "Enabling automatic updates will restart the NetBird client during updates, which can temporarily disrupt active connections. Use with caution in production environments.",
+                )}
               </Callout>
             )}
           </div>
@@ -380,28 +389,29 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           <div className={"flex flex-col relative"}>
             <Label>
               <ShieldCheck size={15} />
-              Post-Quantum Key Exchange
+              {translate("Post-Quantum Key Exchange")}
               <SmallBadge
-                text={"Beta"}
+                text={translate("Beta")}
                 variant={"sky"}
                 className={"text-[9px] leading-none py-[3px] px-[5px]"}
                 textClassName={"top-0"}
               />
             </Label>
             <HelpText>
-              Set the minimum ML-KEM mode for peer connections. Clients run the
-              stricter of this and their local setting. Permissive uses ML-KEM
-              where both peers support it; Strict requires it for every
-              connection, so peers without ML-KEM can&apos;t connect. Requires
-              NetBird{" "}
-              <span className={"text-nb-gray-100 dark:text-white font-medium"}>v0.85.0</span> or later.{" "}
+              {translate(
+                "Set the minimum ML-KEM mode for peer connections. Clients run the stricter of this and their local setting. Permissive uses ML-KEM where both peers support it; Strict requires it for every connection, so peers without ML-KEM can't connect. Requires NetBird",
+              )}{" "}
+              <span className={"text-nb-gray-100 dark:text-white font-medium"}>
+                v0.85.0
+              </span>{" "}
+              {translate("or later.")}{" "}
               <InlineLink
                 href={
                   "https://docs.netbird.io/client/post-quantum-cryptography#set-a-minimum-mode-for-the-account"
                 }
                 target={"_blank"}
               >
-                Learn more
+                {translate("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </HelpText>
@@ -425,9 +435,9 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
                   />
                 }
               >
-                In strict mode, peers cannot reach peers that do not run ML-KEM,
-                including clients that do not support it yet. Make sure all
-                clients support ML-KEM before enabling strict mode.
+                {translate(
+                  "In strict mode, peers cannot reach peers that do not run ML-KEM, including clients that do not support it yet. Make sure all clients support ML-KEM before enabling strict mode.",
+                )}
               </Callout>
             )}
           </div>
@@ -436,19 +446,26 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             <div>
               <Label>
                 <ReverseProxyIcon size={15} className={"text-nb-gray-300"} />
-                Expose Services from CLI
+                {translate("Expose Services from CLI")}
               </Label>
               <HelpText>
-                Allow peers to expose local services through the NetBird reverse
-                proxy using the CLI. <br /> This requires at least NetBird{" "}
-                <span className={"text-nb-gray-100 dark:text-white font-medium"}>v0.66.0</span>.{" "}
+                {translate(
+                  "Allow peers to expose local services through the NetBird reverse proxy using the CLI.",
+                )}{" "}
+                <br /> {translate("This requires at least NetBird")}{" "}
+                <span
+                  className={"text-nb-gray-100 dark:text-white font-medium"}
+                >
+                  v0.66.0
+                </span>
+                .{" "}
                 <InlineLink
                   href={
                     "https://docs.netbird.io/manage/reverse-proxy/expose-from-cli"
                   }
                   target={"_blank"}
                 >
-                  Learn more
+                  {translate("Learn more")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </HelpText>
@@ -459,10 +476,10 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               value={peerExposeEnabled}
               onChange={setPeerExposeEnabled}
               data-testid="peer-expose"
-              label={"Enable Peer Expose"}
-              helpText={
-                "When enabled, peers can expose local HTTP services accessible via a public URL."
-              }
+              label={translate("Enable Peer Expose")}
+              helpText={translate(
+                "When enabled, peers can expose local HTTP services accessible via a public URL.",
+              )}
               disabled={!permission.settings.update}
             />
 
@@ -475,15 +492,16 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               )}
             >
               <div className={"mt-2"}>
-                <Label>Allowed peer groups</Label>
+                <Label>{translate("Allowed peer groups")}</Label>
                 <HelpText>
-                  Select which peer groups are allowed to expose services. At
-                  least one group is required.
+                  {translate(
+                    "Select which peer groups are allowed to expose services. At least one group is required.",
+                  )}
                 </HelpText>
                 <PeerGroupSelector
                   values={peerExposeGroups}
                   onChange={setPeerExposeGroups}
-                  placeholder="Select peer groups..."
+                  placeholder={translate("Select peer groups...")}
                   data-testid="peer-expose-groups-selector"
                 />
               </div>
@@ -493,18 +511,18 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           <div>
             <Label>
               <ClockFadingIcon size={15} />
-              Lazy Connections
+              {translate("Lazy Connections")}
             </Label>
 
             <HelpText>
-              Instead of maintaining always-on connections, NetBird activates
-              them on-demand based on activity or signaling. This requires
-              NetBird client v0.50.1 or higher.{" "}
+              {translate(
+                "Instead of maintaining always-on connections, NetBird activates them on-demand based on activity or signaling. This requires NetBird client v0.50.1 or higher.",
+              )}{" "}
               <InlineLink
                 href={"https://docs.netbird.io/how-to/lazy-connection"}
                 target={"_blank"}
               >
-                Learn more
+                {translate("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </HelpText>
@@ -513,12 +531,12 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               value={lazyConnection}
               onChange={toggleLazyConnection}
               data-testid="lazy-connections"
-              label={<>Enable Lazy Connections</>}
+              label={<>{translate("Enable Lazy Connections")}</>}
               helpText={
                 <>
-                  Allow to establish connections between peers only when
-                  required. Changes will take effect after restarting the
-                  clients.
+                  {translate(
+                    "Allow to establish connections between peers only when required. Changes will take effect after restarting the clients.",
+                  )}
                 </>
               }
               disabled={!permission.settings.update}
@@ -528,22 +546,22 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
           <div>
             <Label>
               <TagIcon size={15} />
-              Unique Peer Hostnames
+              {translate("Unique Peer Hostnames")}
             </Label>
             <HelpText>
-              By default, a peer registering or being renamed with a hostname
-              that is already in use receives an IP-based suffix on its DNS
-              label.
+              {translate(
+                "By default, a peer registering or being renamed with a hostname that is already in use receives an IP-based suffix on its DNS label.",
+              )}
             </HelpText>
             <FancyToggleSwitch
               className={"mt-2"}
               value={hostnameCollisionRejected}
               onChange={toggleHostnameCollisionRejected}
               data-testid="peer-hostname-collision-rejected"
-              label={"Reject Hostname Collisions"}
-              helpText={
-                "When enabled, registering or renaming a peer to a hostname that is already in use fails instead of receiving a suffix. This applies to ephemeral peers as well."
-              }
+              label={translate("Reject Hostname Collisions")}
+              helpText={translate(
+                "When enabled, registering or renaming a peer to a hostname that is already in use fails instead of receiving a suffix. This applies to ephemeral peers as well.",
+              )}
               disabled={!permission.settings.update}
             />
           </div>
@@ -552,22 +570,22 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             <div>
               <Label>
                 <AgentNetworkIcon size={15} />
-                Agent Network
+                {translate("Agent Network")}
               </Label>
               <HelpText>
-                Focus the dashboard on the Agent Network surface and hide
-                sections that are not relevant for it, such as Networks, DNS and
-                Reverse Proxy.
+                {translate(
+                  "Focus the dashboard on the Agent Network surface and hide sections that are not relevant for it, such as Networks, DNS and Reverse Proxy.",
+                )}
               </HelpText>
               <FancyToggleSwitch
                 className={"mt-2"}
                 value={agentNetworkOnly}
                 onChange={toggleAgentNetworkOnly}
                 data-testid="agent-network-only"
-                label={"Agent Network focused view"}
-                helpText={
-                  "When enabled, the dashboard shows only the Agent Network related sections. Disable it to bring back the full dashboard."
-                }
+                label={translate("Agent Network focused view")}
+                helpText={translate(
+                  "When enabled, the dashboard shows only the Agent Network related sections. Disable it to bring back the full dashboard.",
+                )}
                 disabled={!permission.settings.update}
               />
             </div>

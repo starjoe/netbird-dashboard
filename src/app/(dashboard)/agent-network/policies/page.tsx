@@ -11,8 +11,11 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import PageContainer from "@/layouts/PageContainer";
 import AgentPoliciesTable from "@/modules/agent-network/AgentPoliciesTable";
 import AIProvidersProvider from "@/modules/agent-network/AIProvidersProvider";
+import { useLocale } from "@/i18n/locale";
 
 export default function AgentNetworkPoliciesPage() {
+  const { t: translate } = useLocale();
+
   const { permission } = usePermissions();
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
@@ -21,10 +24,11 @@ export default function AgentNetworkPoliciesPage() {
     <PageContainer>
       <div className={"p-default py-6"}>
         {/* "Agent Policies", next to Networking's Access Control › Policies. */}
-        <h1 ref={headingRef}>Agent Policies</h1>
+        <h1 ref={headingRef}>{translate("Agent Policies")}</h1>
         <Paragraph>
-          Bind IdP groups to providers: Engineering gets Claude, Finance
-          doesn&apos;t. Enforce token limits, budgets, and guardrails.
+          {translate(
+            "Bind IdP groups to providers: Engineering gets Claude, Finance doesn't. Enforce token limits, budgets, and guardrails.",
+          )}
         </Paragraph>
       </div>
 

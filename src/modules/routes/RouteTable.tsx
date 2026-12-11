@@ -16,6 +16,7 @@ import RouteAutoApplyCell from "@/modules/routes/RouteAutoApplyCell";
 import RouteDistributionGroupsCell from "@/modules/routes/RouteDistributionGroupsCell";
 import RouteMetricCell from "@/modules/routes/RouteMetricCell";
 import RoutePeerCell from "@/modules/routes/RoutePeerCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   row: GroupedRoute;
@@ -112,6 +113,8 @@ export const RouteTableColumns: ColumnDef<Route>[] = [
 ];
 
 export default function RouteTable({ row }: Props) {
+  const { t } = useLocale();
+
   const { groups } = useGroups();
 
   // Default sorting state of the table
@@ -162,7 +165,7 @@ export default function RouteTable({ row }: Props) {
         showSearchAndFilters={false}
         className={"bg-nb-gray-960 py-2"}
         inset={true}
-        text={"Network Routes"}
+        text={t("Network Routes")}
         manualPagination={true}
         sorting={sorting}
         columnVisibility={{

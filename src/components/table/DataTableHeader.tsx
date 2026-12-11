@@ -7,6 +7,7 @@ import type { Column } from "@tanstack/table-core";
 import { cn } from "@utils/helpers";
 import React from "react";
 import { useOptionalServerPagination } from "@/contexts/ServerPaginationProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   column: Column<any>;
@@ -30,6 +31,7 @@ export default function DataTableHeader({
 }: Props) {
   const serverPagination = useOptionalServerPagination();
   const table = useDataTable();
+  const { t } = useLocale();
 
   const handleSort = () => {
     // A click replaces the sort with this column alone. The direction only
@@ -63,7 +65,7 @@ export default function DataTableHeader({
           className,
         )}
       >
-        {children}
+        {typeof children === "string" ? t(children) : children}
         {sorting &&
           (column.getIsSorted() === "desc" ? (
             <IconSortDescending size={16} />

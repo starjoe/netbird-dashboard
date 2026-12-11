@@ -17,6 +17,7 @@ import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
 import FullTooltip from "@components/FullTooltip";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   version: string;
@@ -30,6 +31,8 @@ export default function PeerVersionCell({
   serial,
   ephemeral,
 }: Props) {
+  const { t } = useLocale();
+
   const { latestVersion, latestUrl } = useApplicationContext();
 
   const updateAvailable = useMemo(() => {
@@ -85,7 +88,7 @@ export default function PeerVersionCell({
                 <ArrowRightIcon size={16} className={"text-netbird"} />
                 <span className={"text-netbird"}>{latestVersion}</span>
               </div>
-              <p className={"font-medium"}>Update available </p>
+              <p className={"font-medium"}>{t("Update available")} </p>
 
               <div
                 className={

@@ -50,6 +50,7 @@ import ReverseProxiesProvider, {
   useReverseProxies,
 } from "@/contexts/ReverseProxiesProvider";
 import { SkeletonNetwork } from "@components/skeletons/SkeletonNetwork";
+import { useLocale } from "@/i18n/locale";
 
 export default function NetworkDetailPage() {
   const queryParameter = useSearchParams();
@@ -71,6 +72,8 @@ export default function NetworkDetailPage() {
 }
 
 function NetworkOverview({ network }: Readonly<{ network: Network }>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { data: resources, isLoading: isResourcesLoading } = useFetchApi<
@@ -103,7 +106,7 @@ function NetworkOverview({ network }: Readonly<{ network: Network }>) {
             <Breadcrumbs>
               <Breadcrumbs.Item
                 href={"/networks"}
-                label={"Networks"}
+                label={t("Networks")}
                 disabled={!permission.networks.read}
                 icon={<NetworkRoutesIcon size={13} />}
               />
@@ -147,7 +150,10 @@ function NetworkOverview({ network }: Readonly<{ network: Network }>) {
             className={"pb-0 mb-0"}
           >
             <TabsList justify={"start"} className={"px-8"}>
-              <TabsTrigger value={"resources"} data-testid="network-tab-resources">
+              <TabsTrigger
+                value={"resources"}
+                data-testid="network-tab-resources"
+              >
                 <Layers3Icon size={14} />
                 {singularize("Resources", network?.resources?.length)}
               </TabsTrigger>
@@ -163,7 +169,10 @@ function NetworkOverview({ network }: Readonly<{ network: Network }>) {
                 />
                 {singularize("Routing Peers", network?.routing_peers_count)}
               </TabsTrigger>
-              <TabsTrigger value={"services"} data-testid="network-tab-services">
+              <TabsTrigger
+                value={"services"}
+                data-testid="network-tab-services"
+              >
                 <ReverseProxyIcon
                   size={16}
                   className={
@@ -202,6 +211,8 @@ function NetworkOverview({ network }: Readonly<{ network: Network }>) {
 }
 
 function NetworkActions() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { deleteNetwork, openEditNetworkModal, network } = useNetworksContext();
   const router = useRouter();
@@ -217,7 +228,11 @@ function NetworkActions() {
           e.preventDefault();
         }}
       >
-        <Button variant={"secondary"} className={"!px-3"} data-testid="network-detail-actions">
+        <Button
+          variant={"secondary"}
+          className={"!px-3"}
+          data-testid="network-detail-actions"
+        >
           <MoreVertical size={16} className={"shrink-0"} />
         </Button>
       </DropdownMenuTrigger>
@@ -229,7 +244,7 @@ function NetworkActions() {
         >
           <div className={"flex gap-3 items-center"}>
             <PencilLineIcon size={14} className={"shrink-0"} />
-            Rename
+            {t("Rename")}
           </div>
         </DropdownMenuItem>
 
@@ -244,7 +259,7 @@ function NetworkActions() {
         >
           <div className={"flex gap-3 items-center"}>
             <Trash2 size={14} className={"shrink-0"} />
-            Delete
+            {t("Delete")}
           </div>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -253,6 +268,8 @@ function NetworkActions() {
 }
 
 function NetworkInformationCard({ network }: Readonly<{ network: Network }>) {
+  const { t } = useLocale();
+
   const isHighlyAvailable = !!(
     network?.routing_peers_count && network?.routing_peers_count >= 2
   );
@@ -260,23 +277,23 @@ function NetworkInformationCard({ network }: Readonly<{ network: Network }>) {
   const disabledText = useMemo(
     () => (
       <>
-        High availability is currently{" "}
-        <span className={"text-yellow-400 font-medium"}>inactive</span> for this
-        network.
+        {t("High availability is currently")}{" "}
+        <span className={"text-yellow-400 font-medium"}>{t("inactive")}</span>{" "}
+        {t("for this network.")}
       </>
     ),
-    [],
+    [t],
   );
 
   const enabledText = useMemo(
     () => (
       <>
-        High availability is{" "}
-        <span className={"text-green-500 font-medium"}>active</span> for this
-        network.
+        {t("High availability is")}{" "}
+        <span className={"text-green-500 font-medium"}>{t("active")}</span>{" "}
+        {t("for this network.")}
       </>
     ),
-    [],
+    [t],
   );
 
   const policyCount = network.policies?.length ?? 0;
@@ -289,7 +306,7 @@ function NetworkInformationCard({ network }: Readonly<{ network: Network }>) {
           label={
             <>
               <ServerIcon size={16} />
-              High Availability
+              {t("High Availability")}
             </>
           }
           value={
@@ -300,13 +317,15 @@ function NetworkInformationCard({ network }: Readonly<{ network: Network }>) {
                   {isHighlyAvailable ? enabledText : disabledText}
                   {isHighlyAvailable ? (
                     <div className={"inline-flex mt-2"}>
-                      You can add more routing peers to increase the
-                      availability of this network.
+                      {t(
+                        "You can add more routing peers to increase the availability of this network.",
+                      )}
                     </div>
                   ) : (
                     <div className={"inline-flex mt-2"}>
-                      Go ahead and add more routing peers or groups with routing
-                      peers to enable high availability for this network.
+                      {t(
+                        "Go ahead and add more routing peers or groups with routing peers to enable high availability for this network.",
+                      )}
                     </div>
                   )}
                 </div>
@@ -323,7 +342,7 @@ function NetworkInformationCard({ network }: Readonly<{ network: Network }>) {
                     !isHighlyAvailable ? "bg-yellow-400" : "bg-green-500",
                   )}
                 ></span>
-                {isHighlyAvailable ? "Active" : "Inactive"}
+                {isHighlyAvailable ? t("Active") : t("Inactive")}
                 <HelpCircle size={12} />
               </div>
             </FullTooltip>
@@ -336,19 +355,19 @@ function NetworkInformationCard({ network }: Readonly<{ network: Network }>) {
               <>
                 <ShieldCheckIcon size={16} className={"text-green-500"} />
                 {policyCount}{" "}
-                {policyCount === 1 ? "Active Policy" : "Active Policies"}
+                {policyCount === 1 ? t("Active Policy") : t("Active Policies")}
               </>
             ) : (
               <>
                 <ShieldXIcon size={16} className={"text-red-500"} />
-                No Active Policies
+                {t("No Active Policies")}
               </>
             )
           }
           value={
             policyCount > 0 ? (
               <InlineLink href={"/access-control"}>
-                Go to Policies
+                {t("Go to Policies")}
                 <ArrowUpRightIcon size={14} />
               </InlineLink>
             ) : null

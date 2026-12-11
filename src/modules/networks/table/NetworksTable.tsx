@@ -37,6 +37,7 @@ import { NetworkPolicyCell } from "@/modules/networks/table/NetworkPolicyCell";
 import { NetworkResourceCell } from "@/modules/networks/table/NetworkResourceCell";
 import NetworkRoutingPeerCell from "@/modules/networks/table/NetworkRoutingPeerCell";
 import { GlobalSearchModal } from "@/modules/search/GlobalSearchModal";
+import { useLocale } from "@/i18n/locale";
 
 export const NetworkTableColumns: ColumnDef<Network>[] = [
   {
@@ -96,6 +97,8 @@ export default function NetworksTable({
   data,
   headingTarget,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const [searchModal, setSearchModal] = useState(false);
@@ -115,7 +118,11 @@ export default function NetworksTable({
     () => [
       { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
       { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Inactive", dotClass: "bg-nb-gray-700" },
+      {
+        value: false,
+        label: "Inactive",
+        dotClass: "bg-nb-gray-700",
+      },
     ],
     [],
   );
@@ -124,7 +131,7 @@ export default function NetworksTable({
     () => [
       {
         id: "active",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -133,11 +140,13 @@ export default function NetworksTable({
             options={statusOptions}
           />
         ),
-        formatChip: (v) =>
-          formatRadioChip(v as boolean | undefined, statusOptions),
+        formatChip: (v) => {
+          const chip = formatRadioChip(v as boolean | undefined, statusOptions);
+          return chip && translate(chip);
+        },
       },
     ],
-    [statusOptions],
+    [translate, statusOptions],
   );
 
   return (
@@ -148,14 +157,16 @@ export default function NetworksTable({
           <DataTable
             headingTarget={headingTarget}
             isLoading={isLoading}
-            text={"Networks"}
+            text={translate("Networks")}
             sorting={sorting}
             setSorting={setSorting}
             columns={NetworkTableColumns}
             data={data}
             initialPageSize={25}
             showResetFilterButton={false}
-            searchPlaceholder={"Search by network name or description..."}
+            searchPlaceholder={translate(
+              "Search by network name or description...",
+            )}
             columnVisibility={{
               description: false,
               active: false,
@@ -178,10 +189,10 @@ export default function NetworksTable({
                     size={"large"}
                   />
                 }
-                title={"Create New Network"}
-                description={
-                  "It looks like you don't have any networks. Access internal resources in your LANs and VPC by adding a network."
-                }
+                title={translate("Create New Network")}
+                description={translate(
+                  "It looks like you don't have any networks. Access internal resources in your LANs and VPC by adding a network.",
+                )}
                 button={
                   <div className={"gap-x-4 flex items-center justify-center"}>
                     <AddNetworkButton />
@@ -189,12 +200,12 @@ export default function NetworksTable({
                 }
                 learnMore={
                   <>
-                    Learn more about
+                    {translate("Learn more about")}
                     <InlineLink
                       href={"https://docs.netbird.io/how-to/networks"}
                       target={"_blank"}
                     >
-                      Networks
+                      {translate("Networks")}
                       <ExternalLinkIcon size={12} />
                     </InlineLink>
                   </>
@@ -241,6 +252,8 @@ export default function NetworksTable({
 }
 
 const AddNetworkButton = () => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { openCreateNetworkModal } = useNetworksContext();
@@ -252,7 +265,7 @@ const AddNetworkButton = () => {
       data-testid={"add-network"}
     >
       <PlusCircle size={16} />
-      Add Network
+      {t("Add Network")}
     </Button>
   );
 };

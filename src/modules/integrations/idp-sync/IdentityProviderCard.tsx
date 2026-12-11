@@ -10,6 +10,7 @@ import googleLogo from "@/assets/integrations/google-workspace.png";
 import jumpcloudLogo from "@/assets/integrations/jumpcloud.png";
 import oktaLogo from "@/assets/integrations/okta.png";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
+import { useLocale } from "@/i18n/locale";
 
 type IDP = "azure" | "google" | "okta" | "jumpcloud" | "generic" | "entraScim";
 const idpImages: { [key in IDP]?: StaticImageData } = {
@@ -22,6 +23,8 @@ const idpImages: { [key in IDP]?: StaticImageData } = {
 };
 
 export const IdentityProviderCard = () => {
+  const { t } = useLocale();
+
   const {
     isAnyIntegrationEnabled,
     isAzureEnabled,
@@ -65,9 +68,11 @@ export const IdentityProviderCard = () => {
           <FingerprintIcon size={16} />
         )
       }
-      title={"Identity Provider Sync"}
+      title={t("Identity Provider Sync")}
       action={<FeatureCardStatus enabled={enabled} />}
-      description={"Sync users and groups from Okta, Microsoft or Google IdP"}
+      description={t(
+        "Sync users and groups from Okta, Microsoft or Google IdP",
+      )}
     />
   );
 };

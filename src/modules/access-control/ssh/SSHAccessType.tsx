@@ -9,6 +9,7 @@ import {
 } from "@components/Select";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { ShieldHalfIcon, ShieldUserIcon } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value: "full" | "limited";
@@ -16,6 +17,8 @@ type Props = {
 };
 
 export const SSHAccessType = ({ value, onChange }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   return (
@@ -34,15 +37,15 @@ export const SSHAccessType = ({ value, onChange }: Props) => {
           ) : (
             <ShieldHalfIcon size={15} className={"text-nb-gray-300 shrink-0"} />
           )}
-          <SelectValue placeholder="Select ssh access type..." />
+          <SelectValue placeholder={t("Select ssh access type...")} />
         </div>
       </SelectTrigger>
       <SelectContent data-testid={"ssh-access-selection"}>
         <SelectItem value="full" className={"whitespace-nowrap"}>
-          Full Access
+          {t("Full Access")}
         </SelectItem>
         <SelectItem value="limited" className={"whitespace-nowrap"}>
-          Limited Access
+          {t("Limited Access")}
         </SelectItem>
       </SelectContent>
     </Select>

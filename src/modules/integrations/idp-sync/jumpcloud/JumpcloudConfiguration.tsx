@@ -36,6 +36,7 @@ import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefix
 import { GroupPrefixInput } from "@/modules/integrations/idp-sync/GroupPrefixInput";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -73,6 +74,8 @@ type ModalProps = {
 };
 
 export function ConfigurationContent({ onSuccess, config }: ModalProps) {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
 
@@ -105,8 +108,8 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
       title: `Regenerate Auth Token?`,
       description:
         "Are you sure you want to regenerate the auth token? You will need to update the token in your Jumpcloud configuration.",
-      confirmText: "Regenerate",
-      cancelText: "Cancel",
+      confirmText: t("Regenerate"),
+      cancelText: t("Cancel"),
       type: "default",
     });
 
@@ -128,8 +131,8 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
     const choice = await confirm({
       title: `Delete integration?`,
       description: "Are you sure you want to delete this integration?",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
 
@@ -200,7 +203,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Settings
+            {t("Settings")}
           </TabsTrigger>
           <TabsTrigger value={"group-sync"}>
             <FolderGit2
@@ -227,7 +230,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Danger Zone
+            {t("Danger Zone")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value={"settings"} className={"px-8 text-sm"}>
@@ -295,7 +298,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
             <Label>
               <div className={"flex gap-2 items-center"}>
                 <AlertOctagon size={16} />
-                Delete Integration
+                {t("Delete Integration")}
               </div>
             </Label>
             <HelpText className={"max-w-lg mt-2"}>
@@ -311,7 +314,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
             className={"mt-3"}
             onClick={deleteIntegration}
           >
-            Delete Integration
+            {t("Delete Integration")}
           </Button>
         </TabsContent>
       </Tabs>
@@ -320,7 +323,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
       <ModalFooter className={"items-center gap-4"}>
         <ModalClose asChild={true}>
           <Button variant={"secondary"} className={"w-full"}>
-            Cancel
+            {t("Cancel")}
           </Button>
         </ModalClose>
 
@@ -330,7 +333,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
           disabled={!hasChanges}
           onClick={updateIntegration}
         >
-          Save
+          {t("Save")}
         </Button>
       </ModalFooter>
     </ModalContent>

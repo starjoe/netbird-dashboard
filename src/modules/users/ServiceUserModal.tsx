@@ -21,6 +21,7 @@ import React, { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import { Role, User } from "@/interfaces/User";
 import { UserRoleSelector } from "@/modules/users/UserRoleSelector";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;
@@ -42,6 +43,8 @@ type ModalProps = {
 };
 
 export function ServiceUserModalContent({ onSuccess }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   const userRequest = useApiCall<User>("/users");
   const { mutate } = useSWRConfig();
   const [name, setName] = useState("");
@@ -49,8 +52,8 @@ export function ServiceUserModalContent({ onSuccess }: Readonly<ModalProps>) {
 
   const create = async () => {
     notify({
-      title: "Service user created",
-      description: `${name} was successfully created.`,
+      title: t("Service user created"),
+      description: t("{value} was successfully created.", { value: name }),
       promise: userRequest
         .post({
           name,
@@ -62,7 +65,7 @@ export function ServiceUserModalContent({ onSuccess }: Readonly<ModalProps>) {
           onSuccess && onSuccess();
           mutate("/users?service_user=true");
         }),
-      loadingMessage: "Creating service user...",
+      loadingMessage: t("Creating service user..."),
     });
   };
 
@@ -74,10 +77,10 @@ export function ServiceUserModalContent({ onSuccess }: Readonly<ModalProps>) {
     <ModalContent flow="service_user" maxWidthClass={"max-w-lg"}>
       <ModalHeader
         icon={<IconSettings2 />}
-        title={"Create Service User"}
-        description={
-          "Service users are non-login users that are not associated with any specific person."
-        }
+        title={t("Create Service User")}
+        description={t(
+          "Service users are non-login users that are not associated with any specific person.",
+        )}
         color={"netbird"}
       />
 
@@ -111,19 +114,19 @@ export function ServiceUserModalContent({ onSuccess }: Readonly<ModalProps>) {
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/how-to/access-netbird-public-api"}
               target={"_blank"}
             >
-              Service Users
+              {t("Service Users")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
 
           <Button
@@ -133,7 +136,7 @@ export function ServiceUserModalContent({ onSuccess }: Readonly<ModalProps>) {
             data-testid={"create-service-user"}
           >
             <PlusCircle size={16} />
-            Create Service User
+            {t("Create Service User")}
           </Button>
         </div>
       </ModalFooter>

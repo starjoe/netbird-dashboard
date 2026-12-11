@@ -5,6 +5,7 @@ import { cn } from "@utils/helpers";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import * as React from "react";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
+import { useLocale } from "@/i18n/locale";
 import { useToggleAnimation } from "@/modules/navigation/useToggleAnimation";
 
 type Props = {
@@ -42,6 +43,7 @@ export default function SidebarItemGroup({
   id,
 }: Readonly<Props>) {
   const { isNavigationCollapsed, mobileNavOpen } = useApplicationContext();
+  const { t } = useLocale();
 
   // A group with a heading is set apart by the heading and space alone. The
   // icon-only sidebar has no room for the heading, so a divider drawn in its
@@ -81,7 +83,9 @@ export default function SidebarItemGroup({
         iconOnly && "opacity-0 group-hover/navigation:opacity-100",
       )}
     >
-      <span className={"truncate"}>{label}</span>
+      <span className={"truncate"}>
+        {typeof label === "string" ? t(label) : label}
+      </span>
       {badge}
       {canToggle && (
         <Chevron

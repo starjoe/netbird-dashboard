@@ -36,6 +36,7 @@ import ServiceUserNameCell from "@/modules/users/table-cells/ServiceUserNameCell
 import UserActionCell from "@/modules/users/table-cells/UserActionCell";
 import UserRoleCell from "@/modules/users/table-cells/UserRoleCell";
 import UserStatusCell from "@/modules/users/table-cells/UserStatusCell";
+import { useLocale } from "@/i18n/locale";
 
 export const ServiceUsersTableColumns: ColumnDef<User>[] = [
   {
@@ -92,6 +93,8 @@ export default function ServiceUsersTable({
   isLoading,
   headingTarget,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   useFetchApi("/groups");
   const { mutate } = useSWRConfig();
   const router = useRouter();
@@ -115,29 +118,29 @@ export default function ServiceUsersTable({
 
   const statusOptions = useMemo<RadioOption<string | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: "active", label: "Active", dotClass: "bg-green-500" },
-      { value: "blocked", label: "Blocked", dotClass: "bg-red-500" },
+      { value: undefined, label: translate("All"), dotClass: "bg-nb-gray-500" },
+      { value: "active", label: translate("Active"), dotClass: "bg-green-500" },
+      { value: "blocked", label: translate("Blocked"), dotClass: "bg-red-500" },
     ],
-    [],
+    [translate],
   );
 
   const roleOptions = useMemo<CheckboxOption<string>[]>(
     () => [
-      { value: "admin", label: "Admin" },
-      { value: "user", label: "User" },
-      { value: "network_admin", label: "Network Admin" },
-      { value: "billing_admin", label: "Billing Admin" },
-      { value: "auditor", label: "Auditor" },
+      { value: "admin", label: translate("Admin") },
+      { value: "user", label: translate("User") },
+      { value: "network_admin", label: translate("Network Admin") },
+      { value: "billing_admin", label: translate("Billing Admin") },
+      { value: "auditor", label: translate("Auditor") },
     ],
-    [],
+    [translate],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "status",
-        label: "Status",
+        label: translate("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as string | undefined}
@@ -151,7 +154,7 @@ export default function ServiceUsersTable({
       },
       {
         id: "role_filter",
-        label: "Role",
+        label: translate("Role"),
         renderPicker: (p) => (
           <CheckboxListPicker
             value={p.value as string[] | undefined}
@@ -164,14 +167,14 @@ export default function ServiceUsersTable({
           formatCheckboxChip(v as string[] | undefined, roleOptions, "roles"),
       },
     ],
-    [statusOptions, roleOptions],
+    [translate, statusOptions, roleOptions],
   );
 
   return (
     <DataTable
       headingTarget={headingTarget}
       isLoading={isLoading}
-      text={"Service Users"}
+      text={translate("Service Users")}
       sorting={sorting}
       setSorting={setSorting}
       columns={ServiceUsersTableColumns}
@@ -189,7 +192,7 @@ export default function ServiceUsersTable({
         is_current: false,
         role_filter: false,
       }}
-      searchPlaceholder={"Search by name or role..."}
+      searchPlaceholder={translate("Search by name or role...")}
       getStartedCard={
         <GetStartedTest
           icon={
@@ -199,10 +202,10 @@ export default function ServiceUsersTable({
               size={"large"}
             />
           }
-          title={"Create Service User"}
-          description={
-            "It looks like you don't have any service users. Get started by creating a service user."
-          }
+          title={translate("Create Service User")}
+          description={translate(
+            "It looks like you don't have any service users. Get started by creating a service user.",
+          )}
           button={
             <div className={"flex flex-col"}>
               <div>
@@ -214,7 +217,7 @@ export default function ServiceUsersTable({
                     disabled={!permission.users.create}
                   >
                     <PlusCircle size={16} />
-                    Create Service User
+                    {translate("Create Service User")}
                   </Button>
                 </ServiceUserModal>
               </div>
@@ -222,14 +225,14 @@ export default function ServiceUsersTable({
           }
           learnMore={
             <>
-              Learn more about
+              {translate("Learn more about")}
               <InlineLink
                 href={
                   "https://docs.netbird.io/how-to/access-netbird-public-api"
                 }
                 target={"_blank"}
               >
-                Service Users
+                {translate("Service Users")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </>
@@ -247,7 +250,7 @@ export default function ServiceUsersTable({
                 disabled={!permission.users.create}
               >
                 <PlusCircle size={16} />
-                Create Service User
+                {translate("Create Service User")}
               </Button>
             </ServiceUserModal>
           )}

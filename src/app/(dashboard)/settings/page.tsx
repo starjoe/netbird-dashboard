@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/i18n/locale";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { VerticalTabs } from "@components/VerticalTabs";
 import {
@@ -37,6 +38,7 @@ import {
 } from "@/cloud/settings/CloudSettings";
 
 export default function NetBirdSettings() {
+  const { t } = useLocale();
   const queryParams = useSearchParams();
   const queryTab = queryParams.get("tab");
   const { permission } = usePermissions();
@@ -68,19 +70,19 @@ export default function NetBirdSettings() {
                 data-testid="settings-tab-authentication"
               >
                 <ShieldIcon size={14} />
-                Authentication
+                {t("Authentication")}
               </VerticalTabs.Trigger>
               {permission.setup_keys.read && (
                 <VerticalTabs.Trigger value="setup-keys">
                   <KeyRound size={14} />
-                  Setup Keys
+                  {t("Setup Keys")}
                 </VerticalTabs.Trigger>
               )}
               {account?.settings?.embedded_idp_enabled &&
                 permission?.identity_providers?.read && (
                   <VerticalTabs.Trigger value="identity-providers">
                     <FingerprintIcon size={14} />
-                    Identity Providers
+                    {t("Identity Providers")}
                   </VerticalTabs.Trigger>
                 )}
               <VerticalTabs.Trigger
@@ -88,32 +90,32 @@ export default function NetBirdSettings() {
                 data-testid="settings-tab-groups"
               >
                 <FolderGit2Icon size={14} />
-                Groups
+                {t("Groups")}
               </VerticalTabs.Trigger>
               <VerticalTabs.Trigger
                 value="permissions"
                 data-testid="settings-tab-permissions"
               >
                 <LockIcon size={14} />
-                Permissions
+                {t("Permissions")}
               </VerticalTabs.Trigger>
               <VerticalTabs.Trigger
                 value="networks"
                 data-testid="settings-tab-networks"
               >
                 <NetworkIcon size={14} />
-                Networks
+                {t("Networks")}
               </VerticalTabs.Trigger>
               <VerticalTabs.Trigger
                 value="clients"
                 data-testid="settings-tab-clients"
               >
                 <MonitorSmartphoneIcon size={14} />
-                Clients
+                {t("Clients")}
               </VerticalTabs.Trigger>
               <VerticalTabs.Trigger value="metrics">
                 <ChartNoAxesCombined size={14} />
-                Metrics
+                {t("Metrics")}
               </VerticalTabs.Trigger>
               <VerticalTabs.Trigger value="mcp" data-testid="settings-tab-mcp">
                 <CodeIcon size={14} />
@@ -125,7 +127,7 @@ export default function NetBirdSettings() {
           <DangerZoneTabTrigger />
         </VerticalTabs.List>
         <RestrictedAccess
-          page={"Settings"}
+          page={t("Settings")}
           hasAccess={permission?.billing?.read || permission?.settings?.read}
         >
           <div className={"w-full"}>
@@ -149,6 +151,8 @@ export default function NetBirdSettings() {
 }
 
 const DangerZoneTabTrigger = () => {
+  const { t } = useLocale();
+
   const { isOwner } = useLoggedInUser();
 
   const { isAccountWithMSPParent } = useMSP();
@@ -158,7 +162,7 @@ const DangerZoneTabTrigger = () => {
     isOwner && (
       <VerticalTabs.Trigger value="danger-zone" disabled={!isOwner}>
         <AlertOctagonIcon size={14} />
-        Danger zone
+        {t("Danger zone")}
       </VerticalTabs.Trigger>
     )
   );

@@ -8,6 +8,7 @@ import { Group } from "@/interfaces/Group";
 import { useUsers } from "@/contexts/UsersProvider";
 import Badge from "@components/Badge";
 import { CircleUser } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -26,6 +27,8 @@ export default function AuthNetBirdOnlyModal({
   onSave,
   onRemove,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { users } = useUsers();
   const [groups, setGroups] = useState<Group[]>(currentGroups);
   const isEditing = isEnabled;
@@ -70,18 +73,18 @@ export default function AuthNetBirdOnlyModal({
             {isEditing ? (
               <>
                 <Button variant="danger-text" onClick={handleRemove}>
-                  Remove
+                  {t("Remove")}
                 </Button>
                 <div className="flex gap-3">
                   <ModalClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary">{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant="primary"
                     onClick={handleSave}
                     disabled={groups.length === 0}
                   >
-                    Save
+                    {t("Save")}
                   </Button>
                 </div>
               </>
@@ -90,14 +93,14 @@ export default function AuthNetBirdOnlyModal({
                 <div />
                 <div className="flex gap-3">
                   <ModalClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary">{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant="primary"
                     onClick={handleSave}
                     disabled={groups.length === 0}
                   >
-                    Enable
+                    {t("Enable")}
                   </Button>
                 </div>
               </>

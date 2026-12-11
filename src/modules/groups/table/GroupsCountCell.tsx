@@ -3,6 +3,7 @@ import FullTooltip from "@components/FullTooltip";
 import { cn } from "@utils/helpers";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   icon: React.ReactNode;
@@ -20,6 +21,8 @@ export default function GroupsCountCell({
   href,
   hidden = false,
 }: Props) {
+  const { t } = useLocale();
+
   const router = useRouter();
 
   const handleClick = () => {
@@ -32,7 +35,7 @@ export default function GroupsCountCell({
         className={"w-full"}
         content={
           <div className={"text-xs"}>
-            Group{" "}
+            {t("Group")}{" "}
             <span className={"text-netbird font-medium"}>{groupName}</span> is
             used in <span className={"font-medium text-netbird"}>{count}</span>{" "}
             {text}

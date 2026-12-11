@@ -15,6 +15,7 @@ import { ArrowRightFromLine, Globe, LockKeyhole } from "lucide-react";
 import { HelpTooltip } from "@components/HelpTooltip";
 import { Label } from "@components/Label";
 import HelpText from "@components/HelpText";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: ServiceMode;
@@ -62,6 +63,8 @@ export const ReverseProxyServiceModeSelector = ({
   disabled,
   domain,
 }: Props) => {
+  const { t } = useLocale();
+
   const selected = value ?? ServiceMode.HTTP;
   const selectedMode = SERVICE_MODES[selected];
   const isL4Supported = domain?.supports_custom_ports !== undefined;
@@ -76,10 +79,11 @@ export const ReverseProxyServiceModeSelector = ({
   return (
     <div className="flex justify-between items-center gap-10 mt-2">
       <div>
-        <Label>Service Type</Label>
+        <Label>{t("Service Type")}</Label>
         <HelpText>
-          Select a type to define how the proxy handles and forwards traffic to
-          your backend services.
+          {t(
+            "Select a type to define how the proxy handles and forwards traffic to your backend services.",
+          )}
         </HelpText>
       </div>
       <Select
@@ -93,7 +97,7 @@ export const ReverseProxyServiceModeSelector = ({
             data-testid={"service-mode-select-button"}
           >
             {selectedMode.icon}
-            <SelectValue placeholder="Select type..." />
+            <SelectValue placeholder={t("Select type...")} />
           </div>
         </SelectTrigger>
         <SelectContent data-testid={"service-mode-selection"}>

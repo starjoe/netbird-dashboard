@@ -56,6 +56,7 @@ import {
   PolicyLimits,
 } from "@/modules/agent-network/data/mockData";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -122,6 +123,8 @@ function AgentPolicyModalContent({
   onDraftSubmit?: (policy: Omit<AgentPolicy, "id">) => void;
   onSuccess: () => void;
 }) {
+  const { t } = useLocale();
+
   const {
     providers: accountProviders,
     addPolicy,
@@ -301,7 +304,7 @@ function AgentPolicyModalContent({
         <TabsList justify={"start"} className={"px-8"}>
           <TabsTrigger value={"policy"}>
             <ArrowRightLeft size={16} />
-            Policy
+            {t("Policy")}
           </TabsTrigger>
           <TabsTrigger value={"limits"}>
             <Gauge size={16} />
@@ -319,7 +322,7 @@ function AgentPolicyModalContent({
               <div className={"w-full self-start"}>
                 <Label className={"mb-2"}>
                   <FolderDown size={15} />
-                  Source
+                  {t("Source")}
                   <HelpTooltip
                     content={
                       <>
@@ -363,7 +366,7 @@ function AgentPolicyModalContent({
             <div>
               <Label>Name of the Policy</Label>
               <HelpText>
-                Set an easily identifiable name for your policy.
+                {t("Set an easily identifiable name for your policy.")}
               </HelpText>
               <Input
                 value={name}
@@ -375,9 +378,11 @@ function AgentPolicyModalContent({
               />
             </div>
             <div>
-              <Label>Description (optional)</Label>
+              <Label>{t("Description (optional)")}</Label>
               <HelpText>
-                Write a short description to add more context to this policy.
+                {t(
+                  "Write a short description to add more context to this policy.",
+                )}
               </HelpText>
               <Textarea
                 value={description}
@@ -403,12 +408,12 @@ function AgentPolicyModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/agent-network"}
               target={"_blank"}
             >
-              Agent Network
+              {t("Agent Network")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -419,7 +424,7 @@ function AgentPolicyModalContent({
               {tab === "policy" && (
                 <>
                   <ModalClose asChild>
-                    <Button variant={"secondary"}>Cancel</Button>
+                    <Button variant={"secondary"}>{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant={"primary"}
@@ -428,7 +433,7 @@ function AgentPolicyModalContent({
                       !canContinueFromPolicy || name.trim().length === 0
                     }
                   >
-                    Continue
+                    {t("Continue")}
                   </Button>
                 </>
               )}
@@ -438,13 +443,13 @@ function AgentPolicyModalContent({
                     variant={"secondary"}
                     onClick={() => setTab("policy")}
                   >
-                    Back
+                    {t("Back")}
                   </Button>
                   <Button
                     variant={"primary"}
                     onClick={() => setTab("guardrails")}
                   >
-                    Continue
+                    {t("Continue")}
                   </Button>
                 </>
               )}
@@ -454,7 +459,7 @@ function AgentPolicyModalContent({
                     variant={"secondary"}
                     onClick={() => setTab("limits")}
                   >
-                    Back
+                    {t("Back")}
                   </Button>
                   <Button
                     variant={"primary"}
@@ -462,7 +467,7 @@ function AgentPolicyModalContent({
                     disabled={submitDisabled}
                   >
                     <PlusCircle size={16} />
-                    Add Policy
+                    {t("Add Policy")}
                   </Button>
                 </>
               )}
@@ -470,14 +475,14 @@ function AgentPolicyModalContent({
           ) : (
             <>
               <ModalClose asChild>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
                 onClick={handleSubmit}
                 disabled={submitDisabled}
               >
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </>
           )}
@@ -494,6 +499,8 @@ function SourceGroupsSelector({
   value: Group[];
   onChange: React.Dispatch<React.SetStateAction<Group[]>>;
 }) {
+  const { t } = useLocale();
+
   const { users } = useUsers();
   return (
     <PeerGroupSelector
@@ -502,7 +509,7 @@ function SourceGroupsSelector({
         <div className={"flex items-center gap-2"}>
           <Badge className={"py-[3px]"} variant={"gray-ghost"}>
             <CircleUser size={12} />
-            All
+            {t("All")}
           </Badge>
           Select source group(s)...
         </div>

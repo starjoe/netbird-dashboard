@@ -57,6 +57,7 @@ import { Route } from "@/interfaces/Route";
 import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { RoutingPeerMasqueradeSwitch } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;
@@ -71,6 +72,8 @@ export default function RouteModal({
   setOpen,
   distributionGroups,
 }: Props) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const router = useRouter();
   const [routePolicyModal, setRoutePolicyModal] = useState(false);
@@ -80,11 +83,15 @@ export default function RouteModal({
     if (!r?.access_control_groups) return;
 
     const choice = await confirm({
-      title: `Do you want to create a new access control policy for the route '${r.network_id}'?`,
-      description:
+      title: t(
+        "Do you want to create a new access control policy for the route '{value}'?",
+        { value: r.network_id },
+      ),
+      description: t(
         "You have one or more access control groups added to this route. These groups allow you to limit access to this route by using them in access policies.",
-      confirmText: "Create Policy",
-      cancelText: "Later",
+      ),
+      confirmText: t("Create Policy"),
+      cancelText: t("Later"),
       type: "default",
     });
     if (!choice) return;
@@ -157,6 +164,8 @@ export function RouteModalContent({
   isFirstExitNode = false,
   distributionGroups,
 }: ModalProps) {
+  const { t } = useLocale();
+
   const { createRoute } = useRoutes();
   const [tab, setTab] = useState(
     exitNode && peer ? "access-control" : "network",
@@ -308,7 +317,10 @@ export function RouteModalContent({
         enabled: enabled,
         peer: useSinglePeer ? routingPeer?.id : undefined,
         peer_groups: useSinglePeer ? undefined : peerGroups || undefined,
-        network: routeType === "ip-range" ? normalizeHostCIDR(networkRange) : undefined,
+        network:
+          routeType === "ip-range"
+            ? normalizeHostCIDR(networkRange)
+            : undefined,
         domains: domainRouteNames,
         keep_route: useKeepRoute,
         metric: Number(metric) || 9999,
@@ -334,7 +346,8 @@ export function RouteModalContent({
   const cidrError = useMemo(() => {
     if (networkRange == "") return "";
     const validCIDR = isValidIP(networkRange);
-    if (!validCIDR) return "Please enter a valid IP or CIDR, e.g., 192.168.1.1, 192.168.1.0/24 or 2001:db8::/64";
+    if (!validCIDR)
+      return "Please enter a valid IP or CIDR, e.g., 192.168.1.1, 192.168.1.0/24 or 2001:db8::/64";
   }, [networkRange]);
 
   const isGroupsEntered = useMemo(() => {
@@ -397,17 +410,19 @@ export function RouteModalContent({
         title={
           exitNode
             ? isFirstExitNode
-              ? "Set Up Exit Node"
-              : "Add Exit Node"
-            : "Create New  Route"
+              ? t("Set Up Exit Node")
+              : t("Add Exit Node")
+            : t("Create New  Route")
         }
         truncate={!!peer}
         description={
           exitNode
             ? peer
-              ? `Route all traffic through the peer '${peer.name}'`
-              : "Route all internet traffic through a peer"
-            : "Access LANs and VPC by adding a network route."
+              ? t("Route all traffic through the peer '{value}'", {
+                  value: peer.name,
+                })
+              : t("Route all internet traffic through a peer")
+            : t("Access LANs and VPC by adding a network route.")
         }
         color={exitNode ? "yellow" : "netbird"}
       />
@@ -425,7 +440,7 @@ export function RouteModalContent({
                   "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
                 }
               />
-              Route
+              {t("Route")}
             </TabsTrigger>
           )}
 
@@ -436,7 +451,7 @@ export function RouteModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Groups
+            {t("Groups")}
           </TabsTrigger>
           <TabsTrigger
             value={"general"}
@@ -449,7 +464,7 @@ export function RouteModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Name & Description
+            {t("Name & Description")}
           </TabsTrigger>
           <TabsTrigger
             value={"settings"}
@@ -461,16 +476,17 @@ export function RouteModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Additional Settings
+            {t("Additional Settings")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value={"network"} className={"pb-8"}>
           <div className={"px-8 flex-col flex gap-4"}>
             <div className={cn(exitNode && "hidden")}>
-              <Label>Route Type</Label>
+              <Label>{t("Route Type")}</Label>
               <HelpText>
-                Select your route type to add either a network range or a list
-                of domains.
+                {t(
+                  "Select your route type to add either a network range or a list of domains.",
+                )}
               </HelpText>
               <div className={"flex justify-between items-center w-full"}>
                 <ButtonGroup className={"w-full"}>
@@ -480,7 +496,7 @@ export function RouteModalContent({
                     className={"w-full"}
                   >
                     <NetworkIcon size={16} />
-                    Network Range
+                    {t("Network Range")}
                   </ButtonGroup.Button>
                   <ButtonGroup.Button
                     variant={routeType == "domains" ? "tertiary" : "secondary"}
@@ -489,7 +505,7 @@ export function RouteModalContent({
                     data-testid="route-type-domains"
                   >
                     <GlobeIcon size={16} />
-                    Domains
+                    {t("Domains")}
                   </ButtonGroup.Button>
                 </ButtonGroup>
               </div>
@@ -500,12 +516,16 @@ export function RouteModalContent({
                   routeType !== "ip-range" && "hidden",
                 )}
               >
-                <Label>Network Range</Label>
-                <HelpText>Add a private IPv4 or IPv6 address or range</HelpText>
+                <Label>{t("Network Range")}</Label>
+                <HelpText>
+                  {t("Add a private IPv4 or IPv6 address or range")}
+                </HelpText>
                 <Input
                   ref={networkRangeRef}
                   customPrefix={<NetworkIcon size={16} />}
-                  placeholder={"e.g., 172.16.0.1, 172.16.0.0/16, 2001:db8::1 or 2001:db8::/64"}
+                  placeholder={t(
+                    "e.g., 172.16.0.1, 172.16.0.0/16, 2001:db8::1 or 2001:db8::/64",
+                  )}
                   value={networkRange}
                   data-testid={"network-range"}
                   className={"font-mono !text-[13px]"}
@@ -517,10 +537,12 @@ export function RouteModalContent({
               <div
                 className={cn("mt-5 mb-3", routeType !== "domains" && "hidden")}
               >
-                <Label>Domains</Label>
+                <Label>{t("Domains")}</Label>
                 <HelpText>
-                  Add domains that dynamically resolve to one or more IPv4
-                  addresses. <br /> A maximum of 32 domains can be added.
+                  {t(
+                    "Add domains that dynamically resolve to one or more IPv4 addresses.",
+                  )}{" "}
+                  <br /> {t("A maximum of 32 domains can be added.")}
                 </HelpText>
                 <div>
                   {domainRoutes.length > 0 && (
@@ -561,7 +583,7 @@ export function RouteModalContent({
                     onClick={() => setDomainRoutes({ type: "ADD" })}
                   >
                     <PlusIcon size={14} />
-                    Add Domain
+                    {t("Add Domain")}
                   </Button>
                 </div>
                 <div className={cn("mt-6 w-full")}>
@@ -569,9 +591,9 @@ export function RouteModalContent({
                     side={"top"}
                     content={
                       <div className={"text-xs max-w-xs"}>
-                        DNS records for load-balanced systems often change.
-                        Keeping resolved addresses ensures ongoing connections
-                        to active resources remain uninterrupted.
+                        {t(
+                          "DNS records for load-balanced systems often change. Keeping resolved addresses ensures ongoing connections to active resources remain uninterrupted.",
+                        )}
                       </div>
                     }
                     className={"w-full block"}
@@ -583,7 +605,7 @@ export function RouteModalContent({
                         <>
                           <div className={"flex gap-2"}>
                             <GlobeLockIcon size={14} />
-                            Keep Routes
+                            {t("Keep Routes")}
                             <CircleHelp
                               size={12}
                               className={"top-[1px] relative text-nb-gray-300"}
@@ -593,8 +615,9 @@ export function RouteModalContent({
                       }
                       helpText={
                         <div>
-                          Retain previously resolved routes after IP address
-                          updates to maintain stable connections.
+                          {t(
+                            "Retain previously resolved routes after IP address updates to maintain stable connections.",
+                          )}
                         </div>
                       }
                     />
@@ -620,7 +643,7 @@ export function RouteModalContent({
                     data-testid="route-tab-routing-peer"
                   >
                     <MonitorSmartphoneIcon size={16} />
-                    Routing Peer
+                    {t("Routing Peer")}
                   </SegmentedTabs.Trigger>
 
                   <SegmentedTabs.Trigger
@@ -629,14 +652,14 @@ export function RouteModalContent({
                     data-testid="route-tab-peer-group"
                   >
                     <FolderGit2 size={16} />
-                    Peer Group
+                    {t("Peer Group")}
                   </SegmentedTabs.Trigger>
                 </SegmentedTabs.List>
                 <SegmentedTabs.Content value={"routing-peer"}>
                   <div>
                     <HelpText>
-                      Assign a single peer as a routing peer for the
-                      {exitNode ? " exit node." : " network route."}
+                      {t("Assign a single peer as a routing peer for the")}
+                      {exitNode ? t("exit node.") : t("network route.")}
                     </HelpText>
                     <PeerSelector
                       onChange={setRoutingPeer}
@@ -648,8 +671,8 @@ export function RouteModalContent({
                 <SegmentedTabs.Content value={"peer-group"}>
                   <div>
                     <HelpText>
-                      Assign a peer group with machines to be used as
-                      {exitNode ? " exit nodes." : " routing peers."}
+                      {t("Assign a peer group with machines to be used as")}
+                      {exitNode ? t("exit nodes.") : t("routing peers.")}
                     </HelpText>
                     <PeerGroupSelector
                       data-testid={"routing-peer-groups-selector"}
@@ -666,13 +689,19 @@ export function RouteModalContent({
         <TabsContent value={"access-control"} className={"pb-8"}>
           <div className={"px-8 flex-col flex gap-6"}>
             <div>
-              <Label>Distribution Groups</Label>
+              <Label>{t("Distribution Groups")}</Label>
               <HelpText>
                 {exitNode
                   ? peer
-                    ? `Route all internet traffic through this peer for the following groups`
-                    : `Route all internet traffic through the peer(s) for the following groups`
-                  : "Advertise this route to peers that belong to the following groups"}
+                    ? t(
+                        "Route all internet traffic through this peer for the following groups",
+                      )
+                    : t(
+                        "Route all internet traffic through the peer(s) for the following groups",
+                      )
+                  : t(
+                      "Advertise this route to peers that belong to the following groups",
+                    )}
               </HelpText>
               <PeerGroupSelector
                 data-testid={"distribution-groups-selector"}
@@ -681,10 +710,11 @@ export function RouteModalContent({
               />
             </div>
             <div>
-              <Label>Access Control Groups (optional)</Label>
+              <Label>{t("Access Control Groups (optional)")}</Label>
               <HelpText>
-                These groups allow you to limit access to this route. Simply use
-                these groups as a destination when creating access policies.
+                {t(
+                  "These groups allow you to limit access to this route. Simply use these groups as a destination when creating access policies.",
+                )}
               </HelpText>
               <PeerGroupSelector
                 data-testid={"access-control-groups-selector"}
@@ -697,9 +727,11 @@ export function RouteModalContent({
         <TabsContent value={"general"} className={"px-8 pb-6"}>
           <div className={"flex flex-col gap-6"}>
             <div>
-              <Label>Network Identifier</Label>
+              <Label>{t("Network Identifier")}</Label>
               <HelpText>
-                Add a unique network identifier that is assigned to each device.
+                {t(
+                  "Add a unique network identifier that is assigned to each device.",
+                )}
               </HelpText>
               <Input
                 error={networkIdentifierError}
@@ -707,21 +739,23 @@ export function RouteModalContent({
                 data-testid={"network-identifier"}
                 tabIndex={0}
                 ref={nameRef}
-                placeholder={"e.g., aws-eu-central-1-vpc"}
+                placeholder={t("e.g., aws-eu-central-1-vpc")}
                 value={networkIdentifier}
                 onChange={(e) => setNetworkIdentifier(e.target.value)}
               />
             </div>
             <div>
-              <Label>Description (optional)</Label>
+              <Label>{t("Description (optional)")}</Label>
               <HelpText>
-                Write a short description to add more context to this route.
+                {t(
+                  "Write a short description to add more context to this route.",
+                )}
               </HelpText>
               <Textarea
                 data-testid={"description"}
-                placeholder={
-                  "e.g., Route to access all devices in the AWS VPC, located in Frankfurt."
-                }
+                placeholder={t(
+                  "e.g., Route to access all devices in the AWS VPC, located in Frankfurt.",
+                )}
                 value={description}
                 rows={3}
                 onChange={(e) => setDescription(e.target.value)}
@@ -737,10 +771,10 @@ export function RouteModalContent({
               label={
                 <>
                   <Power size={15} />
-                  Enable Route
+                  {t("Enable Route")}
                 </>
               }
-              helpText={"Use this switch to enable or disable the route."}
+              helpText={t("Use this switch to enable or disable the route.")}
             />
 
             {exitNode && (
@@ -750,12 +784,12 @@ export function RouteModalContent({
                 label={
                   <>
                     <IconDirectionSign size={15} />
-                    Auto Apply Route
+                    {t("Auto Apply Route")}
                   </>
                 }
-                helpText={
-                  "Automatically apply this exit node to your distribution groups. This requires NetBird client v0.55.0 or higher."
-                }
+                helpText={t(
+                  "Automatically apply this exit node to your distribution groups. This requires NetBird client v0.55.0 or higher.",
+                )}
               />
             )}
 
@@ -770,9 +804,9 @@ export function RouteModalContent({
 
             <div className={cn("flex justify-between")}>
               <div>
-                <Label>Metric</Label>
+                <Label>{t("Metric")}</Label>
                 <HelpText className={"max-w-[200px]"}>
-                  A lower metric indicates higher priority routes.
+                  {t("A lower metric indicates higher priority routes.")}
                 </HelpText>
               </div>
 
@@ -801,7 +835,7 @@ export function RouteModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 exitNode
@@ -810,7 +844,7 @@ export function RouteModalContent({
               }
               target={"_blank"}
             >
-              {exitNode ? "Exit Nodes" : "Network Routes"}
+              {exitNode ? t("Exit Nodes") : t("Network Routes")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -818,13 +852,13 @@ export function RouteModalContent({
         <div className={"flex gap-3 w-full justify-end"}>
           {(tab == "network" || (tab == "access-control" && exitNode)) && (
             <ModalClose asChild={true}>
-              <Button variant={"secondary"}>Cancel</Button>
+              <Button variant={"secondary"}>{t("Cancel")}</Button>
             </ModalClose>
           )}
 
           {tab == "access-control" && !exitNode && (
             <Button variant={"secondary"} onClick={() => setTab("network")}>
-              Back
+              {t("Back")}
             </Button>
           )}
 
@@ -833,13 +867,13 @@ export function RouteModalContent({
               variant={"secondary"}
               onClick={() => setTab("access-control")}
             >
-              Back
+              {t("Back")}
             </Button>
           )}
 
           {tab == "settings" && (
             <Button variant={"secondary"} onClick={() => setTab("general")}>
-              Back
+              {t("Back")}
             </Button>
           )}
 
@@ -850,7 +884,7 @@ export function RouteModalContent({
               disabled={!isNetworkEntered}
               data-testid="route-continue"
             >
-              Continue
+              {t("Continue")}
             </Button>
           )}
           {tab == "access-control" && (
@@ -860,7 +894,7 @@ export function RouteModalContent({
               disabled={!isGroupsEntered}
               data-testid="route-continue"
             >
-              Continue
+              {t("Continue")}
             </Button>
           )}
           {tab == "general" && (
@@ -870,7 +904,7 @@ export function RouteModalContent({
               disabled={!isNameEntered || !isNetworkEntered}
               data-testid="route-continue"
             >
-              Continue
+              {t("Continue")}
             </Button>
           )}
           {tab == "settings" && (
@@ -881,7 +915,7 @@ export function RouteModalContent({
               onClick={createRouteHandler}
             >
               <PlusCircle size={16} />
-              {exitNode ? "Add Exit Node" : "Add Route"}
+              {exitNode ? t("Add Exit Node") : t("Add Route")}
             </Button>
           )}
         </div>

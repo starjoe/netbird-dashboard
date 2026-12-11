@@ -25,6 +25,7 @@ import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { Network } from "@/interfaces/Network";
 import { ReverseProxyTarget } from "@/interfaces/ReverseProxy";
 import ReverseProxyTargetAccessActionBadge from "@/modules/reverse-proxy/targets/ReverseProxyTargetAccessActionBadge";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   targets: ReverseProxyTarget[];
@@ -45,12 +46,15 @@ export default function ReverseProxyHTTPTargets({
   initialNetwork,
   onNavigateToResources,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   return (
     <div>
-      <Label>HTTPS Targets</Label>
+      <Label>{t("HTTPS Targets")}</Label>
       <HelpText>
-        Add one or more devices running your service or resources to make it
-        publicly accessible.
+        {t(
+          "Add one or more devices running your service or resources to make it publicly accessible.",
+        )}
       </HelpText>
 
       {targets.length > 0 && (
@@ -99,7 +103,11 @@ export default function ReverseProxyHTTPTargets({
                       />
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="default-outline" className="!px-3" data-testid="target-row-actions">
+                          <Button
+                            variant="default-outline"
+                            className="!px-3"
+                            data-testid="target-row-actions"
+                          >
                             <MoreVertical size={16} className="shrink-0" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -113,7 +121,7 @@ export default function ReverseProxyHTTPTargets({
                           >
                             <div className="flex gap-3 items-center">
                               <Edit size={14} className="shrink-0" />
-                              Edit Target
+                              {t("Edit Target")}
                             </div>
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -123,7 +131,7 @@ export default function ReverseProxyHTTPTargets({
                           >
                             <div className="flex gap-3 items-center">
                               <MinusCircleIcon size={14} className="shrink-0" />
-                              Remove Target
+                              {t("Remove Target")}
                             </div>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -146,7 +154,7 @@ export default function ReverseProxyHTTPTargets({
         disabled={!!(initialNetwork && !initialNetwork.resources?.length)}
       >
         <PlusIcon size={14} />
-        Add Target
+        {t("Add Target")}
       </Button>
 
       {initialNetwork && !initialNetwork.resources?.length && (

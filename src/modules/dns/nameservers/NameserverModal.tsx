@@ -39,6 +39,7 @@ import DNSIcon from "@/assets/icons/DNSIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Nameserver, NameserverGroup } from "@/interfaces/Nameserver";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;
@@ -102,6 +103,8 @@ export function NameserverModalContent({
   preset,
   cell,
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const nsRequest = useApiCall<NameserverGroup>("/dns/nameservers", true);
   const { mutate } = useSWRConfig();
@@ -112,9 +115,9 @@ export function NameserverModalContent({
 
   const update = async (groupIds: string[]) => {
     notify({
-      title: "Update Nameserver",
-      description: "Nameserver was updated successfully.",
-      loadingMessage: "Updating your nameserver...",
+      title: t("Update Nameserver"),
+      description: t("Nameserver was updated successfully."),
+      loadingMessage: t("Updating your nameserver..."),
       promise: nsRequest
         .put(
           {
@@ -138,9 +141,9 @@ export function NameserverModalContent({
 
   const create = async (groupIds: string[]) => {
     notify({
-      title: "Create Nameserver",
-      description: "Nameserver was created successfully.",
-      loadingMessage: "Creating your nameserver...",
+      title: t("Create Nameserver"),
+      description: t("Nameserver was created successfully."),
+      loadingMessage: t("Creating your nameserver..."),
       promise: nsRequest
         .post({
           name: name,
@@ -253,21 +256,24 @@ export function NameserverModalContent({
     <ModalContent flow="dns_nameserver" maxWidthClass={"max-w-xl"}>
       <ModalHeader
         icon={<DNSIcon className={"fill-current"} />}
-        title={isUpdate ? preset?.name : "Add Nameserver"}
-        description={"Use a nameserver to resolve domains in your network"}
+        title={isUpdate ? preset?.name : t("Add Nameserver")}
+        description={t("Use a nameserver to resolve domains in your network")}
         color={"netbird"}
       />
 
       <Tabs defaultValue={tab} onValueChange={(v) => setTab(v)} value={tab}>
         <TabsList justify={"start"} className={"px-8"}>
-          <TabsTrigger value={"nameserver"} data-testid="nameserver-tab-nameserver">
+          <TabsTrigger
+            value={"nameserver"}
+            data-testid="nameserver-tab-nameserver"
+          >
             <ServerIcon
               size={16}
               className={
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Nameserver
+            {t("Nameserver")}
           </TabsTrigger>
           <TabsTrigger
             value={"domains"}
@@ -280,7 +286,7 @@ export function NameserverModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Domains
+            {t("Domains")}
           </TabsTrigger>
           <TabsTrigger
             value={"general"}
@@ -293,7 +299,7 @@ export function NameserverModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Name & Description
+            {t("Name & Description")}
           </TabsTrigger>
         </TabsList>
 
@@ -334,15 +340,16 @@ export function NameserverModalContent({
                 data-testid="add-nameserver-row"
               >
                 <PlusIcon size={14} />
-                Add Nameserver
+                {t("Add Nameserver")}
               </Button>
             </div>
 
             <div>
-              <Label>Distribution Groups</Label>
+              <Label>{t("Distribution Groups")}</Label>
               <HelpText>
-                Advertise this nameserver to peers that belong to the following
-                groups
+                {t(
+                  "Advertise this nameserver to peers that belong to the following groups",
+                )}
               </HelpText>
               <PeerGroupSelector
                 onChange={setGroups}
@@ -359,10 +366,12 @@ export function NameserverModalContent({
               label={
                 <>
                   <Power size={15} />
-                  Enable Nameserver
+                  {t("Enable Nameserver")}
                 </>
               }
-              helpText={"Use this switch to enable or disable the nameserver."}
+              helpText={t(
+                "Use this switch to enable or disable the nameserver.",
+              )}
               disabled={!canAction}
             />
           </div>
@@ -370,10 +379,11 @@ export function NameserverModalContent({
         <TabsContent value={"domains"} className={"pb-8"}>
           <div className={"px-8 flex flex-col gap-6"}>
             <div>
-              <Label>Match Domains</Label>
+              <Label>{t("Match Domains")}</Label>
               <HelpText>
-                Add domain if you want to have a specific one resolved by this
-                nameserver.
+                {t(
+                  "Add domain if you want to have a specific one resolved by this nameserver.",
+                )}
               </HelpText>
               <div>
                 {domains.length > 0 && (
@@ -412,7 +422,7 @@ export function NameserverModalContent({
                   data-testid="add-match-domain"
                 >
                   <PlusIcon size={14} />
-                  Add Domain
+                  {t("Add Domain")}
                 </Button>
               </div>
             </div>
@@ -428,12 +438,12 @@ export function NameserverModalContent({
                 label={
                   <>
                     <Scan size={15} />
-                    Mark match domains as search domains
+                    {t("Mark match domains as search domains")}
                   </>
                 }
-                helpText={
-                  "E.g., 'peer.example.com' will be accessible with 'peer'"
-                }
+                helpText={t(
+                  "E.g., 'peer.example.com' will be accessible with 'peer'",
+                )}
                 disabled={!canAction}
               />
             </div>
@@ -442,13 +452,13 @@ export function NameserverModalContent({
         <TabsContent value={"general"} className={"px-8 pb-6"}>
           <div className={"flex flex-col gap-6"}>
             <div>
-              <Label>DNS Name</Label>
-              <HelpText>Enter a name for this nameserver.</HelpText>
+              <Label>{t("DNS Name")}</Label>
+              <HelpText>{t("Enter a name for this nameserver.")}</HelpText>
               <Input
                 autoFocus={true}
                 tabIndex={0}
                 error={nameLengthError}
-                placeholder={"e.g., Public DNS"}
+                placeholder={t("e.g., Public DNS")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={!canAction}
@@ -456,15 +466,16 @@ export function NameserverModalContent({
               />
             </div>
             <div>
-              <Label>Description (optional)</Label>
+              <Label>{t("Description (optional)")}</Label>
               <HelpText>
-                Write a short description to add more context to this
-                nameserver.
+                {t(
+                  "Write a short description to add more context to this nameserver.",
+                )}
               </HelpText>
               <Textarea
-                placeholder={
-                  "e.g., Berlin office resolver for remote developers"
-                }
+                placeholder={t(
+                  "e.g., Berlin office resolver for remote developers",
+                )}
                 value={description}
                 rows={3}
                 disabled={!canAction}
@@ -479,7 +490,7 @@ export function NameserverModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/how-to/manage-dns-in-your-network"}
               target={"_blank"}
@@ -494,7 +505,7 @@ export function NameserverModalContent({
             <>
               {tab == "nameserver" && (
                 <ModalClose asChild={true}>
-                  <Button variant={"secondary"}>Cancel</Button>
+                  <Button variant={"secondary"}>{t("Cancel")}</Button>
                 </ModalClose>
               )}
 
@@ -503,7 +514,7 @@ export function NameserverModalContent({
                   variant={"secondary"}
                   onClick={() => setTab("nameserver")}
                 >
-                  Back
+                  {t("Back")}
                 </Button>
               )}
 
@@ -514,7 +525,7 @@ export function NameserverModalContent({
                   disabled={!canContinueToDomains}
                   data-testid="nameserver-continue"
                 >
-                  Continue
+                  {t("Continue")}
                 </Button>
               )}
 
@@ -525,7 +536,7 @@ export function NameserverModalContent({
                   disabled={!canContinueToGeneral}
                   data-testid="nameserver-continue"
                 >
-                  Continue
+                  {t("Continue")}
                 </Button>
               )}
 
@@ -535,7 +546,7 @@ export function NameserverModalContent({
                     variant={"secondary"}
                     onClick={() => setTab("domains")}
                   >
-                    Back
+                    {t("Back")}
                   </Button>
 
                   <Button
@@ -545,7 +556,7 @@ export function NameserverModalContent({
                     data-testid="submit-nameserver"
                   >
                     <PlusCircle size={16} />
-                    Add Nameserver
+                    {t("Add Nameserver")}
                   </Button>
                 </>
               )}
@@ -553,7 +564,7 @@ export function NameserverModalContent({
           ) : (
             <>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
@@ -561,7 +572,7 @@ export function NameserverModalContent({
                 onClick={submit}
                 data-testid="submit-nameserver"
               >
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </>
           )}

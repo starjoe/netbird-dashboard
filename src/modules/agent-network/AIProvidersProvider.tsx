@@ -25,6 +25,7 @@ import {
 } from "@/modules/agent-network/data/mockData";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { useMyAgentNetworkSetup } from "@/modules/agent-network/useMyAgentNetworkSetup";
+import { useLocale } from "@/i18n/locale";
 
 export type APIProviderModel = {
   id: string;
@@ -678,6 +679,8 @@ export function useAgentNetworkSettings(enabled = true) {
 type Props = { children: React.ReactNode };
 
 export default function AIProvidersProvider({ children }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   // Gate every fetch on the feature flag so this provider is inert when
   // disabled — it can safely wrap surfaces like the Control Center
   // without hitting agent-network endpoints in deployments that don't
@@ -871,11 +874,11 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
       await mutate().catch(() => undefined);
       notify({
         title: "Provider updated",
-        description: "Settings saved.",
+        description: translate("Settings saved."),
       });
       return true;
     },
-    [apiProviders, providersApi, mutate],
+    [translate, apiProviders, providersApi, mutate],
   );
 
   const toggleProvider = useCallback(
@@ -953,8 +956,8 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await policiesApi.put(merged, `/${id}`);
         await mutatePolicies();
         notify({
-          title: "Policy updated",
-          description: "Settings saved.",
+          title: translate("Policy updated"),
+          description: translate("Settings saved."),
         });
         return true;
       } catch (err) {
@@ -965,7 +968,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         return false;
       }
     },
-    [apiPolicies, policiesApi, mutatePolicies],
+    [translate, apiPolicies, policiesApi, mutatePolicies],
   );
 
   const togglePolicy = useCallback(
@@ -1035,7 +1038,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await mutateGuardrails();
         notify({
           title: "Guardrail updated",
-          description: "Settings saved.",
+          description: translate("Settings saved."),
         });
       } catch (err) {
         notifyFailure({
@@ -1044,7 +1047,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         });
       }
     },
-    [apiGuardrails, guardrailsApi, mutateGuardrails],
+    [translate, apiGuardrails, guardrailsApi, mutateGuardrails],
   );
 
   const deleteGuardrail = useCallback(
@@ -1109,7 +1112,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await mutateBudgetRules();
         notify({
           title: "Global limit updated",
-          description: "Settings saved.",
+          description: translate("Settings saved."),
         });
       } catch (err) {
         notifyFailure({
@@ -1118,7 +1121,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         });
       }
     },
-    [apiBudgetRules, budgetRulesApi, mutateBudgetRules],
+    [translate, apiBudgetRules, budgetRulesApi, mutateBudgetRules],
   );
 
   const toggleBudgetRule = useCallback(
@@ -1192,7 +1195,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await mutateSettings();
         notify({
           title: "Account controls updated",
-          description: "Settings saved.",
+          description: translate("Settings saved."),
         });
         return true;
       } catch (err) {
@@ -1203,7 +1206,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         return false;
       }
     },
-    [settings, settingsApi, mutateSettings],
+    [translate, settings, settingsApi, mutateSettings],
   );
 
   const value = useMemo<AIProvidersContextValue>(

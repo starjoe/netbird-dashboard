@@ -31,6 +31,7 @@ import { DateRange } from "react-day-picker";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import { useLocale } from "@/i18n/locale";
 
 type FilterRow = Record<string, unknown>;
 
@@ -63,6 +64,8 @@ export type AccessLogFilterId =
 export function useAccessLogFilters(options?: {
   include?: AccessLogFilterId[];
 }) {
+  const { t: translate } = useLocale();
+
   const include = options?.include;
   const { providers } = useAIProviders();
   const { users } = useUsers();
@@ -148,7 +151,7 @@ export function useAccessLogFilters(options?: {
       },
       {
         id: "user",
-        label: "User",
+        label: translate("User"),
         renderPicker: (p) => (
           <UsersPicker
             value={p.value as string | undefined}
@@ -162,7 +165,7 @@ export function useAccessLogFilters(options?: {
       },
       {
         id: "group",
-        label: "Group",
+        label: translate("Group"),
         renderPicker: (p) => (
           <GroupsPicker
             value={p.value as string[] | undefined}
@@ -206,7 +209,7 @@ export function useAccessLogFilters(options?: {
           formatCheckboxChip(v as string[] | undefined, modelOptions, "models"),
       },
     ],
-    [userOptions, groups, providerOptions, modelOptions],
+    [translate, userOptions, groups, providerOptions, modelOptions],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(

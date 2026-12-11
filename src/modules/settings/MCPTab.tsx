@@ -21,12 +21,15 @@ import {
 } from "@/modules/mcp/mcp";
 import McpClientIcon from "@/modules/mcp/McpClientIcon";
 import McpClientModal from "@/modules/mcp/McpClientModal";
+import { useLocale } from "@/i18n/locale";
 
 const config = loadConfig();
 // Height of a client tile, so the grid does not jump when the tiles replace the skeleton.
 const TILE_HEIGHT = 91.5;
 
 export default function MCPTab() {
+  const { t } = useLocale();
+
   const url = getMcpServerUrl(config.apiOrigin);
   const cloud = isNetBirdCloud();
   const { data: probed, error } = useSWR(
@@ -49,9 +52,9 @@ export default function MCPTab() {
       <div className={"p-default py-6 max-w-2xl"}>
         <h1 className={"mt-0"}>MCP</h1>
         <Paragraph className={"block"}>
-          Connect an AI assistant to manage your NetBird account.{" "}
+          {t("Connect an AI assistant to manage your NetBird account.")}{" "}
           <InlineLink href={MCP_DOCS_URL} target={"_blank"}>
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>
@@ -62,9 +65,11 @@ export default function MCPTab() {
             className={"mt-6"}
             data-testid={"mcp-disabled"}
           >
-            MCP is disabled. Enable it on the container that runs management.{" "}
+            {t(
+              "MCP is disabled. Enable it on the container that runs management.",
+            )}{" "}
             <InlineLink href={MCP_SELF_HOSTED_DOCS_URL} target={"_blank"}>
-              Learn more
+              {t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Callout>
@@ -75,9 +80,11 @@ export default function MCPTab() {
             className={"mt-6"}
             data-testid={"mcp-token-only"}
           >
-            MCP sign-in is unavailable. Clients need a personal access token.{" "}
+            {t(
+              "MCP sign-in is unavailable. Clients need a personal access token.",
+            )}{" "}
             <InlineLink href={MCP_SIGN_IN_DOCS_URL} target={"_blank"}>
-              Learn more
+              {t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Callout>

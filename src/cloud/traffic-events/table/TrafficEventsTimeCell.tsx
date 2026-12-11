@@ -2,6 +2,7 @@ import { cn } from "@utils/helpers";
 import dayjs from "dayjs";
 import { ClockIcon } from "lucide-react";
 import * as React from "react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   timestamp: string;
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export const TrafficEventsTimeCell = ({ timestamp, className }: Props) => {
+  const { t } = useLocale();
   return (
     <div
       className={cn(
@@ -24,10 +26,10 @@ export const TrafficEventsTimeCell = ({ timestamp, className }: Props) => {
           )}
         >
           <span className={"text-nb-gray-200 flex gap-2 items-center"}>
-            {dayjs(timestamp).format("MMM D, YYYY")}
+            {dayjs(timestamp).format(t("MMM D, YYYY"))}
           </span>
           <span className={"text-nb-gray-400"}>
-            {dayjs(timestamp).format("h:mm:ss A")}
+            {dayjs(timestamp).format(t("h:mm:ss A"))}
           </span>
         </div>
       </div>

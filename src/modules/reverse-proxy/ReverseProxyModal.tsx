@@ -83,6 +83,7 @@ import {
 } from "@/modules/reverse-proxy/targets/useReverseProxyTargetOptions";
 import ReverseProxyDomainInput from "./domain/ReverseProxyDomainInput";
 import { useReverseProxyDomain } from "./domain/useReverseProxyDomain";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -111,6 +112,8 @@ export default function ReverseProxyModal({
   initialTab,
   onSuccess,
 }: Readonly<Props>) {
+  const { t: translate } = useLocale();
+
   const router = useRouter();
   const { permission } = usePermissions();
   const { confirm } = useDialog();
@@ -284,13 +287,10 @@ export default function ReverseProxyModal({
   // Access groups for NetBird-only services. Distinct from bearerGroups
   // (which gates SSO callers); these groups gate inbound peers on
   // private services and feed the auto-generated private-access policy.
-  const [
-    accessGroups,
-    setAccessGroups,
-    { save: saveAccessGroups },
-  ] = useGroupHelper({
-    initial: reverseProxy?.access_groups ?? [],
-  });
+  const [accessGroups, setAccessGroups, { save: saveAccessGroups }] =
+    useGroupHelper({
+      initial: reverseProxy?.access_groups ?? [],
+    });
 
   // Direct upstream is service-level in the UI; on save it patches the
   // (single) cluster target's options.direct_upstream. Defaults off for
@@ -298,9 +298,8 @@ export default function ReverseProxyModal({
   // effectiveDirectUpstream below since they have no WireGuard endpoint
   // to fall back to.
   const [directUpstream, setDirectUpstream] = useState<boolean>(
-    reverseProxy?.targets?.some(
-      (t) => t.options?.direct_upstream === true,
-    ) ?? false,
+    reverseProxy?.targets?.some((t) => t.options?.direct_upstream === true) ??
+      false,
   );
 
   // Cluster targets are reached over the embedded proxy's host stack —
@@ -308,10 +307,7 @@ export default function ReverseProxyModal({
   // WireGuard tunnel they have no other endpoint for, so we force the
   // toggle on and lock it whenever any target is a cluster.
   const hasClusterTarget = useMemo(
-    () =>
-      targets.some(
-        (t) => t.target_type === ReverseProxyTargetType.CLUSTER,
-      ),
+    () => targets.some((t) => t.target_type === ReverseProxyTargetType.CLUSTER),
     [targets],
   );
   const effectiveDirectUpstream = hasClusterTarget || directUpstream;
@@ -366,8 +362,7 @@ export default function ReverseProxyModal({
   // (auth, access control, advanced) — including reaching the Auth tab
   // to enable bearer auth for a private service.
   const canContinueToSettings = useMemo(() => {
-    const subdomainRequired =
-      selectedDomain?.require_subdomain === true;
+    const subdomainRequired = selectedDomain?.require_subdomain === true;
     const isSubdomainValid =
       baseDomain.length > 0 &&
       !domainAlreadyExists &&
@@ -451,12 +446,15 @@ export default function ReverseProxyModal({
   const handleSubmit = async () => {
     if (isUnprotected) {
       const confirmed = await confirm({
-        title: "No Protection Configured",
-        description:
+        title: translate("No Protection Configured"),
+        description: translate(
           "This service has no authentication or access control rules configured. It will be publicly accessible to everyone on the internet. Are you sure you want to continue?",
+        ),
         type: "warning",
-        confirmText: reverseProxy ? "Save Changes" : "Add Service",
-        cancelText: "Cancel",
+        confirmText: reverseProxy
+          ? translate("Save Changes")
+          : translate("Add Service"),
+        cancelText: translate("Cancel"),
         maxWidthClass: "max-w-lg",
       });
       if (!confirmed) return;
@@ -538,8 +536,7 @@ export default function ReverseProxyModal({
         name: fullDomain,
         domain: fullDomain,
         mode: isL4Mode ? (serviceMode as ServiceMode) : undefined,
-        listen_port:
-          isL4Mode && isListenPortSupported ? listenPort : undefined,
+        listen_port: isL4Mode && isListenPortSupported ? listenPort : undefined,
         targets: submittedTargets,
         enabled: reverseProxy?.enabled ?? true,
         pass_host_header: isL4Mode ? undefined : passHostHeader,
@@ -590,7 +587,7 @@ export default function ReverseProxyModal({
           <TabsList justify={"start"} className={"px-8"}>
             <TabsTrigger value={"targets"} data-testid="proxy-tab-targets">
               <ReverseProxyIcon size={14} />
-              Service
+              {translate("Service")}
             </TabsTrigger>
             {!isL4Mode && (
               <TabsTrigger
@@ -599,7 +596,7 @@ export default function ReverseProxyModal({
                 data-testid="proxy-tab-auth"
               >
                 <LockKeyhole size={14} />
-                Authentication
+                {translate("Authentication")}
               </TabsTrigger>
             )}
             <TabsTrigger
@@ -608,7 +605,7 @@ export default function ReverseProxyModal({
               data-testid="proxy-tab-access-control"
             >
               <ShieldCheckIcon size={14} />
-              Access Control
+              {translate("Access Control")}
             </TabsTrigger>
             <TabsTrigger
               value={"settings"}
@@ -616,7 +613,7 @@ export default function ReverseProxyModal({
               data-testid="proxy-tab-settings"
             >
               <Settings size={14} />
-              Advanced Settings
+              {translate("Advanced Settings")}
             </TabsTrigger>
           </TabsList>
 
@@ -646,8 +643,8 @@ export default function ReverseProxyModal({
 
               {isPrivate && accessGroups.length === 0 && (
                 <Paragraph className={"!text-yellow-400 !text-xs !mt-0"}>
-                  NetBird-only is on but no access groups are set. Open it
-                  on the Authentication tab and pick at least one group.
+                  NetBird-only is on but no access groups are set. Open it on
+                  the Authentication tab and pick at least one group.
                 </Paragraph>
               )}
 
@@ -712,11 +709,11 @@ export default function ReverseProxyModal({
                       className={"w-full"}
                       content={
                         <div className={"text-xs max-w-xs"}>
-                          NetBird-Only Access requires a proxy cluster with
-                          at least one connected embedded proxy (
+                          NetBird-Only Access requires a proxy cluster with at
+                          least one connected embedded proxy (
                           <code>netbird proxy</code>). The selected cluster
-                          doesn't have one. Connect an embedded proxy to
-                          this cluster to enable this option.
+                          doesn't have one. Connect an embedded proxy to this
+                          cluster to enable this option.
                         </div>
                       }
                     >
@@ -805,9 +802,9 @@ export default function ReverseProxyModal({
                     />
                   }
                 >
-                  This service is accessible via NetBird only. An allow rule
-                  for the NetBird network range is applied by default. Any
-                  rules you add here are layered on top.
+                  This service is accessible via NetBird only. An allow rule for
+                  the NetBird network range is applied by default. Any rules you
+                  add here are layered on top.
                 </Callout>
               )}
               <ReverseProxyAccessControlRules
@@ -823,18 +820,18 @@ export default function ReverseProxyModal({
             <div className={"px-8 flex-col flex gap-6"}>
               {(serviceMode === ServiceMode.TCP ||
                 serviceMode === ServiceMode.TLS) && (
-                  <FancyToggleSwitch
-                    value={proxyProtocol}
-                    onChange={setProxyProtocol}
-                    data-testid="toggle-preserve-client-ip"
-                    label={
-                      <>
-                        <MapPinned size={15} />
-                        Preserve Client Source IP
-                      </>
-                    }
-                    helpText="Preserve client source IP addresses when forwarding traffic to the backend using PROXY Protocol v2."
-                  />
+                <FancyToggleSwitch
+                  value={proxyProtocol}
+                  onChange={setProxyProtocol}
+                  data-testid="toggle-preserve-client-ip"
+                  label={
+                    <>
+                      <MapPinned size={15} />
+                      Preserve Client Source IP
+                    </>
+                  }
+                  helpText="Preserve client source IP addresses when forwarding traffic to the backend using PROXY Protocol v2."
+                />
               )}
 
               {isL4Mode && (
@@ -878,17 +875,17 @@ export default function ReverseProxyModal({
               {!isL4Mode && (
                 <div className={"flex flex-col gap-4"}>
                   <FancyToggleSwitch
-                      value={passHostHeader}
-                      onChange={setPassHostHeader}
-                      data-testid="toggle-pass-host-header"
-                      label={
-                        <>
-                          <GlobeIcon size={15} />
-                          Pass Host Header
-                        </>
-                      }
-                      helpText="Forward the original Host header to the backend instead of rewriting it to the target address."
-                    />
+                    value={passHostHeader}
+                    onChange={setPassHostHeader}
+                    data-testid="toggle-pass-host-header"
+                    label={
+                      <>
+                        <GlobeIcon size={15} />
+                        Pass Host Header
+                      </>
+                    }
+                    helpText="Forward the original Host header to the backend instead of rewriting it to the target address."
+                  />
                   <FancyToggleSwitch
                     value={rewriteRedirects}
                     onChange={setRewriteRedirects}
@@ -946,24 +943,24 @@ export default function ReverseProxyModal({
               const docsLink = {
                 targets: {
                   href: REVERSE_PROXY_SERVICES_DOCS_LINK,
-                  label: "Services",
+                  label: translate("Services"),
                 },
                 auth: {
                   href: REVERSE_PROXY_AUTHENTICATION_DOCS_LINK,
-                  label: "Authentication",
+                  label: translate("Authentication"),
                 },
                 "access-control": {
                   href: REVERSE_PROXY_ACCESS_CONTROL_DOCS_LINK,
-                  label: "Access Control",
+                  label: translate("Access Control"),
                 },
                 settings: {
                   href: REVERSE_PROXY_SETTINGS_DOCS_LINK,
-                  label: "Settings",
+                  label: translate("Settings"),
                 },
               }[tab];
               return docsLink ? (
                 <Paragraph className={"text-sm mt-auto"}>
-                  Learn more about
+                  {translate("Learn more about")}
                   <InlineLink href={docsLink.href} target={"_blank"}>
                     {docsLink.label}
                     <ExternalLinkIcon size={12} />
@@ -978,7 +975,9 @@ export default function ReverseProxyModal({
                 {tab === "targets" && (
                   <>
                     <ModalClose asChild>
-                      <Button variant={"secondary"}>Cancel</Button>
+                      <Button variant={"secondary"}>
+                        {translate("Cancel")}
+                      </Button>
                     </ModalClose>
                     <Button
                       variant={"primary"}
@@ -988,7 +987,7 @@ export default function ReverseProxyModal({
                       }
                       disabled={!canContinueToSettings}
                     >
-                      Continue
+                      {translate("Continue")}
                     </Button>
                   </>
                 )}
@@ -999,14 +998,14 @@ export default function ReverseProxyModal({
                       variant={"secondary"}
                       onClick={() => setTab("targets")}
                     >
-                      Back
+                      {translate("Back")}
                     </Button>
                     <Button
                       variant={"primary"}
                       data-testid="proxy-continue"
                       onClick={() => setTab("access-control")}
                     >
-                      Continue
+                      {translate("Continue")}
                     </Button>
                   </>
                 )}
@@ -1017,7 +1016,7 @@ export default function ReverseProxyModal({
                       variant={"secondary"}
                       onClick={() => setTab(isL4Mode ? "targets" : "auth")}
                     >
-                      Back
+                      {translate("Back")}
                     </Button>
                     <Button
                       variant={"primary"}
@@ -1025,7 +1024,7 @@ export default function ReverseProxyModal({
                       onClick={() => setTab("settings")}
                       disabled={accessControlHasErrors}
                     >
-                      Continue
+                      {translate("Continue")}
                     </Button>
                   </>
                 )}
@@ -1036,7 +1035,7 @@ export default function ReverseProxyModal({
                       variant={"secondary"}
                       onClick={() => setTab("access-control")}
                     >
-                      Back
+                      {translate("Back")}
                     </Button>
                     <Button
                       variant={"primary"}
@@ -1050,7 +1049,7 @@ export default function ReverseProxyModal({
                       onClick={handleSubmit}
                     >
                       <PlusCircle size={16} />
-                      Add Service
+                      {translate("Add Service")}
                     </Button>
                   </>
                 )}
@@ -1058,7 +1057,7 @@ export default function ReverseProxyModal({
             ) : (
               <>
                 <ModalClose asChild>
-                  <Button variant={"secondary"}>Cancel</Button>
+                  <Button variant={"secondary"}>{translate("Cancel")}</Button>
                 </ModalClose>
                 <Button
                   variant={"primary"}
@@ -1071,7 +1070,7 @@ export default function ReverseProxyModal({
                   }
                   onClick={handleSubmit}
                 >
-                  Save Changes
+                  {translate("Save Changes")}
                 </Button>
               </>
             )}
@@ -1094,7 +1093,8 @@ export default function ReverseProxyModal({
           id: reverseProxy?.id || "",
           name: fullDomain,
           domain: fullDomain,
-          proxy_cluster: selectedDomain?.target_cluster || baseDomain || undefined,
+          proxy_cluster:
+            selectedDomain?.target_cluster || baseDomain || undefined,
           targets: targets,
           enabled: reverseProxy?.enabled ?? true,
           mode: serviceMode,

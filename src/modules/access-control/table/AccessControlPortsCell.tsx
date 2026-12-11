@@ -8,6 +8,7 @@ import {
 import React, { useMemo } from "react";
 import { Policy } from "@/interfaces/Policy";
 import { parsePortsToStrings } from "@/modules/access-control/useAccessControl";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policy: Policy;
@@ -18,6 +19,8 @@ export default function AccessControlPortsCell({
   policy,
   visiblePorts = 2,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const rule = useMemo(() => {
     if (policy.rules.length > 0) return policy.rules[0];
     return undefined;
@@ -48,7 +51,7 @@ export default function AccessControlPortsCell({
                   variant={"gray"}
                   className={"uppercase tracking-wider font-medium"}
                 >
-                  All
+                  {t("All")}
                 </Badge>
               )}
 

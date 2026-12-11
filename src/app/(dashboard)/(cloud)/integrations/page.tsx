@@ -18,8 +18,10 @@ import EventStreamingTab from "@/modules/integrations/event-streaming/EventStrea
 import IdentityProviderTab from "@/modules/integrations/idp-sync/IdentityProviderTab";
 import SSOTab from "@/modules/integrations/sso/SSOTab";
 import { isNetBirdCloud } from "@utils/netbird";
+import { useLocale } from "@/i18n/locale";
 
 export default function Integrations() {
+  const { t } = useLocale();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
   const [tab, setTab] = useState(currentTab || "identity-provider");
@@ -32,19 +34,19 @@ export default function Integrations() {
         <VerticalTabs.List>
           <VerticalTabs.Trigger value="identity-provider">
             <FingerprintIcon size={14} />
-            Identity Provider Sync
+            {t("Identity Provider Sync")}
           </VerticalTabs.Trigger>
 
           {isNetBirdCloud() && (
             <VerticalTabs.Trigger value="sso">
               <KeyRoundIcon size={14} />
-              Single Sign-On
+              {t("Single Sign-On")}
             </VerticalTabs.Trigger>
           )}
 
           <VerticalTabs.Trigger value="event-streaming">
             <FileText size={14} />
-            Event Streaming
+            {t("Event Streaming")}
           </VerticalTabs.Trigger>
           <VerticalTabs.Trigger value="edr">
             <ShieldCheckIcon size={15} />
@@ -52,7 +54,7 @@ export default function Integrations() {
           </VerticalTabs.Trigger>
         </VerticalTabs.List>
         <RestrictedAccess
-          page={"Integrations"}
+          page={t("Integrations")}
           hasAccess={
             permission?.edr?.read ||
             permission?.idp?.read ||

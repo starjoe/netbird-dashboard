@@ -27,6 +27,7 @@ import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { useElementSize } from "@/hooks/useElementSize";
 import { Role, User } from "@/interfaces/User";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
+import { useLocale } from "@/i18n/locale";
 
 interface MultiSelectProps {
   value?: Role;
@@ -169,7 +170,7 @@ const RoleList = ({
                 </div>
                 <div className={"flex flex-col text-sm font-medium"}>
                   <span className={"text-nb-gray-200 whitespace-nowrap"}>
-                    {useShortNames ? (item.shortName ?? item.name) : item.name}
+                    {useShortNames ? item.shortName ?? item.name : item.name}
                   </span>
                   <span className={"text-xs font-normal text-nb-gray-400"}>
                     {item.description}
@@ -196,6 +197,8 @@ export function UserRoleSelector({
   side = "bottom",
   align = "start",
 }: Readonly<MultiSelectProps>) {
+  const { t: translate } = useLocale();
+
   const [inputRef, { width }] = useElementSize<
     HTMLButtonElement | HTMLDivElement
   >();
@@ -205,12 +208,14 @@ export function UserRoleSelector({
   const toggle = async (item: Role) => {
     if (item === Role.Owner) {
       let ok = await confirm({
-        title: "Transfer Ownership?",
+        title: translate("Transfer Ownership?"),
         type: "warning",
         description: (
           <div className={"inline-block"}>
             This action will transfer the{" "}
-            <span className={"text-netbird inline font-medium"}>Owner</span>{" "}
+            <span className={"text-netbird inline font-medium"}>
+              {translate("Owner")}
+            </span>{" "}
             role to{" "}
             {currentUser ? (
               <span className={"text-netbird inline font-medium"}>
@@ -220,7 +225,9 @@ export function UserRoleSelector({
               "this user"
             )}{" "}
             and leave you with the{" "}
-            <span className={"text-netbird inline font-medium"}>Admin</span>{" "}
+            <span className={"text-netbird inline font-medium"}>
+              {translate("Admin")}
+            </span>{" "}
             role. This action can only be undone if the new owner transfers the
             role back to you.
           </div>
@@ -285,7 +292,7 @@ export function UserRoleSelector({
   // when the role was cleared or a group got filtered out.
   const activeTab = categories.some((category) => category.value === tab)
     ? tab
-    : (categories[0]?.value ?? UserRoleCategories[0].value);
+    : categories[0]?.value ?? UserRoleCategories[0].value;
 
   return (
     <Popover

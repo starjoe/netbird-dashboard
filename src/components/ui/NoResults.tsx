@@ -6,6 +6,7 @@ import { FilterX } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback } from "react";
 import Skeleton from "react-loading-skeleton";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   icon?: React.ReactNode;
@@ -30,6 +31,8 @@ export default function NoResults({
   onResetFilters,
   contentClassName,
 }: Props) {
+  const { t: translate } = useLocale();
+
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -80,7 +83,11 @@ export default function NoResults({
           <div className={"flex items-center justify-center mb-6"}>
             <SquareIcon
               icon={
-                icon ? icon : <FilterX size={24} className={"text-nb-gray-200"} />
+                icon ? (
+                  icon
+                ) : (
+                  <FilterX size={24} className={"text-nb-gray-200"} />
+                )
               }
               color={"gray"}
               size={"large"}
@@ -100,7 +107,7 @@ export default function NoResults({
               className="mt-4"
             >
               <FilterX size={16} />
-              Reset Filters & Search
+              {translate("Reset Filters & Search")}
             </Button>
           )}
           {children}

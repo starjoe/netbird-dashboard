@@ -8,8 +8,11 @@ import { notify } from "@components/Notification";
 import { useSWRConfig } from "swr";
 import { cn } from "@utils/helpers";
 import { useAccount } from "@/modules/account/useAccount";
+import { useLocale } from "@/i18n/locale";
 
 export const PeerExpirationSettings = () => {
+  const { t: translate } = useLocale();
+
   const { peer, update } = usePeer();
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
@@ -90,10 +93,10 @@ export const PeerExpirationSettings = () => {
                 inactivityExpiration: state,
               });
             }}
-            title={"Require login after disconnect"}
-            description={
-              "Enable to require authentication after users disconnect from management for 10 minutes."
-            }
+            title={translate("Require login after disconnect")}
+            description={translate(
+              "Enable to require authentication after users disconnect from management for 10 minutes.",
+            )}
             className={
               !peerLoginExpiration ? "opacity-40 pointer-events-none" : ""
             }

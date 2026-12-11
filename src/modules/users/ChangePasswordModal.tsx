@@ -17,6 +17,7 @@ import HelpText from "@components/HelpText";
 import { useApiCall } from "@utils/api";
 import { KeyRound, LockIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;
@@ -49,6 +50,8 @@ export function ChangePasswordModalContent({
   userId,
   onSuccess,
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   const passwordRequest = useApiCall<void>(`/users/${userId}/password`, true);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -85,8 +88,8 @@ export function ChangePasswordModalContent({
 
     setIsLoading(true);
     notify({
-      title: "Change Password",
-      description: "Your password has been successfully changed.",
+      title: t("Change Password"),
+      description: t("Your password has been successfully changed."),
       promise: passwordRequest
         .put({
           old_password: currentPassword,
@@ -98,7 +101,7 @@ export function ChangePasswordModalContent({
         .finally(() => {
           setIsLoading(false);
         }),
-      loadingMessage: "Changing password...",
+      loadingMessage: t("Changing password..."),
     });
   };
 
@@ -112,20 +115,25 @@ export function ChangePasswordModalContent({
     <ModalContent maxWidthClass={"max-w-lg"}>
       <ModalHeader
         icon={<KeyRound size={18} />}
-        title={"Change Password"}
-        description={"Update your account password."}
+        title={t("Change Password")}
+        description={t("Update your account password.")}
         color={"netbird"}
       />
 
       <Separator />
 
-      <form className={"px-8 py-6 flex flex-col gap-6"} onSubmit={changePassword}>
+      <form
+        className={"px-8 py-6 flex flex-col gap-6"}
+        onSubmit={changePassword}
+      >
         <div>
-          <Label>Current Password</Label>
-          <HelpText>Enter your current password to verify your identity.</HelpText>
+          <Label>{t("Current Password")}</Label>
+          <HelpText>
+            {t("Enter your current password to verify your identity.")}
+          </HelpText>
           <Input
             type="password"
-            placeholder={"Enter current password"}
+            placeholder={t("Enter current password")}
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -138,13 +146,13 @@ export function ChangePasswordModalContent({
         </div>
 
         <div>
-          <Label>New Password</Label>
+          <Label>{t("New Password")}</Label>
           <HelpText>
-            Enter your new password. Must be at least 8 characters.
+            {t("Enter your new password. Must be at least 8 characters.")}
           </HelpText>
           <Input
             type="password"
-            placeholder={"Enter new password"}
+            placeholder={t("Enter new password")}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -157,11 +165,11 @@ export function ChangePasswordModalContent({
         </div>
 
         <div>
-          <Label>Confirm New Password</Label>
-          <HelpText>Re-enter your new password to confirm.</HelpText>
+          <Label>{t("Confirm New Password")}</Label>
+          <HelpText>{t("Re-enter your new password to confirm.")}</HelpText>
           <Input
             type="password"
-            placeholder={"Confirm new password"}
+            placeholder={t("Confirm new password")}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -177,7 +185,7 @@ export function ChangePasswordModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
 
           <Button
@@ -185,7 +193,7 @@ export function ChangePasswordModalContent({
             disabled={isDisabled || isLoading}
             onClick={changePassword}
           >
-            Change Password
+            {t("Change Password")}
           </Button>
         </div>
       </ModalFooter>

@@ -10,6 +10,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Peer } from "@/interfaces/Peer";
 import InlineLink from "@components/InlineLink";
 import { useAccount } from "@/modules/account/useAccount";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   peer: Peer;
@@ -33,6 +34,8 @@ export const PeerExpirationToggle = ({
   variant = "default",
   type = "login-expiration",
 }: Props) => {
+  const { t: translate } = useLocale();
+
   const { permission } = usePermissions();
   const account = useAccount();
 
@@ -81,13 +84,13 @@ export const PeerExpirationToggle = ({
             Global setting {text} is currently disabled. Enable the global
             setting to be able to toggle it individually per peer.{"  "}
             <InlineLink href={"/settings"}>
-              Go to Settings <ArrowUpRightIcon size={12} />
+              {translate("Go to Settings")} <ArrowUpRightIcon size={12} />
             </InlineLink>
           </div>
         </div>
       );
     }
-  }, [noPermissionOrNoUser, peer, type, isGlobalSettingDisabled]);
+  }, [translate, noPermissionOrNoUser, peer, type, isGlobalSettingDisabled]);
 
   return (
     <FullTooltip

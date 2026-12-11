@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { useApiCall } from "@/utils/api";
 import ModalHeader from "../modal/ModalHeader";
@@ -23,6 +24,7 @@ import Paragraph from "../Paragraph";
 import Separator from "../Separator";
 
 export const AddGroupButton = () => {
+  const { t } = useLocale();
   const create = useApiCall<Group>("/groups", true).post;
   const { mutate } = useSWRConfig();
   const [name, setName] = useState<string>("");
@@ -32,9 +34,9 @@ export const AddGroupButton = () => {
 
   const createGroup = () => {
     notify({
-      title: "Create Group",
-      description: `Group '${name}' successfully created`,
-      loadingMessage: "Creating group...",
+      title: t("Create Group"),
+      description: t("Group '{name}' successfully created", { name }),
+      loadingMessage: t("Creating group..."),
       promise: create({ name }).then((g) => {
         setOpen(false);
         setName("");
@@ -55,27 +57,29 @@ export const AddGroupButton = () => {
             data-testid="open-create-group"
           >
             <PlusCircle size={16} />
-            Create Group
+            {t("Create Group")}
           </Button>
         </ModalTrigger>
         <ModalContent maxWidthClass={"max-w-xl"}>
           <ModalHeader
             icon={<FolderGit2Icon size={18} />}
-            title="Create Group"
-            description="Create a group to manage and organize access in your network"
+            title={t("Create Group")}
+            description={t(
+              "Create a group to manage and organize access in your network",
+            )}
             color="netbird"
           />
           <Separator />
           <div className={"px-8 flex-col flex gap-6 py-6"}>
             <div>
-              <Label>Name</Label>
+              <Label>{t("Name")}</Label>
               <HelpText>
-                Set an easily identifiable name for your group
+                {t("Set an easily identifiable name for your group")}
               </HelpText>
               <Input
                 tabIndex={0}
                 data-testid="group-name-input"
-                placeholder={"e.g., Developers"}
+                placeholder={t("e.g., Developers")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -84,19 +88,19 @@ export const AddGroupButton = () => {
           <ModalFooter className={"items-center"}>
             <div className={"w-full"}>
               <Paragraph className={"text-sm mt-auto"}>
-                Learn more about
+                {t("Learn more about")}
                 <InlineLink
                   href={"https://docs.netbird.io/how-to/manage-network-access"}
                   target={"_blank"}
                 >
-                  Groups
+                  {t("Groups")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </Paragraph>
             </div>
             <div className={"flex gap-3 w-full justify-end"}>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
 
               <Button
@@ -106,7 +110,7 @@ export const AddGroupButton = () => {
                 onClick={createGroup}
               >
                 <PlusCircle size={16} />
-                Create Group
+                {t("Create Group")}
               </Button>
             </div>
           </ModalFooter>

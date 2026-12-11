@@ -5,12 +5,15 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { ReverseProxyTarget } from "@/interfaces/ReverseProxy";
 import { useReverseProxyTarget } from "./ReverseProxyTargetContext";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   target: ReverseProxyTarget;
 };
 
 export const ReverseProxyTargetActionCell = ({ target }: Props) => {
+  const { t } = useLocale();
+
   const reverseProxy = useReverseProxyTarget();
   const { permission } = usePermissions();
   const { openTargetModal, handleDeleteTarget } = useReverseProxies();
@@ -27,7 +30,7 @@ export const ReverseProxyTargetActionCell = ({ target }: Props) => {
         }}
       >
         <PenSquare size={16} />
-        Edit
+        {t("Edit")}
       </Button>
       <Button
         variant={"danger-outline"}
@@ -39,7 +42,7 @@ export const ReverseProxyTargetActionCell = ({ target }: Props) => {
         }}
       >
         <Trash2 size={16} />
-        Delete
+        {t("Delete")}
       </Button>
     </div>
   );

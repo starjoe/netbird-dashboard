@@ -44,6 +44,7 @@ import {
 import CustomDomainClusterCell from "@/modules/reverse-proxy/domain/CustomDomainClusterCell";
 import { CustomDomainModal } from "./CustomDomainModal";
 import { CustomDomainVerificationModal } from "./CustomDomainVerificationModal";
+import { useLocale } from "@/i18n/locale";
 
 const CustomDomainsColumns: ColumnDef<ReverseProxyDomain>[] = [
   {
@@ -88,6 +89,8 @@ type Props = {
 };
 
 export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const { permission } = usePermissions();
@@ -118,18 +121,18 @@ export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Pending", dotClass: "bg-yellow-400" },
+      { value: undefined, label: t("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: t("Active"), dotClass: "bg-green-500" },
+      { value: false, label: t("Pending"), dotClass: "bg-yellow-400" },
     ],
-    [],
+    [t],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "validated",
-        label: "Status",
+        label: t("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -142,7 +145,7 @@ export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
           formatRadioChip(v as boolean | undefined, statusOptions),
       },
     ],
-    [statusOptions],
+    [t, statusOptions],
   );
 
   return (
@@ -178,13 +181,13 @@ export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
         initialPageSize={10000}
         showResetFilterButton={false}
         keepStateInLocalStorage={false}
-        text={"Domains"}
+        text={t("Domains")}
         sorting={sorting}
         setSorting={setSorting}
         columns={CustomDomainsColumns}
         data={data}
         useRowId={true}
-        searchPlaceholder={"Search by domain..."}
+        searchPlaceholder={t("Search by domain...")}
         aboveTable={(table) => (
           <TableFilterChips table={table} filters={filterDefs} />
         )}
@@ -198,10 +201,10 @@ export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
                 size={"large"}
               />
             }
-            title={"Add Custom Domains"}
-            description={
-              "Use your own domains with NetBird's reverse proxy. To get started, add a CNAME record that points to a cluster and verify domain ownership."
-            }
+            title={t("Add Custom Domains")}
+            description={t(
+              "Use your own domains with NetBird's reverse proxy. To get started, add a CNAME record that points to a cluster and verify domain ownership.",
+            )}
             button={
               <Button
                 variant={"primary"}
@@ -211,14 +214,14 @@ export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
                 data-testid={"add-custom-domain"}
               >
                 <PlusCircle size={16} />
-                Add Domain
+                {t("Add Domain")}
               </Button>
             }
             learnMore={
               <>
-                Learn more about
+                {t("Learn more about")}
                 <InlineLink href={REVERSE_PROXY_DOCS_LINK} target={"_blank"}>
-                  Custom Domains
+                  {t("Custom Domains")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </>
@@ -236,7 +239,7 @@ export default function CustomDomainsTable({ headingTarget }: Readonly<Props>) {
                 data-testid={"add-custom-domain"}
               >
                 <PlusCircle size={16} />
-                Add Domain
+                {t("Add Domain")}
               </Button>
             )}
           </>
@@ -292,6 +295,8 @@ function CustomDomainNameCell({ domain }: Readonly<CellProps>) {
 }
 
 function CustomDomainStatusCell({ domain }: Readonly<CellProps>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { validateDomain } = useReverseProxies();
   const [verificationModalOpen, setVerificationModalOpen] = useState(false);
@@ -301,7 +306,7 @@ function CustomDomainStatusCell({ domain }: Readonly<CellProps>) {
     return (
       <div className={cn("flex gap-2.5 items-center text-nb-gray-300 text-sm")}>
         <span className="h-2 w-2 rounded-full bg-green-500"></span>
-        Active
+        {t("Active")}
       </div>
     );
   }
@@ -315,15 +320,15 @@ function CustomDomainStatusCell({ domain }: Readonly<CellProps>) {
         <FullTooltip
           content={
             <div className={"text-xs max-w-xs"}>
-              DNS changes may take some time to propagate. If NetBird does not
-              find the record immediately, please wait up to 24 hours and try
-              again.
+              {t(
+                "DNS changes may take some time to propagate. If NetBird does not find the record immediately, please wait up to 24 hours and try again.",
+              )}
             </div>
           }
           interactive={false}
         >
           <Badge variant={"yellow"} className={"cursor-help"}>
-            Pending Verification
+            {t("Pending Verification")}
             <HelpCircle size={12} />
           </Badge>
         </FullTooltip>
@@ -335,7 +340,7 @@ function CustomDomainStatusCell({ domain }: Readonly<CellProps>) {
           disabled={!permission?.services?.update}
         >
           <ShieldCheckIcon size={14} />
-          Verify Domain
+          {t("Verify Domain")}
         </Button>
       </div>
 
@@ -351,6 +356,8 @@ function CustomDomainStatusCell({ domain }: Readonly<CellProps>) {
 }
 
 function CustomDomainActionCell({ domain }: Readonly<CellProps>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { deleteDomain } = useReverseProxies();
 
@@ -367,7 +374,7 @@ function CustomDomainActionCell({ domain }: Readonly<CellProps>) {
         data-testid={"delete-custom-domain"}
       >
         <Trash2 size={16} />
-        Delete
+        {t("Delete")}
       </Button>
     </div>
   );

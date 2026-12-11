@@ -7,12 +7,15 @@ import { Group } from "@/interfaces/Group";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 import GroupsRow from "@/modules/common-table-rows/GroupsRow";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   zone: DNSZone;
 };
 
 export const DNSZonesGroupCell = ({ zone }: Props) => {
+  const { t } = useLocale();
+
   const { groups } = useGroups();
   const { updateZone } = useDNSZones();
   const [modal, setModal] = useState(false);
@@ -45,10 +48,10 @@ export const DNSZonesGroupCell = ({ zone }: Props) => {
 
   return (
     <GroupsRow
-      label={"Distribution Groups"}
-      description={
-        "Advertise this zone to peers that belong to the following groups"
-      }
+      label={t("Distribution Groups")}
+      description={t(
+        "Advertise this zone to peers that belong to the following groups",
+      )}
       groups={groupIDs || []}
       hideAllGroup={false}
       disabled={!permission?.dns?.update}

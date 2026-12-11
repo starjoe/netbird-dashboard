@@ -18,6 +18,7 @@ import * as React from "react";
 import { useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
 import { Group } from "@/interfaces/Group";
+import { useLocale } from "@/i18n/locale";
 
 interface MultiSelectProps {
   values: string[];
@@ -33,6 +34,8 @@ export function GroupFilterSelector({
   popoverWidth = 400,
   groups,
 }: MultiSelectProps) {
+  const { t: translate } = useLocale();
+
   const searchRef = React.useRef<HTMLInputElement>(null);
   const [inputRef, { width }] = useElementSize<HTMLButtonElement>();
   const [search, setSearch] = useState("");
@@ -66,9 +69,11 @@ export function GroupFilterSelector({
           <FolderGit2 size={16} className={"shrink-0"} />
           <div className={"w-full flex justify-between"}>
             {values.length > 0 ? (
-              <div>{values.length} Group(s)</div>
+              <div>
+                {values.length} {translate("Group(s)")}
+              </div>
             ) : (
-              "All Groups"
+              translate("All Groups")
             )}
             <div className={"pl-2"}>
               <ChevronsUpDown size={18} className={"shrink-0"} />
@@ -107,7 +112,7 @@ export function GroupFilterSelector({
                 ref={searchRef}
                 value={search}
                 onValueChange={setSearch}
-                placeholder={"Search group..."}
+                placeholder={translate("Search group...")}
               />
               <div
                 className={
@@ -173,7 +178,7 @@ export function GroupFilterSelector({
                                 }
                               >
                                 <MonitorSmartphoneIcon size={13} />
-                                {item.peers_count} Peer(s)
+                                {item.peers_count} {translate("Peer(s)")}
                               </div>
                             </div>
                           </div>

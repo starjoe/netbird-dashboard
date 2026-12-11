@@ -1,11 +1,7 @@
 "use client";
 
 import Button from "@components/Button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@components/Popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@components/Popover";
 import { Table } from "@tanstack/react-table";
 import { cn } from "@utils/helpers";
 import {
@@ -17,6 +13,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
+import { useLocale } from "@/i18n/locale";
 
 // A TableFilterDef wires one TanStack column to the consolidated filter UI.
 // Each filter renders its own picker — the framework just provides the
@@ -31,6 +28,7 @@ export type TableFilterDef<V = unknown> = {
   }) => React.ReactNode;
   // Returns the chip body. Null means no chip (filter inactive).
   formatChip: (value: V | undefined) => string | null;
+  onClear?: () => void;
 };
 
 type ButtonProps<TData> = {
@@ -46,6 +44,7 @@ export function TableFiltersButton<TData>({
 }: ButtonProps<TData>) {
   const [open, setOpen] = useState(false);
   const [activeFilterId, setActiveFilterId] = useState<string | null>(null);
+  const { t } = useLocale();
 
   const activeCount = filters.reduce((n, f) => {
     const v = table.getColumn(f.id)?.getFilterValue();
@@ -70,7 +69,7 @@ export function TableFiltersButton<TData>({
         >
           <FilterIcon size={16} className={"shrink-0"} />
           <span className={"flex items-center gap-1.5"}>
-            Filters
+            {t("Filters")}
             {activeCount > 0 && (
               <span
                 className={
@@ -97,7 +96,7 @@ export function TableFiltersButton<TData>({
               }
             >
               <button
-                aria-label={"Back"}
+                aria-label={t("Back")}
                 className={
                   "flex items-center justify-center w-7 h-7 -ml-1 shrink-0 text-nb-gray-400 hover:text-nb-gray-100 dark:hover:text-white hover:bg-nb-gray-900 rounded transition-colors"
                 }
@@ -106,12 +105,14 @@ export function TableFiltersButton<TData>({
                 <ChevronLeftIcon size={16} />
               </button>
               <span className={"text-sm font-medium text-nb-gray-100"}>
-                {activeFilter.label}
+                {t(activeFilter.label)}
               </span>
             </div>
             <div className={"p-2"}>
               {activeFilter.renderPicker({
-                value: table.getColumn(activeFilter.id)?.getFilterValue() as never,
+                value: table
+                  .getColumn(activeFilter.id)
+                  ?.getFilterValue() as never,
                 onChange: (next) => {
                   table.setPageIndex(0);
                   table.getColumn(activeFilter.id)?.setFilterValue(next);
@@ -137,7 +138,7 @@ export function TableFiltersButton<TData>({
                   }
                   onClick={() => setActiveFilterId(f.id)}
                 >
-                  <span className={"flex-1"}>{f.label}</span>
+                  <span className={"flex-1"}>{t(f.label)}</span>
                   {chip && (
                     <span
                       className={
@@ -205,6 +206,7 @@ type FilterChipProps<TData> = {
 
 function FilterChip<TData>({ def, text, table }: FilterChipProps<TData>) {
   const [open, setOpen] = useState(false);
+  const { t } = useLocale();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -222,12 +224,12 @@ function FilterChip<TData>({ def, text, table }: FilterChipProps<TData>) {
               "hover:bg-nb-gray-900 transition-colors",
             )}
           >
-            <span className={"text-nb-gray-400"}>{def.label}:</span>
+            <span className={"text-nb-gray-400"}>{t(def.label)}:</span>
             <span className={"font-medium"}>{text}</span>
           </button>
         </PopoverTrigger>
         <button
-          aria-label={`Remove ${def.label} filter`}
+          aria-label={t("Remove {filter} filter", { filter: t(def.label) })}
           className={cn(
             "flex items-center justify-center px-2",
             "border-l border-nb-gray-800 dark:border-nb-gray-900",
@@ -237,6 +239,7 @@ function FilterChip<TData>({ def, text, table }: FilterChipProps<TData>) {
             e.stopPropagation();
             table.setPageIndex(0);
             table.getColumn(def.id)?.setFilterValue(undefined);
+            def.onClear?.();
           }}
         >
           <XIcon size={14} />
@@ -254,7 +257,7 @@ function FilterChip<TData>({ def, text, table }: FilterChipProps<TData>) {
             }
           >
             <span className={"text-sm font-medium text-nb-gray-100"}>
-              {def.label}
+              {t(def.label)}
             </span>
           </div>
           <div className={"p-2"}>

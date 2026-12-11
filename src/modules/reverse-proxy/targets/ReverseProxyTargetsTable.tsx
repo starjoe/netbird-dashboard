@@ -11,6 +11,7 @@ import ReverseProxyTargetActiveCell from "@/modules/reverse-proxy/targets/Revers
 import { ReverseProxyTargetProvider } from "@/modules/reverse-proxy/targets/ReverseProxyTargetContext";
 import { ReverseProxyTargetDevice } from "@/modules/reverse-proxy/targets/ReverseProxyTargetDevice";
 import { ReverseProxyTargetPath } from "@/modules/reverse-proxy/targets/ReverseProxyTargetPath";
+import { useLocale } from "@/i18n/locale";
 
 const ReverseProxyTargetColumns: ColumnDef<ReverseProxyTarget>[] = [
   {
@@ -66,6 +67,8 @@ type Props = {
 };
 
 export default function ReverseProxyTargetsTable({ reverseProxy }: Props) {
+  const { t } = useLocale();
+
   const [sorting, setSorting] = useState<SortingState>([]);
 
   return (
@@ -80,7 +83,7 @@ export default function ReverseProxyTargetsTable({ reverseProxy }: Props) {
         tableCellClassName={"py-0"}
         className={"bg-nb-gray-960 py-2"}
         inset={true}
-        text={"Targets"}
+        text={t("Targets")}
         initialPageSize={reverseProxy?.targets?.length}
         manualPagination={true}
         sorting={sorting}

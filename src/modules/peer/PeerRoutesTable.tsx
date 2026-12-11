@@ -14,6 +14,7 @@ import PeerRouteActiveCell from "@/modules/peer/PeerRouteActiveCell";
 import PeerRouteNameCell from "@/modules/peer/PeerRouteNameCell";
 import GroupedRouteNetworkRangeCell from "@/modules/route-group/GroupedRouteNetworkRangeCell";
 import RouteDistributionGroupsCell from "@/modules/routes/RouteDistributionGroupsCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   peerRoutes?: Route[];
@@ -76,6 +77,8 @@ export default function PeerRoutesTable({
   isLoading,
   peer,
 }: Props) {
+  const { t: translate } = useLocale();
+
   // Default sorting state of the table
   const [sorting, setSorting] = useState<SortingState>([
     {
@@ -91,7 +94,7 @@ export default function PeerRoutesTable({
         wrapperProps={{
           className: cn("w-full"),
         }}
-        text={"Network Routes"}
+        text={translate("Network Routes")}
         tableClassName={"mt-0"}
         getStartedCard={
           <NoResults

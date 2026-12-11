@@ -5,12 +5,15 @@ import * as React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { DNSZone } from "@/interfaces/DNS";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   zone: DNSZone;
 };
 
 export const DNSZonesRecordsCell = ({ zone }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { openRecordModal } = useDNSZones();
 
@@ -42,7 +45,7 @@ export const DNSZonesRecordsCell = ({ zone }: Props) => {
         data-testid="add-dns-record"
       >
         <PlusCircle size={12} />
-        Add
+        {t("Add")}
       </Button>
     </div>
   );

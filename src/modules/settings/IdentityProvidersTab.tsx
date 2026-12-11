@@ -36,6 +36,7 @@ import {
   SSOIdentityProviderType,
 } from "@/interfaces/IdentityProvider";
 import IdentityProviderModal from "@/modules/settings/IdentityProviderModal";
+import { useLocale } from "@/i18n/locale";
 
 export const idpTypeLabels: Record<SSOIdentityProviderType, string> = {
   oidc: "OIDC",
@@ -56,6 +57,8 @@ type ActionCellProps = {
 };
 
 function ActionCell({ provider, onEdit }: ActionCellProps) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const { mutate } = useSWRConfig();
   const deleteRequest = useApiCall<SSOIdentityProvider>(
@@ -65,23 +68,24 @@ function ActionCell({ provider, onEdit }: ActionCellProps) {
 
   const handleDelete = async () => {
     const choice = await confirm({
-      title: `Delete '${provider.name}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: provider.name }),
+      description: t(
         "Are you sure you want to delete this identity provider? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
 
     if (!choice) return;
 
     notify({
-      title: "Delete Identity Provider",
-      description: "Identity provider was deleted successfully.",
+      title: t("Delete Identity Provider"),
+      description: t("Identity provider was deleted successfully."),
       promise: deleteRequest.del().then(() => {
         mutate("/identity-providers");
       }),
-      loadingMessage: "Deleting identity provider...",
+      loadingMessage: t("Deleting identity provider..."),
     });
   };
 
@@ -99,7 +103,7 @@ function ActionCell({ provider, onEdit }: ActionCellProps) {
             disabled={!permission.identity_providers.update}
           >
             <PencilIcon size={14} className="mr-2" />
-            Edit
+            {t("Edit")}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={handleDelete}
@@ -107,7 +111,7 @@ function ActionCell({ provider, onEdit }: ActionCellProps) {
             className="text-red-500 focus:text-red-500"
           >
             <Trash2 size={14} className="mr-2" />
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -116,6 +120,8 @@ function ActionCell({ provider, onEdit }: ActionCellProps) {
 }
 
 export default function IdentityProvidersTab() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const { data: providers, isLoading } = useFetchApi<SSOIdentityProvider[]>(
@@ -189,10 +195,11 @@ export default function IdentityProvidersTab() {
       <div className={"p-default py-6"}>
         <div className={"flex items-start justify-between -mt-1"}>
           <div>
-            <h1>Identity Providers</h1>
+            <h1>{t("Identity Providers")}</h1>
             <Paragraph>
-              Configure identity providers for user authentication in your
-              network.
+              {t(
+                "Configure identity providers for user authentication in your network.",
+              )}
             </Paragraph>
           </div>
         </div>
@@ -207,13 +214,13 @@ export default function IdentityProvidersTab() {
 
       <DataTable
         isLoading={isLoading}
-        text={"Identity Providers"}
+        text={t("Identity Providers")}
         sorting={sorting}
         setSorting={setSorting}
         columns={columns}
         data={providers}
         onRowClick={(row) => handleEdit(row.original)}
-        searchPlaceholder={"Search by name or type..."}
+        searchPlaceholder={t("Search by name or type...")}
         getStartedCard={
           <GetStartedTest
             icon={
@@ -225,10 +232,10 @@ export default function IdentityProvidersTab() {
                 size={"large"}
               />
             }
-            title={"Add Identity Provider"}
-            description={
-              "Configure an identity provider to enable SSO authentication for your users."
-            }
+            title={t("Add Identity Provider")}
+            description={t(
+              "Configure an identity provider to enable SSO authentication for your users.",
+            )}
             button={
               <Button
                 variant={"primary"}
@@ -236,7 +243,7 @@ export default function IdentityProvidersTab() {
                 disabled={!permission.identity_providers.create}
               >
                 <PlusCircle size={16} />
-                Add Identity Provider
+                {t("Add Identity Provider")}
               </Button>
             }
           />
@@ -251,7 +258,7 @@ export default function IdentityProvidersTab() {
                 disabled={!permission.identity_providers.create}
               >
                 <PlusCircle size={16} />
-                Add Identity Provider
+                {t("Add Identity Provider")}
               </Button>
             )}
           </>

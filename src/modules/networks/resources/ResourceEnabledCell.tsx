@@ -8,6 +8,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   resource: NetworkResource;
@@ -17,6 +18,8 @@ export const ResourceEnabledCell = ({
   resource,
   mutateAllResourcesOnUpdate,
 }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { mutate } = useSWRConfig();
@@ -28,11 +31,12 @@ export const ResourceEnabledCell = ({
 
   const toggle = async (enabled: boolean) => {
     notify({
-      title: `Update Resource`,
-      description: `'${resource?.name}' is now ${
-        enabled ? "enabled" : "disabled"
-      }`,
-      loadingMessage: "Updating resource...",
+      title: t("Update Resource"),
+      description: t("'{value}' is now {value1}", {
+        value: resource?.name,
+        value1: enabled ? "enabled" : "disabled",
+      }),
+      loadingMessage: t("Updating resource..."),
       duration: 1200,
       promise: update({
         ...resource,

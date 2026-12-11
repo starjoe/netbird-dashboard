@@ -20,6 +20,7 @@ import {
 import { CountrySelector } from "@/components/ui/CountrySelector";
 import { AccessRestrictions, CrowdSecMode } from "@/interfaces/ReverseProxy";
 import { ReverseProxyCrowdSecIPReputation } from "@/modules/reverse-proxy/ReverseProxyCrowdSecIPReputation";
+import { useLocale } from "@/i18n/locale";
 
 type AccessAction = "allow" | "block";
 type AccessRuleType = "country" | "ip" | "cidr";
@@ -193,6 +194,8 @@ export const ReverseProxyAccessControlRules = ({
   onValidationChange,
   supportsCrowdSec,
 }: Props) => {
+  const { t } = useLocale();
+
   const [rules, dispatch] = useReducer(
     rulesReducer,
     value,
@@ -242,12 +245,13 @@ export const ReverseProxyAccessControlRules = ({
         />
       )}
       <div>
-        <Label>Access Control Rules</Label>
+        <Label>{t("Access Control Rules")}</Label>
         <HelpText>
-          Define rules to allow or block traffic based on country, IP address,
-          or CIDR block.
+          {t(
+            "Define rules to allow or block traffic based on country, IP address, or CIDR block.",
+          )}
           <br />
-          Block rules always take priority over allow rules.
+          {t("Block rules always take priority over allow rules.")}
         </HelpText>
       </div>
       {rules.length > 0 && (
@@ -340,7 +344,7 @@ export const ReverseProxyAccessControlRules = ({
                 variant="default-outline"
                 className="h-[42px] w-[42px] !px-0 shrink-0 ml-2"
                 onClick={() => dispatch({ type: "remove", id: rule.id })}
-                aria-label="Remove rule"
+                aria-label={t("Remove rule")}
                 data-testid="remove-access-rule"
               >
                 <MinusCircleIcon size={14} />
@@ -357,7 +361,7 @@ export const ReverseProxyAccessControlRules = ({
         data-testid="add-access-rule"
       >
         <PlusIcon size={14} />
-        Add Rule
+        {t("Add Rule")}
       </Button>
     </div>
   );

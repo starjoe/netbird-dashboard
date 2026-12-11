@@ -9,11 +9,14 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Group } from "@/interfaces/Group";
 import { User } from "@/interfaces/User";
 import GroupsRow from "@/modules/common-table-rows/GroupsRow";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   user: User;
 };
 export default function UserGroupCell({ user }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { groups, isLoading } = useGroups();
   const [modal, setModal] = useState(false);
   const { mutate } = useSWRConfig();
@@ -47,8 +50,8 @@ export default function UserGroupCell({ user }: Readonly<Props>) {
       groups?.map((group) => group?.id).filter((id) => id !== undefined) || [];
 
     notify({
-      title: user?.name || user?.email || "User",
-      description: "Groups of the user were successfully saved",
+      title: user?.name || user?.email || t("User"),
+      description: t("Groups of the user were successfully saved"),
       promise: userRequest
         .put(
           {
@@ -63,14 +66,14 @@ export default function UserGroupCell({ user }: Readonly<Props>) {
           mutate(`/integrations/msp/switcher`);
           mutate("/groups");
         }),
-      loadingMessage: "Updating groups...",
+      loadingMessage: t("Updating groups..."),
     });
   };
 
   return (
     <GroupsRow
-      label={"Auto-assigned Groups"}
-      description={"Groups will be assigned to peers added by this user."}
+      label={t("Auto-assigned Groups")}
+      description={t("Groups will be assigned to peers added by this user.")}
       groups={userGroupIds}
       onSave={handleSave}
       hideAllGroup={true}

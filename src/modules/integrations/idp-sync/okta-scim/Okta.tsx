@@ -23,8 +23,11 @@ import OktaSetup from "@/modules/integrations/idp-sync/okta-scim/OktaSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
 import { useEnterpriseConnections } from "@/modules/integrations/sso/useEnterpriseConnections";
+import { useLocale } from "@/i18n/locale";
 
 export const Okta = () => {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const [setupModal, setSetupModal] = useState(false);
   const { isOktaConnectionActive, isDataLoading: isSSOConnectionLoading } =
@@ -80,14 +83,20 @@ export const Okta = () => {
     <>
       <IntegrationCard
         name="Okta"
-        description="Okta is a platform to provision and manage user accounts in cloud-based applications."
+        description={t(
+          "Okta is a platform to provision and manage user accounts in cloud-based applications.",
+        )}
         url={{
           title: "okta.com",
           href: "https://www.okta.com/",
         }}
         image={integrationImage}
         data={integration}
-        disabled={(enabled ? !permission.idp.update : isAnyIntegrationEnabled || !permission.idp.create)}
+        disabled={
+          enabled
+            ? !permission.idp.update
+            : isAnyIntegrationEnabled || !permission.idp.create
+        }
         switchState={enabled}
         onEnabledChange={toggleSwitch}
         onSetup={() => setSetupModal(true)}
@@ -101,7 +110,7 @@ export const Okta = () => {
               onClick={() => setSetupModal(true)}
             >
               <Repeat size={13} />
-              Connect Okta
+              {t("Connect Okta")}
             </Button>
           ) : (
             <FullTooltip
@@ -118,7 +127,7 @@ export const Okta = () => {
                 className={"w-full items-center"}
                 onClick={() => switchTab("sso")}
               >
-                Okta SSO Required
+                {t("Okta SSO Required")}
                 <IconInfoCircle size={14} />
               </Button>
             </FullTooltip>

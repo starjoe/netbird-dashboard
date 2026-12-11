@@ -3,12 +3,15 @@ import { IconDirectionSign } from "@tabler/icons-react";
 import { InfoIcon } from "lucide-react";
 import * as React from "react";
 import { ExitNodeHelpTooltip } from "@/modules/exit-node/ExitNodeHelpTooltip";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   network?: string;
   domains?: string[];
 };
 export default function NetworkRangeCell({ network, domains }: Props) {
+  const { t } = useLocale();
+
   const isExitNode = network === "0.0.0.0/0";
   const hasDomains = domains ? domains.length > 0 : false;
 
@@ -18,7 +21,7 @@ export default function NetworkRangeCell({ network, domains }: Props) {
     <ExitNodeHelpTooltip>
       <div className={"flex gap-2 items-center dark:text-nb-gray-300 group"}>
         <IconDirectionSign size={16} className={"text-yellow-400"} />
-        Exit Node{" "}
+        {t("Exit Node")}{" "}
         <InfoIcon
           size={14}
           className={

@@ -35,6 +35,7 @@ import { GroupPrefixInput } from "@/modules/integrations/idp-sync/GroupPrefixInp
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { useSSOConnections } from "@/modules/integrations/sso/useSSOConnections";
 import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -70,6 +71,8 @@ type ModalProps = {
 const maxWidthClasses = ["max-w-lg", "max-w-xl", "max-w-xl", "max-w-2xl"];
 
 export function SetupContent({ onSuccess, onClose }: ModalProps) {
+  const { t } = useLocale();
+
   const { isEmbeddedIdPEnabled } = useEmbeddedIdentityProviders();
   const [step, setStep] = useState(isEmbeddedIdPEnabled ? -1 : 0);
   const [authToken, setAuthToken] = useState("");
@@ -164,7 +167,10 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
 
   return (
     <ModalContent
-      maxWidthClass={cn("relative", step === -1 ? "max-w-lg" : maxWidthClasses[step])}
+      maxWidthClass={cn(
+        "relative",
+        step === -1 ? "max-w-lg" : maxWidthClasses[step],
+      )}
       showClose={true}
       className={""}
       onEscapeKeyDown={(e) => step > 0 && e.preventDefault()}
@@ -406,7 +412,7 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
             onClick={() => setStep(step + 1)}
             disabled={!connectorId || connectorId === ""}
           >
-            Continue
+            {t("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -417,7 +423,7 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {t("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -427,7 +433,7 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
             disabled={!jumpCloudConnection && isAuth0()}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : t("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}

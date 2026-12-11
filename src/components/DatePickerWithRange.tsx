@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "@components/Popover";
 import { AbsoluteDateTimeInput } from "@components/ui/AbsoluteDateTimeInput";
@@ -10,6 +11,7 @@ import { debounce } from "lodash";
 import { Calendar as CalendarIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
+import { zhCN } from "react-day-picker/locale";
 
 interface Props {
   value?: DateRange;
@@ -82,6 +84,7 @@ export function DatePickerWithRange({
   onChange,
   disabled = false,
 }: Readonly<Props>) {
+  const { locale, t } = useLocale();
   const isActive = useMemo(() => {
     return {
       today: isEqualDateRange(value, defaultRanges.today),
@@ -95,16 +98,25 @@ export function DatePickerWithRange({
   }, [value]);
 
   const displayDateValue = useMemo(() => {
-    if (!value) return "Select date range";
+    if (!value) return t("Select date range");
 
     const preset = dateRangePresetLabel(value);
-    if (preset) return preset;
+    if (preset) return t(preset);
+    if (locale === "zh-CN") {
+      const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+      return (
+        [value.from, value.to]
+          .filter((date): date is Date => !!date)
+          .map((date) => fmt.format(date))
+          .join(" – ") || t("Select date range")
+      );
+    }
 
     if (!value.to) return dayjs(value.from).format("MMM DD, YYYY").toString();
     return `${dayjs(value.from).format("MMM DD, YYYY")} - ${dayjs(
       value.to,
     ).format("MMM DD, YYYY")}`;
-  }, [value]);
+  }, [value, locale, t]);
 
   const [calendarOpen, setCalendarOpen] = useState(false);
 
@@ -159,7 +171,7 @@ export function DatePickerWithRange({
                 label={
                   <>
                     <CalendarIcon size={14} className={"shrink-0"} />
-                    All Time
+                    {t("All Time")}
                   </>
                 }
                 active={isActive.allTime}
@@ -168,28 +180,29 @@ export function DatePickerWithRange({
             </div>
             <div className={"flex gap-2 flex-wrap"}>
               <CalendarButton
-                label={"Last Month"}
+                label={t("Last Month")}
                 active={isActive.lastMonth}
                 onClick={() => updateRangeAndClose(defaultRanges.lastMonth)}
               />
               <CalendarButton
-                label={"Last 14 Days"}
+                label={t("Last 14 Days")}
                 active={isActive.last14Days}
                 onClick={() => updateRangeAndClose(defaultRanges.last14Days)}
               />
               <CalendarButton
-                label={"Yesterday"}
+                label={t("Yesterday")}
                 active={isActive.yesterday}
                 onClick={() => updateRangeAndClose(defaultRanges.yesterday)}
               />
               <CalendarButton
-                label={"Today"}
+                label={t("Today")}
                 active={isActive.today}
                 onClick={() => updateRangeAndClose(defaultRanges.today)}
               />
             </div>
           </div>
           <Calendar
+            locale={locale === "zh-CN" ? zhCN : undefined}
             initialFocus
             mode="range"
             defaultMonth={value?.from}

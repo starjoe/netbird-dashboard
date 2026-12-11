@@ -40,6 +40,7 @@ import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/
 import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefixHelpText";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { GroupPrefixInput } from "../GroupPrefixInput";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -71,6 +72,8 @@ type ModalProps = {
 };
 
 export function SetupContent({ onSuccess }: ModalProps) {
+  const { t: translate } = useLocale();
+
   const { mutate } = useSWRConfig();
   const googleRequest = useApiCall<GoogleWorkspaceIntegration>(
     "/integrations/google-idp",
@@ -377,8 +380,8 @@ export function SetupContent({ onSuccess }: ModalProps) {
             </Steps.Step>
             <Steps.Step step={3}>
               <p className={"font-normal"}>
-                Select <Mark>JSON</Mark> as the key type and click{" "}
-                <Mark>Create</Mark>
+                {translate("Select")} <Mark>JSON</Mark> as the key type and
+                click <Mark>Create</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={4} line={false}>
@@ -444,8 +447,8 @@ export function SetupContent({ onSuccess }: ModalProps) {
             </Steps.Step>
             <Steps.Step step={2}>
               <p className={"font-normal"}>
-                Select <Mark>Account</Mark> on the left menu and then click{" "}
-                <Mark>Admin Roles</Mark>
+                {translate("Select")} <Mark>{translate("Account")}</Mark> on the
+                left menu and then click <Mark>Admin Roles</Mark>
               </p>
             </Steps.Step>
             <Steps.Step step={3} line={false}>
@@ -458,11 +461,11 @@ export function SetupContent({ onSuccess }: ModalProps) {
           <MinimalList
             data={[
               {
-                label: "Name",
+                label: translate("Name"),
                 value: "User and Group Management ReadOnly",
               },
               {
-                label: "Description",
+                label: translate("Description"),
                 value: "User and Group Management ReadOnly",
               },
             ]}
@@ -486,11 +489,11 @@ export function SetupContent({ onSuccess }: ModalProps) {
                 className={"mt-2 mb-0"}
                 data={[
                   {
-                    label: "Users",
+                    label: translate("Users"),
                     value: "Read",
                   },
                   {
-                    label: "Groups",
+                    label: translate("Groups"),
                     value: "Read",
                   },
                 ]}
@@ -522,13 +525,14 @@ export function SetupContent({ onSuccess }: ModalProps) {
             </Steps.Step>
             <Steps.Step step={2}>
               <p className={"font-normal"}>
-                Enter your <Mark>E-Mail</Mark> and then click <Mark>ADD</Mark>
+                Enter your <Mark>{translate("E-Mail")}</Mark> and then click{" "}
+                <Mark>ADD</Mark>
               </p>
               <MinimalList
                 className={"mt-2 mb-0"}
                 data={[
                   {
-                    label: "E-Mail",
+                    label: translate("E-Mail"),
                     value: serviceAccountMail,
                   },
                 ]}
@@ -638,7 +642,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             onClick={() => setStep(step + 1)}
             disabled={!connectorId || connectorId === ""}
           >
-            Continue
+            {translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -649,7 +653,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             onClick={() => setStep(step - 1)}
           >
             <IconArrowLeft size={16} />
-            Back
+            {translate("Back")}
           </Button>
         )}
         {step >= 0 && step < maxSteps && (
@@ -659,7 +663,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             disabled={isDisabled}
             onClick={() => setStep(step + 1)}
           >
-            {step == 0 ? "Get Started" : "Continue"}
+            {step == 0 ? "Get Started" : translate("Continue")}
             <IconArrowRight size={16} />
           </Button>
         )}
@@ -671,7 +675,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
             onClick={connect}
           >
             <Repeat size={16} />
-            Connect
+            {translate("Connect")}
           </Button>
         )}
       </ModalFooter>

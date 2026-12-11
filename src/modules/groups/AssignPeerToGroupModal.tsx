@@ -22,6 +22,7 @@ import { EditGroupNameModal } from "@/modules/groups/EditGroupNameModal";
 import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   group: Group;
@@ -90,6 +91,8 @@ export const AssignGroupToPeerModalContent = ({
   buttonText = "Confirm Changes",
   selectInitialPeers = true,
 }: ContentProps) => {
+  const { t: translate } = useLocale();
+
   const { data: peers, isLoading } = useFetchApi<Peer[]>("/peers");
   const { users } = useUsers();
   const { mutate } = useSWRConfig();
@@ -179,15 +182,17 @@ export const AssignGroupToPeerModalContent = ({
         });
     }
     notify({
-      title: "Saving changes",
-      description: `${group?.name || "Group"} was successfully saved.`,
+      title: translate("Saving changes"),
+      description: translate("{value} was successfully saved.", {
+        value: group?.name || "Group",
+      }),
       promise: request()
         .then((g: Group) => {
           mutate("/groups");
           onSuccess && onSuccess(g);
         })
         .catch(() => {}),
-      loadingMessage: "Updating group...",
+      loadingMessage: translate("Updating group..."),
     });
   };
 
@@ -251,8 +256,8 @@ export const AssignGroupToPeerModalContent = ({
             }
             description={
               isAllGroup
-                ? "View assigned peers for this group"
-                : "Manage assigned peers for this group"
+                ? translate("View assigned peers for this group")
+                : translate("Manage assigned peers for this group")
             }
             color={"blue"}
           />
@@ -265,7 +270,7 @@ export const AssignGroupToPeerModalContent = ({
           rowSelection={selectedRows}
           setRowSelection={setSelectedRows}
           onRowClick={(row) => row.toggleSelected()}
-          text={"Peers"}
+          text={translate("Peers")}
           resetRowSelectionOnSearch={false}
           uniqueKey={group?.id ?? group?.name}
           sorting={sorting}
@@ -275,7 +280,7 @@ export const AssignGroupToPeerModalContent = ({
           data={data}
           isLoading={isLoading && !initialPeersSet}
           tableCellClassName={"!py-1 scale-[95%]"}
-          searchPlaceholder={"Search by name, IP or owner..."}
+          searchPlaceholder={translate("Search by name, IP or owner...")}
           searchClassName={"w-[350px]"}
           minimal={false}
           columnVisibility={{
@@ -291,10 +296,10 @@ export const AssignGroupToPeerModalContent = ({
           getStartedCard={
             <NoResultsCard
               className={"mb-8"}
-              title={"You don't have any peers to assign"}
-              description={
-                "In order to assign peers to this group you need to have at least one peer that is not already part of this group."
-              }
+              title={translate("You don't have any peers to assign")}
+              description={translate(
+                "In order to assign peers to this group you need to have at least one peer that is not already part of this group.",
+              )}
               icon={<PeerIcon className={"fill-nb-gray-200"} size={14} />}
             />
           }
@@ -306,7 +311,7 @@ export const AssignGroupToPeerModalContent = ({
                     <span className={"text-netbird font-medium"}>
                       {Object.keys(selectedRows).length}
                     </span>{" "}
-                    Peer(s) selected
+                    {translate("Peer(s) selected")}
                   </div>
                 )}
               </div>

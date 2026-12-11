@@ -9,12 +9,15 @@ import React, { useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Account } from "@/interfaces/Account";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;
 };
 
 export default function MetricsTab({ account }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const saveRequest = useApiCall<Account>("/accounts/" + account.id, true);
@@ -25,10 +28,10 @@ export default function MetricsTab({ account }: Readonly<Props>) {
 
   const toggleMetricsPush = async (toggle: boolean) => {
     notify({
-      title: "Metrics",
-      description: `Metrics push successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: t("Metrics"),
+      description: t("Metrics push successfully {value}.", {
+        value: toggle ? "enabled" : "disabled",
+      }),
       promise: saveRequest
         .put({
           id: account.id,
@@ -41,7 +44,7 @@ export default function MetricsTab({ account }: Readonly<Props>) {
           setMetricsPushEnabled(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating metrics setting...",
+      loadingMessage: t("Updating metrics setting..."),
     });
   };
 
@@ -49,14 +52,14 @@ export default function MetricsTab({ account }: Readonly<Props>) {
     <Tabs.Content value={"metrics"}>
       <div className={"p-default py-6 max-w-2xl"}>
         <div>
-          <h1 className={"mt-0"}>Metrics</h1>
+          <h1 className={"mt-0"}>{t("Metrics")}</h1>
           <Paragraph className={"block"}>
-            Share client performance metrics to help us improve NetBird.{" "}
+            {t("Share client performance metrics to help us improve NetBird.")}{" "}
             <InlineLink
               href={"https://docs.netbird.io/manage/client-metrics"}
               target={"_blank"}
             >
-              Learn more
+              {t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -69,12 +72,12 @@ export default function MetricsTab({ account }: Readonly<Props>) {
           label={
             <>
               <ChartNoAxesCombined size={15} />
-              Share performance metrics
+              {t("Share performance metrics")}
             </>
           }
-          helpText={
-            "When enabled, clients will periodically send performance data to help us identify and fix issues."
-          }
+          helpText={t(
+            "When enabled, clients will periodically send performance data to help us identify and fix issues.",
+          )}
           disabled={!permission.settings.update}
         />
       </div>

@@ -17,6 +17,7 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { User } from "@/interfaces/User";
 import { UserResendInviteButton } from "@/modules/users/UserResendInviteButton";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   user: User;
@@ -26,6 +27,8 @@ export default function UserActionCell({
   user,
   serviceUser = false,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const { permission } = usePermissions();
   const userRequest = useApiCall<User>("/users");
@@ -34,59 +37,61 @@ export default function UserActionCell({
   const deleteUser = async () => {
     const name = user.name || "User";
     notify({
-      title: `'${name}' deleted`,
-      description: "User was successfully deleted.",
+      title: t("'{value}' deleted", { value: name }),
+      description: t("User was successfully deleted."),
       promise: userRequest.del("", `/${user.id}`).then(() => {
         mutate(`/users?service_user=${serviceUser}`);
       }),
-      loadingMessage: "Deleting the user...",
+      loadingMessage: t("Deleting the user..."),
     });
   };
 
   const approveUser = async () => {
     const name = user.name || "User";
     notify({
-      title: `'${name}' approved`,
-      description: "User was successfully approved.",
+      title: t("'{value}' approved", { value: name }),
+      description: t("User was successfully approved."),
       promise: userRequest.post({}, `/${user.id}/approve`).then(() => {
         mutate(`/users?service_user=${serviceUser}`);
       }),
-      loadingMessage: "Approving the user...",
+      loadingMessage: t("Approving the user..."),
     });
   };
 
   const rejectUser = async () => {
     const name = user.name || "User";
     const choice = await confirm({
-      title: `Reject '${name}'?`,
-      description:
+      title: t("Reject '{value}'?", { value: name }),
+      description: t(
         "Rejecting this user will remove them from the account permanently. This action cannot be undone.",
-      confirmText: "Reject",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Reject"),
+      cancelText: t("Cancel"),
       type: "danger",
       maxWidthClass: "max-w-md",
     });
     if (!choice) return;
 
     notify({
-      title: `'${name}' rejected`,
-      description: "User was successfully rejected and removed.",
+      title: t("'{value}' rejected", { value: name }),
+      description: t("User was successfully rejected and removed."),
       promise: userRequest.del("", `/${user.id}/reject`).then(() => {
         mutate(`/users?service_user=${serviceUser}`);
       }),
 
-      loadingMessage: "Rejecting the user...",
+      loadingMessage: t("Rejecting the user..."),
     });
   };
 
   const openDeleteConfirm = async () => {
     const name = user.name || "User";
     const choice = await confirm({
-      title: `Delete '${name}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: name }),
+      description: t(
         "Deleting this user will remove their devices and remove dashboard access. This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       maxWidthClass: "max-w-md",
       type: "danger",
     });
@@ -100,18 +105,19 @@ export default function UserActionCell({
 
     if (blocked) {
       const choice = await confirm({
-        title: `Block '${name}'?`,
-        description:
+        title: t("Block '{value}'?", { value: name }),
+        description: t(
           "This action will immediately revoke the user's access and disconnect all of their active peers.",
-        confirmText: "Block",
-        cancelText: "Cancel",
+        ),
+        confirmText: t("Block"),
+        cancelText: t("Cancel"),
         type: "danger",
       });
       if (!choice) return;
     }
 
     notify({
-      title: blocked ? "User blocked" : "User unblocked",
+      title: blocked ? t("User blocked") : t("User unblocked"),
       description:
         name + " was successfully " + (blocked ? "blocked." : "unblocked."),
       promise: userRequest
@@ -127,8 +133,8 @@ export default function UserActionCell({
           mutate(`/users?service_user=${serviceUser}`);
         }),
       loadingMessage: blocked
-        ? "Blocking the user..."
-        : "Unblocking the user...",
+        ? t("Blocking the user...")
+        : t("Unblocking the user..."),
     });
   };
 
@@ -157,7 +163,7 @@ export default function UserActionCell({
               }}
               data-cy={"approve-user"}
             >
-              Approve
+              {t("Approve")}
             </Button>
             <Button
               variant={"danger-outline"}
@@ -170,7 +176,7 @@ export default function UserActionCell({
               data-cy={"reject-user"}
             >
               <XCircle size={14} />
-              Reject
+              {t("Reject")}
             </Button>
           </>
         )}
@@ -194,7 +200,7 @@ export default function UserActionCell({
           <Button
             variant={"secondary"}
             className={"!px-3"}
-            aria-label={"User actions"}
+            aria-label={t("User actions")}
             data-testid={"user-actions"}
           >
             <MoreVertical size={16} className={"shrink-0"} />
@@ -218,7 +224,7 @@ export default function UserActionCell({
                   ) : (
                     <Ban size={14} className={"shrink-0"} />
                   )}
-                  {user.is_blocked ? "Unblock" : "Block"}
+                  {user.is_blocked ? t("Unblock") : t("Block")}
                 </div>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -236,7 +242,7 @@ export default function UserActionCell({
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

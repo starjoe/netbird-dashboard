@@ -24,6 +24,7 @@ import { isNetbirdSSHProtocolSupported } from "@utils/version";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
 import { PeerSSHPolicyModal } from "@/modules/peer/PeerSSHPolicyModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open?: boolean;
@@ -38,6 +39,8 @@ export const PeerSSHInstructions = ({
   onSuccess,
   peer,
 }: Props) => {
+  const { t: translate } = useLocale();
+
   const [client, setClient] = useState("cli");
   // Peers already on v0.61.0+ don't need to be told which release started
   // requiring a policy.
@@ -60,7 +63,7 @@ export const PeerSSHInstructions = ({
       >
         <ModalHeader
           icon={<TerminalSquare size={16} />}
-          title={"Enable SSH Access"}
+          title={translate("Enable SSH Access")}
           description={
             "Allow remote SSH access from other connected network participants."
           }
@@ -113,9 +116,10 @@ export const PeerSSHInstructions = ({
               {client === "gui" && (
                 <p className={"font-normal"}>
                   If you are using NetBird via the Desktop Client, click on the
-                  NetBird tray icon, open <Mark>Settings</Mark> and turn on{" "}
-                  <Mark>Enable SSH Server</Mark> on the <Mark>SSH</Mark> tab. To
-                  log in as {isWindows ? "an administrator" : "root"}, enable{" "}
+                  NetBird tray icon, open <Mark>{translate("Settings")}</Mark>{" "}
+                  and turn on <Mark>Enable SSH Server</Mark> on the{" "}
+                  <Mark>SSH</Mark> tab. To log in as{" "}
+                  {isWindows ? "an administrator" : "root"}, enable{" "}
                   <Mark>Allow Root Login</Mark> on the same tab.
                 </p>
               )}
@@ -123,7 +127,8 @@ export const PeerSSHInstructions = ({
               {client === "android" && (
                 <p className={"font-normal"}>
                   If you are using NetBird on Android, open the app, tap{" "}
-                  <Mark>Settings</Mark>, then <Mark>Advanced</Mark> and turn on{" "}
+                  <Mark>{translate("Settings")}</Mark>, then{" "}
+                  <Mark>Advanced</Mark> and turn on{" "}
                   <Mark>Enable SSH Server</Mark>.
                 </p>
               )}
@@ -157,7 +162,7 @@ export const PeerSSHInstructions = ({
         <ModalFooter className={"items-center"}>
           <div className={"w-full"}>
             <Paragraph className={"text-sm mt-auto"}>
-              Learn more about
+              {translate("Learn more about")}
               <InlineLink
                 href={"https://docs.netbird.io/how-to/ssh"}
                 target={"_blank"}
@@ -169,7 +174,7 @@ export const PeerSSHInstructions = ({
           </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
-              <Button variant={"secondary"}>Cancel</Button>
+              <Button variant={"secondary"}>{translate("Cancel")}</Button>
             </ModalClose>
 
             <Button variant={"primary"} onClick={onSuccess}>

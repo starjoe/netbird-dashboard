@@ -10,10 +10,13 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import InlineLink from "@/components/InlineLink";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import PageContainer from "@/layouts/PageContainer";
+import { useLocale } from "@/i18n/locale";
 
 const GroupsTable = lazy(() => import("@/modules/groups/table/GroupsTable"));
 
 export default function GroupsPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
@@ -21,14 +24,16 @@ export default function GroupsPage() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Groups</h1>
+        <h1 ref={headingRef}>{t("Groups")}</h1>
         <Paragraph>
-          Organize peers, users and resources into groups to manage access.{" "}
+          {t(
+            "Organize peers, users and resources into groups to manage access.",
+          )}{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/manage-network-access"}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

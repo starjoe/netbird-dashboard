@@ -8,11 +8,14 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { PostureCheck } from "@/interfaces/PostureCheck";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   check: PostureCheck;
 };
 export const PostureCheckActionCell = ({ check }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const deleteRequest = useApiCall("/posture-checks");
@@ -21,21 +24,22 @@ export const PostureCheckActionCell = ({ check }: Props) => {
 
   const handleDelete = async () => {
     const choice = await confirm({
-      title: `Delete '${check.name}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: check.name }),
+      description: t(
         "Are you sure you want to delete this posture check? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (choice) {
       notify({
         title: check.name,
-        description: "Posture check was successfully deleted",
+        description: t("Posture check was successfully deleted"),
         promise: deleteRequest.del({}, `/${check.id}`).then(() => {
           mutate("/posture-checks").then();
         }),
-        loadingMessage: "Deleting posture check...",
+        loadingMessage: t("Deleting posture check..."),
       });
     }
   };
@@ -48,9 +52,9 @@ export const PostureCheckActionCell = ({ check }: Props) => {
         disabled={!hasPolicies}
         content={
           <div className={"text-xs max-w-xs"}>
-            This posture check is assigned to a policy and cannot be deleted.
-            Please remove the posture check from all policies before deleting
-            it.
+            {t(
+              "This posture check is assigned to a policy and cannot be deleted. Please remove the posture check from all policies before deleting it.",
+            )}
           </div>
         }
         interactive={false}
@@ -62,7 +66,7 @@ export const PostureCheckActionCell = ({ check }: Props) => {
           disabled={hasPolicies || !permission.policies.delete}
         >
           <Trash2 size={16} />
-          Delete
+          {t("Delete")}
         </Button>
       </FullTooltip>
     </div>

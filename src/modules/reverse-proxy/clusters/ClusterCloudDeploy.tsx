@@ -19,6 +19,7 @@ import {
 import React, { useEffect, useMemo, useState } from "react";
 import { isClusterConnected } from "@/interfaces/ReverseProxy";
 import { useProxyCluster } from "@/modules/reverse-proxy/clusters/useProxyCluster";
+import { useLocale } from "@/i18n/locale";
 
 // Synced from templates/reverse-proxy/netbird-proxy-cfn.yaml by the
 // sync-deploy-templates workflow.
@@ -285,6 +286,8 @@ const DeploySuccess = ({
   onRegistered,
   children,
 }: DeploySuccessProps) => {
+  const { t } = useLocale();
+
   return (
     <div className={"flex flex-col gap-4"}>
       <Callout variant={"info"}>
@@ -297,8 +300,8 @@ const DeploySuccess = ({
           <>
             {" "}
             with {isStaticIP ? "static IP" : "IP"}{" "}
-            <span className={"text-netbird font-medium"}>{ip}</span> and is still
-            bootstrapping. Meanwhile, add the DNS records below.
+            <span className={"text-netbird font-medium"}>{ip}</span> and is
+            still bootstrapping. Meanwhile, add the DNS records below.
           </>
         ) : (
           <> {ipPendingNote}</>
@@ -313,9 +316,11 @@ const DeploySuccess = ({
           </HelpText>
           <CardTable>
             <CardTable.Header>
-              <CardTable.HeaderCell width={100}>Type</CardTable.HeaderCell>
-              <CardTable.HeaderCell>Name</CardTable.HeaderCell>
-              <CardTable.HeaderCell>Content</CardTable.HeaderCell>
+              <CardTable.HeaderCell width={100}>
+                {t("Type")}
+              </CardTable.HeaderCell>
+              <CardTable.HeaderCell>{t("Name")}</CardTable.HeaderCell>
+              <CardTable.HeaderCell>{t("Content")}</CardTable.HeaderCell>
             </CardTable.Header>
             <CardTable.Body>
               <CardTable.Row>
@@ -353,6 +358,8 @@ const HetznerDeploy = ({
   isGeneratingToken,
   onRegistered,
 }: ProviderProps) => {
+  const { t: translate } = useLocale();
+
   const [hetznerToken, setHetznerToken] = useState("");
   const [catalog, setCatalog] = useState<HetznerCatalog | null>(null);
   const [catalogError, setCatalogError] = useState("");
@@ -556,7 +563,7 @@ const HetznerDeploy = ({
         <>
           <div className={"flex gap-4"}>
             <div className={"w-1/2"}>
-              <Label>Location</Label>
+              <Label>{translate("Location")}</Label>
               <SelectDropdown
                 value={location}
                 onChange={(v) => setLocation(v as string)}
@@ -662,6 +669,8 @@ const DigitalOceanDeploy = ({
   isGeneratingToken,
   onRegistered,
 }: ProviderProps) => {
+  const { t } = useLocale();
+
   const [rootPassword] = useState(generateRootPassword);
   const [doToken, setDoToken] = useState("");
   const [region, setRegion] = useState("fra1");
@@ -811,7 +820,7 @@ const DigitalOceanDeploy = ({
       </div>
       <div className={"flex gap-4"}>
         <div className={"w-1/2"}>
-          <Label>Region</Label>
+          <Label>{t("Region")}</Label>
           <SelectDropdown
             value={region}
             onChange={(v) => setRegion(v as string)}
@@ -858,6 +867,8 @@ const AWSDeploy = ({
   isGeneratingToken,
   onRegistered,
 }: ProviderProps) => {
+  const { t } = useLocale();
+
   const [region, setRegion] = useState("eu-central-1");
   const [launched, setLaunched] = useState(false);
 
@@ -876,8 +887,8 @@ const AWSDeploy = ({
       <div>
         <Label>Proxy Access Token</Label>
         <HelpText>
-          Copy this token for AWS stack creation. It is excluded from outputs and
-          logs.
+          Copy this token for AWS stack creation. It is excluded from outputs
+          and logs.
         </HelpText>
         <Code codeToCopy={token} showCopyIcon={!isGeneratingToken}>
           <Code.Line>
@@ -886,7 +897,7 @@ const AWSDeploy = ({
         </Code>
       </div>
       <div>
-        <Label>Region</Label>
+        <Label>{t("Region")}</Label>
         <SelectDropdown
           value={region}
           onChange={(v) => setRegion(v as string)}

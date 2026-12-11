@@ -12,6 +12,7 @@ import { useUsers } from "@/contexts/UsersProvider";
 import Paragraph from "@components/Paragraph";
 import InlineLink from "@components/InlineLink";
 import { ExternalLinkIcon } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 
 export const NetworkRoutingPeersTabContent = ({
   routers,
@@ -20,6 +21,8 @@ export const NetworkRoutingPeersTabContent = ({
   routers?: NetworkRouter[];
   isLoading: boolean;
 }) => {
+  const { t } = useLocale();
+
   const { groups } = useGroups();
   const { users } = useUsers();
   const { data: peers } = useFetchApi<Peer[]>(`/peers`);
@@ -27,14 +30,18 @@ export const NetworkRoutingPeersTabContent = ({
   const data = useMemo(() => {
     return routers?.map((router) => {
       const peer = peers?.find((peer) => peer.id === router.peer);
-      const user = peer ? users?.find((user) => user.id === peer.user_id) : undefined;
+      const user = peer
+        ? users?.find((user) => user.id === peer.user_id)
+        : undefined;
       const group = groups?.find(
         (group) => group.id === router?.peer_groups?.[0],
       );
 
       return {
         ...router,
-        search: `${peer?.name ?? ""} ${peer?.ip ?? ""} ${peer?.ipv6 ?? ""} ${user?.name ?? ""} ${user?.id ?? ""} ${group?.name ?? ""}`,
+        search: `${peer?.name ?? ""} ${peer?.ip ?? ""} ${peer?.ipv6 ?? ""} ${
+          user?.name ?? ""
+        } ${user?.id ?? ""} ${group?.name ?? ""}`,
       };
     });
   }, [users, peers, routers, groups]);
@@ -44,13 +51,14 @@ export const NetworkRoutingPeersTabContent = ({
       <div className={"flex justify-between items-center mb-5"}>
         <div>
           <Paragraph>
-            Add routing peers to this network to access resources inside this
-            network.{" "}
+            {t(
+              "Add routing peers to this network to access resources inside this network.",
+            )}{" "}
             <InlineLink
               href={"https://docs.netbird.io/manage/networks#routing-peers"}
               target={"_blank"}
             >
-              Learn more
+              {t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>

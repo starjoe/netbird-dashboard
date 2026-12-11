@@ -42,6 +42,7 @@ import { Policy } from "@/interfaces/Policy";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import NetworkResourceAccessControl from "@/modules/networks/resources/NetworkResourceAccessControl";
 import { ResourceSingleAddressInput } from "@/modules/networks/resources/ResourceSingleAddressInput";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open?: boolean;
@@ -107,6 +108,8 @@ export function ResourceModalContent({
   onSaved,
   takenNames,
 }: ModalProps) {
+  const { t } = useLocale();
+
   const create = useApiCall<NetworkResource>(
     `/networks/${network.id}/resources`,
   ).post;
@@ -188,12 +191,13 @@ export function ResourceModalContent({
   const confirmMissingPolicies = async () => {
     if (allResourcePolicies.length > 0) return true;
     return confirm({
-      title: "No Access Control Policies Configured",
-      description:
+      title: t("No Access Control Policies Configured"),
+      description: t(
         "Without access control policies, this resource will not be accessible by any peers. You can also create policies later. Are you sure you want to continue?",
+      ),
       type: "warning",
-      confirmText: resource ? "Save Changes" : "Add Resource",
-      cancelText: "Cancel",
+      confirmText: resource ? t("Save Changes") : t("Add Resource"),
+      cancelText: t("Cancel"),
       maxWidthClass: "max-w-lg",
     });
   };
@@ -213,9 +217,11 @@ export function ResourceModalContent({
     });
 
     notify({
-      title: "Resource Created",
-      description: `The resource "${name}" has been created successfully.`,
-      loadingMessage: "Creating resource...",
+      title: t("Resource Created"),
+      description: t('The resource "{value}" has been created successfully.', {
+        value: name,
+      }),
+      loadingMessage: t("Creating resource..."),
       promise,
     });
 
@@ -236,9 +242,11 @@ export function ResourceModalContent({
       onUpdated?.(r);
     });
     notify({
-      title: "Resource Updated",
-      description: `Resource "${name}" has been updated successfully.`,
-      loadingMessage: "Updating resource...",
+      title: t("Resource Updated"),
+      description: t('Resource "{value}" has been updated successfully.', {
+        value: name,
+      }),
+      loadingMessage: t("Updating resource..."),
       promise,
     });
   };
@@ -256,14 +264,14 @@ export function ResourceModalContent({
     >
       <ModalHeader
         icon={<WorkflowIcon size={20} />}
-        title={resource ? "Edit Resource" : "Add Resource"}
+        title={resource ? t("Edit Resource") : t("Add Resource")}
         description={
           resource
             ? `${resource.name}`
             : network?.name
-            ? `Add new resource to "${network.name}"`
+            ? t('Add new resource to "{value}"', { value: network.name })
             : // No network yet on the draft canvas, so avoid an empty string.
-              "Add a new resource"
+              t("Add a new resource")
         }
         color={"yellow"}
       />
@@ -272,7 +280,7 @@ export function ResourceModalContent({
         <TabsList justify={"start"} className={"px-8"}>
           <TabsTrigger value={"resource"}>
             <WorkflowIcon size={16} />
-            Resource
+            {t("Resource")}
           </TabsTrigger>
           {useSave && (
             <TabsTrigger
@@ -280,7 +288,7 @@ export function ResourceModalContent({
               disabled={!resource && !canCreate}
             >
               <ShieldCheck size={16} />
-              Access Control
+              {t("Access Control")}
             </TabsTrigger>
           )}
         </TabsList>
@@ -288,16 +296,16 @@ export function ResourceModalContent({
         <TabsContent value={"resource"} className={"pb-4"}>
           <div className={"px-8 flex-col flex gap-6"}>
             <div>
-              <Label>Name</Label>
+              <Label>{t("Name")}</Label>
               <HelpText>
-                Set an easily identifiable name for your resource
+                {t("Set an easily identifiable name for your resource")}
               </HelpText>
               <Input
                 ref={nameRef}
                 autoFocus={true}
                 tabIndex={0}
                 data-testid="resource-name-input"
-                placeholder={"e.g., Postgres Database"}
+                placeholder={t("e.g., Postgres Database")}
                 value={name}
                 error={nameError}
                 onChange={(e) => setName(e.target.value)}
@@ -315,7 +323,7 @@ export function ResourceModalContent({
                       "A single host address, e.g., 10.0.0.1 or 192.168.1.5. Use this to give access to a specific machine or service."
                     }
                   >
-                    IP Address
+                    {t("IP Address")}
                   </HelpTooltip>
                   ,{" "}
                   <HelpTooltip
@@ -323,15 +331,15 @@ export function ResourceModalContent({
                       "To give access to an entire subnet, use a CIDR block. For example, 10.0.0.0/24 or 192.168.1.0/24."
                     }
                   >
-                    CIDR Block
+                    {t("CIDR Block")}
                   </HelpTooltip>{" "}
-                  or{" "}
+                  {t("or")}{" "}
                   <HelpTooltip
                     content={
                       "A DNS domain name, e.g., service.internal, example.com or *.example.com to match all subdomains."
                     }
                   >
-                    Domain Name
+                    {t("Domain Name")}
                   </HelpTooltip>
                 </>
               }
@@ -349,26 +357,27 @@ export function ResourceModalContent({
                   data-testid="resource-optional-settings"
                 >
                   <span className={"relative top-[1px]"}>
-                    Optional Settings
+                    {t("Optional Settings")}
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className={""}>
                   <div className={"flex flex-col gap-6 pb-4 pt-2"}>
                     <div>
-                      <Label>Description</Label>
+                      <Label>{t("Description")}</Label>
                       <HelpText>
-                        Write a short description to add more context to this
-                        resource.
+                        {t(
+                          "Write a short description to add more context to this resource.",
+                        )}
                       </HelpText>
                       <Input
-                        placeholder={"e.g., Production, Development"}
+                        placeholder={t("e.g., Production, Development")}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         data-testid="resource-description-input"
                       />
                     </div>
                     <div>
-                      <Label>Resource Groups</Label>
+                      <Label>{t("Resource Groups")}</Label>
                       <HelpText className={"mt-1"}>
                         Add this resource to a group (e.g., Databases, Web
                         Servers) and reference the group <br /> in access
@@ -379,20 +388,22 @@ export function ResourceModalContent({
                         onChange={setGroups}
                         values={groups}
                         showPeerCounter={false}
-                        placeholder={"Add or select resource group(s)..."}
+                        placeholder={t("Add or select resource group(s)...")}
                         policies={allPolicies}
                       />
                       {groupPolicyCount > 0 && (
                         <Callout variant={"info"} className={"mt-3"}>
-                          Your selected resource groups are used in{" "}
+                          {t("Your selected resource groups are used in")}{" "}
                           <span className="text-sky-900 dark:text-white font-medium">
-                            {groupPolicyCount} Access Control{" "}
-                            {groupPolicyCount === 1 ? "Policy" : "Policies"}
+                            {groupPolicyCount} {t("Access Control")}{" "}
+                            {groupPolicyCount === 1
+                              ? t("Policy")
+                              : t("Policies")}
                           </span>
-                          . This resource will inherit access from{" "}
+                          {t(". This resource will inherit access from")}{" "}
                           {groupPolicyCount === 1
-                            ? "this policy"
-                            : "these policies"}
+                            ? t("this policy")
+                            : t("these policies")}
                           .
                           {useSave && (isAddressValid || resource) ? (
                             <>
@@ -402,15 +413,15 @@ export function ResourceModalContent({
                                 onClick={() => setTab("access-control")}
                                 variant={"dashed"}
                               >
-                                Access Control
+                                {t("Access Control")}
                               </InlineButtonLink>{" "}
                               tab.
                             </>
                           ) : useSave ? (
-                            " Please review them in the Access Control tab."
+                            t("Please review them in the Access Control tab.")
                           ) : (
                             // Draft has no Access Control tab.
-                            " Review them on the canvas before you deploy."
+                            t("Review them on the canvas before you deploy.")
                           )}
                         </Callout>
                       )}
@@ -442,12 +453,12 @@ export function ResourceModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/how-to/networks#resources"}
               target={"_blank"}
             >
-              Resources
+              {t("Resources")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -456,7 +467,7 @@ export function ResourceModalContent({
           {!useSave ? (
             <>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <ModalClose asChild={true}>
                 <Button
@@ -465,7 +476,7 @@ export function ResourceModalContent({
                   onClick={saveDraft}
                   disabled={!canCreate}
                 >
-                  {resource ? "Save Changes" : "Add Resource"}
+                  {resource ? t("Save Changes") : t("Add Resource")}
                 </Button>
               </ModalClose>
             </>
@@ -474,7 +485,7 @@ export function ResourceModalContent({
               {tab === "resource" && (
                 <>
                   <ModalClose asChild={true}>
-                    <Button variant={"secondary"}>Cancel</Button>
+                    <Button variant={"secondary"}>{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant={"primary"}
@@ -482,7 +493,7 @@ export function ResourceModalContent({
                     onClick={() => setTab("access-control")}
                     disabled={!canCreate}
                   >
-                    Continue
+                    {t("Continue")}
                   </Button>
                 </>
               )}
@@ -493,7 +504,7 @@ export function ResourceModalContent({
                     variant={"secondary"}
                     onClick={() => setTab("resource")}
                   >
-                    Back
+                    {t("Back")}
                   </Button>
                   <Button
                     variant={"primary"}
@@ -502,7 +513,7 @@ export function ResourceModalContent({
                     disabled={!canCreate}
                   >
                     <PlusCircle size={16} />
-                    Add Resource
+                    {t("Add Resource")}
                   </Button>
                 </>
               )}
@@ -510,7 +521,7 @@ export function ResourceModalContent({
           ) : (
             <>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
@@ -518,7 +529,7 @@ export function ResourceModalContent({
                 onClick={updateResource}
                 disabled={!canCreate}
               >
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </>
           )}

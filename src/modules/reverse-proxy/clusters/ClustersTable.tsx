@@ -34,6 +34,7 @@ import ClustersConnectedCell from "@/modules/reverse-proxy/clusters/ClustersConn
 import ClustersFeaturesCell from "@/modules/reverse-proxy/clusters/ClustersFeaturesCell";
 import { ClustersModal } from "@/modules/reverse-proxy/clusters/ClustersModal";
 import ClustersNameCell from "@/modules/reverse-proxy/clusters/ClustersNameCell";
+import { useLocale } from "@/i18n/locale";
 
 const ClustersColumns: ColumnDef<ReverseProxyCluster>[] = [
   {
@@ -91,6 +92,8 @@ type Props = {
 };
 
 export default function ClustersTable({ headingTarget }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const { permission } = usePermissions();
@@ -114,27 +117,27 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Online", dotClass: "bg-green-500" },
-      { value: false, label: "Offline", dotClass: "bg-red-500" },
+      { value: undefined, label: t("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: t("Online"), dotClass: "bg-green-500" },
+      { value: false, label: t("Offline"), dotClass: "bg-red-500" },
     ],
-    [],
+    [t],
   );
 
   const typeOptions = useMemo<RadioOption<string | undefined>[]>(
     () => [
-      { value: undefined, label: "All" },
-      { value: ReverseProxyClusterType.SHARED, label: "Shared" },
-      { value: ReverseProxyClusterType.ACCOUNT, label: "Self-Hosted" },
+      { value: undefined, label: t("All") },
+      { value: ReverseProxyClusterType.SHARED, label: t("Shared") },
+      { value: ReverseProxyClusterType.ACCOUNT, label: t("Self-Hosted") },
     ],
-    [],
+    [t],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "online",
-        label: "Status",
+        label: t("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -148,7 +151,7 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
       },
       {
         id: "type",
-        label: "Type",
+        label: t("Type"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as string | undefined}
@@ -161,7 +164,7 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
           formatRadioChip(v as string | undefined, typeOptions),
       },
     ],
-    [statusOptions, typeOptions],
+    [t, statusOptions, typeOptions],
   );
 
   return (
@@ -179,13 +182,13 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
         keepStateInLocalStorage={false}
         initialPageSize={25}
         showResetFilterButton={false}
-        text={"Clusters"}
+        text={t("Clusters")}
         sorting={sorting}
         setSorting={setSorting}
         columns={ClustersColumns}
         data={rows}
         useRowId={true}
-        searchPlaceholder={"Search by cluster domain..."}
+        searchPlaceholder={t("Search by cluster domain...")}
         aboveTable={(table) => (
           <TableFilterChips table={table} filters={filterDefs} />
         )}
@@ -203,10 +206,10 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
                 size={"large"}
               />
             }
-            title={"No clusters available"}
-            description={
-              "Set up a cluster to route traffic through your own infrastructure."
-            }
+            title={t("No clusters available")}
+            description={t(
+              "Set up a cluster to route traffic through your own infrastructure.",
+            )}
             button={
               <Button
                 variant={"primary"}
@@ -214,7 +217,7 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
                 disabled={!permission?.services?.create}
               >
                 <PlusCircle size={16} />
-                Setup Self-Hosted Cluster
+                {t("Setup Self-Hosted Cluster")}
               </Button>
             }
           />
@@ -229,7 +232,7 @@ export default function ClustersTable({ headingTarget }: Readonly<Props>) {
                 disabled={!permission?.services?.create}
               >
                 <PlusCircle size={16} />
-                Setup Self-Hosted Cluster
+                {t("Setup Self-Hosted Cluster")}
               </Button>
             )}
           </>

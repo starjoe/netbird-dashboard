@@ -4,6 +4,7 @@ import { Table } from "@tanstack/react-table";
 import { FilterX } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
+import { useLocale } from "@/i18n/locale";
 
 interface Props<TData> {
   table: Table<TData>;
@@ -16,6 +17,7 @@ export default function DataTableResetFilterButton<TData>({
   onClick,
   hasServerSideFilters = undefined,
 }: Props<TData>) {
+  const { t } = useLocale();
   const [hovered, setHovered] = useState(false);
 
   const hasClientSideFilters =
@@ -53,7 +55,7 @@ export default function DataTableResetFilterButton<TData>({
           }}
         >
           <span className={"text-xs text-nb-gray-300 dark:text-neutral-300"}>
-            Reset Filters & Search
+            {t("Reset Filters & Search")}
           </span>
         </TooltipContent>
       </Tooltip>

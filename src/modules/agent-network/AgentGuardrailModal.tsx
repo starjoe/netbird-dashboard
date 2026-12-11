@@ -35,6 +35,7 @@ import {
   EMPTY_GUARDRAIL_CHECKS,
 } from "@/modules/agent-network/data/mockData";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -54,6 +55,8 @@ export default function AgentGuardrailModal({
   onSuccess,
   providerIds,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { addGuardrail, updateGuardrail } = useAIProviders();
 
   const [tab, setTab] = useState("checks");
@@ -104,7 +107,7 @@ export default function AgentGuardrailModal({
           <TabsList justify={"start"} className={"px-8"}>
             <TabsTrigger value={"checks"}>
               <LayoutList size={16} />
-              Checks
+              {t("Checks")}
             </TabsTrigger>
             <TabsTrigger value={"general"} disabled={!atLeastOneEnabled}>
               <Text
@@ -113,7 +116,7 @@ export default function AgentGuardrailModal({
                   "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
                 }
               />
-              Name & Description
+              {t("Name & Description")}
             </TabsTrigger>
           </TabsList>
 
@@ -162,7 +165,7 @@ export default function AgentGuardrailModal({
                 />
               </div>
               <div>
-                <Label>Description (optional)</Label>
+                <Label>{t("Description (optional)")}</Label>
                 <HelpText>
                   Write a short description to add more context to this
                   guardrail.
@@ -183,12 +186,12 @@ export default function AgentGuardrailModal({
         <ModalFooter className={"items-center"}>
           <div className={"w-full"}>
             <Paragraph className={"text-sm mt-auto"}>
-              Learn more about
+              {t("Learn more about")}
               <InlineLink
                 href={"https://docs.netbird.io/agent-network"}
                 target={"_blank"}
               >
-                Agent Network
+                {t("Agent Network")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>
@@ -196,12 +199,12 @@ export default function AgentGuardrailModal({
           <div className={"flex gap-3 w-full justify-end"}>
             {tab === "checks" && (
               <Button variant={"secondary"} onClick={() => onOpenChange(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
             )}
             {tab === "general" && (
               <Button variant={"secondary"} onClick={() => setTab("checks")}>
-                Back
+                {t("Back")}
               </Button>
             )}
             {!guardrail && tab === "checks" && (
@@ -210,7 +213,7 @@ export default function AgentGuardrailModal({
                 onClick={() => setTab("general")}
                 disabled={!atLeastOneEnabled}
               >
-                Continue
+                {t("Continue")}
               </Button>
             )}
             {((!guardrail && tab === "general") || guardrail) && (
@@ -219,7 +222,7 @@ export default function AgentGuardrailModal({
                 onClick={handleSubmit}
                 disabled={!canSubmit}
               >
-                {guardrail ? "Save Changes" : "Create Guardrail"}
+                {guardrail ? t("Save Changes") : "Create Guardrail"}
               </Button>
             )}
           </div>
@@ -274,6 +277,8 @@ function ModelAllowlistContent({
   onChange: (value: string[] | undefined) => void;
   providerIds?: string[];
 }) {
+  const { t: translate } = useLocale();
+
   const [draft, setDraft] = useState<string[]>(value ?? []);
   const { providers } = useAIProviders();
   // When opened from a policy with destination providers selected,
@@ -419,7 +424,7 @@ function ModelAllowlistContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {translate("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/agent-network/policies/guardrails#model-allowlist"
@@ -433,14 +438,14 @@ function ModelAllowlistContent({
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{translate("Cancel")}</Button>
           </ModalClose>
           <Button
             variant={"primary"}
             disabled={draft.length === 0}
             onClick={() => onChange(draft.length === 0 ? undefined : draft)}
           >
-            Save
+            {translate("Save")}
           </Button>
         </div>
       </ModalFooter>
@@ -480,6 +485,8 @@ function PromptCaptureCheck({
 }
 
 function PromptCaptureContent({ onConfirm }: { onConfirm: () => void }) {
+  const { t } = useLocale();
+
   return (
     <>
       <div className={"flex flex-col px-8 gap-3 pb-6"}>
@@ -492,7 +499,7 @@ function PromptCaptureContent({ onConfirm }: { onConfirm: () => void }) {
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/agent-network/policies/guardrails#prompt-capture"
@@ -506,10 +513,10 @@ function PromptCaptureContent({ onConfirm }: { onConfirm: () => void }) {
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
           <Button variant={"primary"} onClick={onConfirm}>
-            Save
+            {t("Save")}
           </Button>
         </div>
       </ModalFooter>

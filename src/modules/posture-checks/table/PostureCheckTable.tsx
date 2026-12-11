@@ -36,6 +36,7 @@ import { PostureCheckChecksCell } from "@/modules/posture-checks/table/cells/Pos
 import { PostureCheckNameCell } from "@/modules/posture-checks/table/cells/PostureCheckNameCell";
 import { PostureCheckPolicyUsageCell } from "@/modules/posture-checks/table/cells/PostureCheckPolicyUsageCell";
 import PoliciesProvider from "@/contexts/PoliciesProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   isLoading: boolean;
@@ -84,6 +85,8 @@ export default function PostureCheckTable({
   isLoading,
   headingTarget,
 }: Props) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { data: policies } = useFetchApi<Policy[]>("/policies");
   const { mutate } = useSWRConfig();
@@ -125,18 +128,18 @@ export default function PostureCheckTable({
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Inactive", dotClass: "bg-nb-gray-700" },
+      { value: undefined, label: t("All"), dotClass: "bg-nb-gray-500" },
+      { value: true, label: t("Active"), dotClass: "bg-green-500" },
+      { value: false, label: t("Inactive"), dotClass: "bg-nb-gray-700" },
     ],
-    [],
+    [t],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "active",
-        label: "Status",
+        label: t("Status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -149,7 +152,7 @@ export default function PostureCheckTable({
           formatRadioChip(v as boolean | undefined, statusOptions),
       },
     ],
-    [statusOptions],
+    [t, statusOptions],
   );
 
   return (
@@ -166,7 +169,7 @@ export default function PostureCheckTable({
 
       <LockedFeatureInfoCard
         className={"px-4 sm:px-6 md:px-8 mt-0 mb-8"}
-        featureText={"Posture Checks"}
+        featureText={t("Posture Checks")}
         feature={"POSTURE_CHECKS"}
       />
 
@@ -178,7 +181,7 @@ export default function PostureCheckTable({
           <DataTable
             headingTarget={headingTarget}
             isLoading={isLoading}
-            text={"Posture Check"}
+            text={t("Posture Check")}
             sorting={sorting}
             wrapperClassName={""}
             setSorting={setSorting}
@@ -198,7 +201,7 @@ export default function PostureCheckTable({
               setCurrentCellClicked(cell);
             }}
             data={data}
-            searchPlaceholder={"Search by name and description..."}
+            searchPlaceholder={t("Search by name and description...")}
             rightSide={() => (
               <>
                 {data && data?.length > 0 && (
@@ -214,7 +217,7 @@ export default function PostureCheckTable({
                     }}
                   >
                     <IconCirclePlus size={16} />
-                    Add Posture Check
+                    {t("Add Posture Check")}
                   </Button>
                 )}
               </>
@@ -230,10 +233,10 @@ export default function PostureCheckTable({
                     size={"large"}
                   />
                 }
-                title={"Create Posture Check"}
-                description={
-                  "Add posture checks to further restrict access in your network. E.g., only clients with a specific NetBird client version, operating system or location are allowed to connect."
-                }
+                title={t("Create Posture Check")}
+                description={t(
+                  "Add posture checks to further restrict access in your network. E.g., only clients with a specific NetBird client version, operating system or location are allowed to connect.",
+                )}
                 button={
                   <Button
                     variant={"primary"}
@@ -244,19 +247,19 @@ export default function PostureCheckTable({
                     onClick={() => setPostureCheckModal(true)}
                   >
                     <IconCirclePlus size={16} />
-                    Create Posture Check
+                    {t("Create Posture Check")}
                   </Button>
                 }
                 learnMore={
                   <>
-                    Learn more about
+                    {t("Learn more about")}
                     <InlineLink
                       href={
                         "https://docs.netbird.io/how-to/manage-posture-checks"
                       }
                       target={"_blank"}
                     >
-                      Posture Checks
+                      {t("Posture Checks")}
                       <ExternalLinkIcon size={12} />
                     </InlineLink>
                   </>

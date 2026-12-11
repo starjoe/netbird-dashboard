@@ -7,6 +7,7 @@ import SkeletonTable, {
 } from "@/components/skeletons/SkeletonTable";
 import { Job } from "@/interfaces/Job";
 import useFetchApi from "@/utils/api";
+import { useLocale } from "@/i18n/locale";
 
 const PeerRemoteJobsTable = lazy(
   () => import("@/modules/jobs/table/PeerRemoteJobsTable"),
@@ -16,6 +17,8 @@ type Props = {
 };
 
 export const PeerRemoteJobsSection = ({ peerID }: Props) => {
+  const { t } = useLocale();
+
   const { data: jobs, isLoading } = useFetchApi<Job[]>(`/peers/${peerID}/jobs`);
 
   return (
@@ -30,7 +33,7 @@ export const PeerRemoteJobsSection = ({ peerID }: Props) => {
                 href={"https://docs.netbird.io/manage/peers/remote-jobs"}
                 target={"_blank"}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>

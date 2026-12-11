@@ -13,11 +13,14 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import PoliciesProvider from "@/contexts/PoliciesProvider";
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import PageContainer from "@/layouts/PageContainer";
+import { useLocale } from "@/i18n/locale";
 
 const PostureCheckTable = lazy(
   () => import("@/modules/posture-checks/table/PostureCheckTable"),
 );
 export default function PostureChecksPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { data: postureChecks, isLoading } =
     useFetchApi<PostureCheck[]>("/posture-checks");
@@ -29,14 +32,16 @@ export default function PostureChecksPage() {
     <PageContainer>
       <GroupsProvider>
         <div className={"p-default py-6"}>
-          <h1 ref={headingRef}>Posture Checks</h1>
+          <h1 ref={headingRef}>{t("Posture Checks")}</h1>
           <Paragraph>
-            Use posture checks to further restrict access in your network.{" "}
+            {t(
+              "Use posture checks to further restrict access in your network.",
+            )}{" "}
             <InlineLink
               href={"https://docs.netbird.io/how-to/manage-posture-checks"}
               target={"_blank"}
             >
-              Learn more
+              {t("Learn more")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>

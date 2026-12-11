@@ -14,12 +14,15 @@ import AppleLogo from "@/assets/os-icons/apple.svg";
 import FreeBSDLogo from "@/assets/os-icons/FreeBSD.png";
 import { getOperatingSystem } from "@/hooks/useOperatingSystem";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   os: string;
   serial?: string;
 };
 export function PeerOSCell({ os, serial }: Readonly<Props>) {
+  const { t } = useLocale();
+
   return (
     <TooltipProvider>
       <Tooltip delayDuration={1}>
@@ -44,7 +47,7 @@ export function PeerOSCell({ os, serial }: Readonly<Props>) {
             {serial && serial !== "" && (
               <ListItem
                 icon={<Barcode size={14} />}
-                label={"Serial Number"}
+                label={t("Serial Number")}
                 value={serial}
               />
             )}
@@ -79,7 +82,10 @@ const ListItem = ({
   );
 };
 
-export function OSLogo({ os, size = 18 }: Readonly<{ os: string; size?: number }>) {
+export function OSLogo({
+  os,
+  size = 18,
+}: Readonly<{ os: string; size?: number }>) {
   const icon = useMemo(() => {
     return getOperatingSystem(os);
   }, [os]);

@@ -14,6 +14,7 @@ import { ShieldHalf } from "lucide-react";
 import React, { useState } from "react";
 import { AgentGuardrail } from "@/modules/agent-network/data/mockData";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -28,6 +29,8 @@ export default function AgentGuardrailBrowseModal({
   alreadyAttached,
   onSuccess,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { guardrails } = useAIProviders();
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -73,7 +76,7 @@ export default function AgentGuardrailBrowseModal({
         <ModalFooter className={"items-center"}>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild>
-              <Button variant={"secondary"}>Cancel</Button>
+              <Button variant={"secondary"}>{t("Cancel")}</Button>
             </ModalClose>
             <Button
               variant={"primary"}
@@ -82,7 +85,9 @@ export default function AgentGuardrailBrowseModal({
             >
               Attach{" "}
               {selected.length > 0
-                ? `${selected.length} Guardrail${selected.length === 1 ? "" : "s"}`
+                ? `${selected.length} Guardrail${
+                    selected.length === 1 ? "" : "s"
+                  }`
                 : "Guardrails"}
             </Button>
           </div>
@@ -112,7 +117,9 @@ function GuardrailRow({
     >
       <Checkbox checked={checked} onCheckedChange={onToggle} />
       <div className={"flex-1 min-w-0"}>
-        <div className={"text-sm text-neutral-900 dark:text-white"}>{guardrail.name}</div>
+        <div className={"text-sm text-neutral-900 dark:text-white"}>
+          {guardrail.name}
+        </div>
         {guardrail.description && (
           <div className={"text-[11px] text-nb-gray-400 mt-0.5"}>
             {guardrail.description}

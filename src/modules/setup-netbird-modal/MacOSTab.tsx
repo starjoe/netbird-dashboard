@@ -25,6 +25,7 @@ import {
   NetBirdUpCommand,
   RoutingPeerSetupKeyInfo,
 } from "@/modules/setup-netbird-modal/SetupModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey?: string;
@@ -40,6 +41,8 @@ export default function MacOSTab({
   showSetupKeyInfo,
   hostname,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   // Mirrors WindowsTab: server flow (setupKeyContent present) forces
   // the CLI run branch so the netbird up command stays visible while
   // the operator generates a key.
@@ -129,7 +132,8 @@ export default function MacOSTab({
                 </Steps.Step>
                 <Steps.Step step={2} line={false}>
                   <p>
-                    Run NetBird {!usingSetupKeyParam && "and log in the browser"}
+                    Run NetBird{" "}
+                    {!usingSetupKeyParam && "and log in the browser"}
                     {showSetupKeyInfo && <RoutingPeerSetupKeyInfo />}
                   </p>
                   <NetBirdUpCommand
@@ -164,7 +168,7 @@ export default function MacOSTab({
                   </div>
                 </Steps.Step>
                 <Steps.Step step={2}>
-                  <p>Install NetBird </p>
+                  <p>{t("Install NetBird")} </p>
                   <Code
                     codeToCopy={[
                       `brew install netbirdio/tap/netbird`,
@@ -188,7 +192,8 @@ export default function MacOSTab({
                 </Steps.Step>
                 <Steps.Step step={4} line={false}>
                   <p>
-                    Run NetBird {!usingSetupKeyParam && "and log in the browser"}
+                    Run NetBird{" "}
+                    {!usingSetupKeyParam && "and log in the browser"}
                     {showSetupKeyInfo && <RoutingPeerSetupKeyInfo />}
                   </p>
                   <NetBirdUpCommand

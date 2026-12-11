@@ -11,12 +11,15 @@ import React, { lazy, Suspense } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { NameserverGroup } from "@/interfaces/Nameserver";
 import PageContainer from "@/layouts/PageContainer";
+import { useLocale } from "@/i18n/locale";
 
 const NameserverGroupTable = lazy(
   () => import("@/modules/dns/nameservers/table/NameserverGroupTable"),
 );
 
 export default function NameServers() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { data: nameserverGroups, isLoading } =
@@ -28,14 +31,16 @@ export default function NameServers() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Nameservers</h1>
+        <h1 ref={headingRef}>{t("Nameservers")}</h1>
         <Paragraph>
-          Add nameservers for domain name resolution in your NetBird network.{" "}
+          {t(
+            "Add nameservers for domain name resolution in your NetBird network.",
+          )}{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/manage-dns-in-your-network"}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

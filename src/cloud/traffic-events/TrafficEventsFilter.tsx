@@ -18,6 +18,7 @@ import {
 } from "@/cloud/traffic-events/interfaces/TrafficEvent";
 import { TrafficEventProtocol } from "@/cloud/traffic-events/interfaces/TrafficEventProtocol";
 import { getTrafficEventTypeText } from "@/cloud/traffic-events/TrafficEventsTable";
+import { useLocale } from "@/i18n/locale";
 
 interface Props {
   table: Table<TrafficEvent>;
@@ -77,6 +78,7 @@ export function TrafficEventsFilter({
   onFilterChange,
   closeOnSelect = false,
 }: Readonly<Props>) {
+  const { t } = useLocale();
   const filterItems = useMemo(() => getFixedTypeFilters(), []);
   const searchRef = React.useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -273,7 +275,7 @@ export function TrafficEventsFilter({
             ref={searchRef}
             value={search}
             onChange={setSearch}
-            placeholder={"Search filters..."}
+            placeholder={t("Search filters...")}
             hideEnterIcon={true}
           />
 
@@ -421,6 +423,7 @@ const TrafficEventTypeFilterItem = ({
   isP2P,
   direction,
 }: TrafficEventTypeFilterItemProps) => {
+  const { t: translate } = useLocale();
   return (
     <div className={"flex gap-2 items-center justify-center"}>
       <div className={"px-0.5 flex items-center justify-center"}>
@@ -433,7 +436,7 @@ const TrafficEventTypeFilterItem = ({
           )}
         ></span>
       </div>
-      {getTrafficEventTypeText(t, isP2P, direction)}
+      {translate(getTrafficEventTypeText(t, isP2P, direction))}
     </div>
   );
 };

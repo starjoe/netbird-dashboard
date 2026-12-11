@@ -1,3 +1,4 @@
+import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
@@ -21,6 +22,7 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Account } from "@/interfaces/Account";
+import { useSelfhostCapabilities } from "@/hooks/useSelfhostCapabilities";
 import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 
@@ -32,6 +34,8 @@ export const TRAFFIC_EVENTS_DOC_LINK =
   "https://docs.netbird.io/how-to/traffic-events-logging";
 
 export const TrafficEventSetting = ({ account }: Props) => {
+  const { t } = useLocale();
+  const { data: local } = useSelfhostCapabilities();
   const { permission } = usePermissions();
   const { groups } = useGroups();
   const { mutate } = useSWRConfig();
@@ -52,10 +56,12 @@ export const TrafficEventSetting = ({ account }: Props) => {
       setTrafficPacketCounterEnabled(false);
     }
     notify({
-      title: "Traffic Events",
-      description: `Traffic events successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: t("Traffic Events"),
+      description: t(
+        toggle
+          ? "Traffic events successfully enabled."
+          : "Traffic events successfully disabled.",
+      ),
       promise: saveRequest
         .put({
           id: account.id,
@@ -74,7 +80,7 @@ export const TrafficEventSetting = ({ account }: Props) => {
           setTrafficEventsEnabled(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating traffic events setting...",
+      loadingMessage: t("Updating traffic events setting..."),
     });
   };
 
@@ -82,21 +88,24 @@ export const TrafficEventSetting = ({ account }: Props) => {
     let choice = false;
     if (toggle) {
       choice = await confirm({
-        title: "Enable Traffic Reporting (Kernel)?",
-        description:
+        title: t("Enable Traffic Reporting (Kernel)?"),
+        description: t(
           "Note: Enabling this setting will lead to a higher CPU usage than usual on the NetBird client.",
-        confirmText: "Enable",
-        cancelText: "Cancel",
+        ),
+        confirmText: t("Enable"),
+        cancelText: t("Cancel"),
         type: "default",
       });
       if (!choice) return;
     }
 
     notify({
-      title: "Traffic Reporting",
-      description: `Traffic reporting successfully ${
-        toggle ? "enabled" : "disabled"
-      }.`,
+      title: t("Traffic Reporting"),
+      description: t(
+        toggle
+          ? "Traffic reporting successfully enabled."
+          : "Traffic reporting successfully disabled.",
+      ),
       promise: saveRequest
         .put({
           id: account.id,
@@ -112,7 +121,7 @@ export const TrafficEventSetting = ({ account }: Props) => {
           setTrafficPacketCounterEnabled(toggle);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating traffic reporting setting...",
+      loadingMessage: t("Updating traffic reporting setting..."),
     });
   };
 
@@ -120,19 +129,25 @@ export const TrafficEventSetting = ({ account }: Props) => {
     <>
       <div className={"mt-4"}>
         <h2 className={"text-lg font-medium"}>
-          Experimental
+          {t("Experimental")}
           <FlaskConicalIcon
             size={16}
             className={"inline ml-1.5 relative -top-[2px]"}
           />
         </h2>
         <div className={"text-sm text-gray-400"}>
-          Traffic events is an experimental feature. Functionality and behavior
-          may evolve, including changes to how data is collected or reported.
-          Traffic events data retention is limited to 48 hours and capped at a
-          maximum of 50,000 events.{" "}
+          {t(
+            "Traffic events is an experimental feature. Functionality and behavior may evolve, including changes to how data is collected or reported.",
+          )}
+          {local?.traffic_events
+            ? t(
+                "This management server retains traffic records for seven days.",
+              )
+            : t(
+                "Traffic events data retention is limited to 48 hours and capped at a maximum of 50,000 events.",
+              )}{" "}
           <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </div>
@@ -140,7 +155,7 @@ export const TrafficEventSetting = ({ account }: Props) => {
       <div className={"relative"}>
         <LockedFeatureBadge
           center={true}
-          featureText={"Traffic Events"}
+          featureText={t("Traffic Events")}
           feature={"TRAFFIC_EVENTS"}
           disabled={trafficEventsEnabled}
         >
@@ -152,13 +167,14 @@ export const TrafficEventSetting = ({ account }: Props) => {
               label={
                 <>
                   <ArrowLeftRightIcon size={15} />
-                  Enable Traffic Events
+                  {t("Enable Traffic Events")}
                 </>
               }
               helpText={
                 <>
-                  Enable traffic events for all peers. This requires NetBird
-                  client v0.39 or higher.
+                  {t(
+                    "Enable traffic events for all peers. This requires NetBird client v0.39 or higher.",
+                  )}
                 </>
               }
               disabled={!permission.settings.update}
@@ -178,22 +194,24 @@ export const TrafficEventSetting = ({ account }: Props) => {
                 value={trafficPacketCounterEnabled}
                 onChange={toggleTrafficPacketCounter}
                 data-testid="traffic-reporting-kernel"
-                label={<>Enable Traffic Reporting (Kernel)</>}
+                label={t("Enable Traffic Reporting (Kernel)")}
                 helpText={
                   <>
-                    Traffic reporting is always enabled in userspace, and this
-                    setting only applies to kernel. If enabled, network packets
-                    and their size will be counted and reported.
+                    {t(
+                      "Traffic reporting is always enabled in userspace, and this setting only applies to kernel. If enabled, network packets and their size will be counted and reported.",
+                    )}
                   </>
                 }
                 disabled={!permission.settings.update}
               />
               <div className={"mt-2"}>
-                <Label>Limit To Specific Groups</Label>
+                <Label>{t("Limit To Specific Groups")}</Label>
                 <HelpText className={"mb-3"}>
-                  Select peer groups for which traffic events will be logged.{" "}
+                  {t(
+                    "Select peer groups for which traffic events will be logged.",
+                  )}{" "}
                   <br />
-                  If no group is selected, logging applies to all peers.
+                  {t("If no group is selected, logging applies to all peers.")}
                 </HelpText>
                 {!groups ? (
                   <Skeleton height={46} />
@@ -216,6 +234,7 @@ type TrafficEventGroupsSettingProps = {
 export const TrafficEventGroupsSetting = ({
   account,
 }: TrafficEventGroupsSettingProps) => {
+  const { t } = useLocale();
   const saveRequest = useApiCall<Account>("/accounts/" + account.id);
   const { mutate } = useSWRConfig();
 
@@ -231,8 +250,8 @@ export const TrafficEventGroupsSetting = ({
     const groupIds = groups.map((group) => group.id) as string[];
 
     notify({
-      title: "Traffic Events Groups",
-      description: "Traffic events groups successfully updated.",
+      title: t("Traffic Events Groups"),
+      description: t("Traffic events groups successfully updated."),
       promise: saveRequest
         .put({
           id: account.id,
@@ -249,7 +268,7 @@ export const TrafficEventGroupsSetting = ({
           updateRef([groups]);
           mutate("/accounts");
         }),
-      loadingMessage: "Updating traffic events groups...",
+      loadingMessage: t("Updating traffic events groups..."),
     });
   };
 
@@ -261,7 +280,7 @@ export const TrafficEventGroupsSetting = ({
         hideAllGroup={true}
         showResources={false}
         showResourceCounter={false}
-        placeholderForSearch={"Select groups to log traffic events for..."}
+        placeholderForSearch={t("Select groups to log traffic events for...")}
         data-testid="traffic-events-groups-selector"
       />
       <Button
@@ -271,7 +290,7 @@ export const TrafficEventGroupsSetting = ({
         onClick={saveTrafficGroups}
         data-testid="save-traffic-groups"
       >
-        Save Groups
+        {t("Save Groups")}
       </Button>
     </div>
   );

@@ -28,6 +28,7 @@ import {
   SelectDropdown,
   SelectOption,
 } from "@components/select/SelectDropdown";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -40,6 +41,8 @@ export const CustomDomainModal = ({
   onOpenChange,
   onDomainSubmit,
 }: Props) => {
+  const { t } = useLocale();
+
   const { domains } = useReverseProxies();
   const [domain, setDomain] = useState("");
   const [selectedCluster, setSelectedCluster] = useState("");
@@ -95,8 +98,8 @@ export const CustomDomainModal = ({
       >
         <ModalHeader
           icon={<GlobeIcon size={20} />}
-          title={"Add Custom Domain"}
-          description={"You will need to verify the domain with DNS records"}
+          title={t("Add Custom Domain")}
+          description={t("You will need to verify the domain with DNS records")}
           color={"netbird"}
         />
 
@@ -122,13 +125,13 @@ export const CustomDomainModal = ({
             ) : (
               <Callout variant="warning">
                 No proxy clusters are currently connected. Please ensure at
-                least one proxy is running before adding a domain. <br /> Learn
-                more about{" "}
+                least one proxy is running before adding a domain. <br />{" "}
+                {t("Learn more about")}{" "}
                 <InlineLink
                   href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
                   target={"_blank"}
                 >
-                  Proxy Clusters
+                  {t("Proxy Clusters")}
                   <ExternalLinkIcon size={12} />
                 </InlineLink>
               </Callout>
@@ -136,7 +139,7 @@ export const CustomDomainModal = ({
           ) : (
             <>
               <div>
-                <Label>Domain</Label>
+                <Label>{t("Domain")}</Label>
                 <Input
                   autoFocus
                   value={domain}
@@ -153,16 +156,16 @@ export const CustomDomainModal = ({
               </div>
 
               <div data-testid={"custom-domain-cluster-selector"}>
-                <Label>Target Proxy Cluster</Label>
+                <Label>{t("Target Proxy Cluster")}</Label>
                 <HelpText>
-                  Select the cluster your CNAME record should point to
+                  {t("Select the cluster your CNAME record should point to")}
                 </HelpText>
                 <SelectDropdown
                   showSearch={false}
                   value={selectedCluster}
                   onChange={setSelectedCluster}
                   options={availableClusterOptions}
-                  placeholder={"Select a proxy cluster..."}
+                  placeholder={t("Select a proxy cluster...")}
                 />
               </div>
             </>
@@ -171,19 +174,19 @@ export const CustomDomainModal = ({
         <ModalFooter className={"items-center"}>
           <div className={"w-full"}>
             <Paragraph className={"text-sm mt-auto"}>
-              Learn more about
+              {t("Learn more about")}
               <InlineLink
                 href={REVERSE_PROXY_CUSTOM_DOMAINS_DOCS_LINK}
                 target={"_blank"}
               >
-                Custom Domains
+                {t("Custom Domains")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>
           </div>
           <div className={"flex gap-3 w-full justify-end"}>
             <ModalClose asChild={true}>
-              <Button variant={"secondary"}>Cancel</Button>
+              <Button variant={"secondary"}>{t("Cancel")}</Button>
             </ModalClose>
 
             <Button
@@ -192,7 +195,7 @@ export const CustomDomainModal = ({
               disabled={!canSubmit}
               data-testid={"submit-custom-domain"}
             >
-              Add Domain
+              {t("Add Domain")}
             </Button>
           </div>
         </ModalFooter>

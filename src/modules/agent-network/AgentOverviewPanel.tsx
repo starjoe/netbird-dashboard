@@ -36,6 +36,7 @@ import {
   buildUsageOverviewQuery,
 } from "@/modules/agent-network/agentAccessLogApi";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
+import { useLocale } from "@/i18n/locale";
 
 // Register the chart.js building blocks we use. Idempotent, so it's safe
 // even when another agent-network chart already registered them.
@@ -197,6 +198,8 @@ function OverviewContent({
 // same look as every other table in the app. Only days with activity are
 // listed (zero-filler days exist for the chart's continuous axis).
 function DailyBreakdownTable({ daily }: { daily: DayBucket[] }) {
+  const { t } = useLocale();
+
   const rows = useMemo(
     () => daily.filter((d) => d.input + d.output > 0 || d.cost > 0),
     [daily],
@@ -357,7 +360,7 @@ function DailyBreakdownTable({ daily }: { daily: DayBucket[] }) {
 
   return (
     <DataTable
-      text={"Days"}
+      text={t("Days")}
       columns={columns}
       data={rows}
       sorting={sorting}
@@ -382,12 +385,12 @@ function DailyBreakdownTable({ daily }: { daily: DayBucket[] }) {
           }
           learnMore={
             <>
-              Learn more about
+              {t("Learn more about")}
               <InlineLink
                 href={"https://docs.netbird.io/agent-network"}
                 target={"_blank"}
               >
-                Agent Network
+                {t("Agent Network")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </>

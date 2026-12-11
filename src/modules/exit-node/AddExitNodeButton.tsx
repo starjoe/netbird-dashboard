@@ -8,6 +8,7 @@ import { Group } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import { ExitNodeHelpTooltip } from "@/modules/exit-node/ExitNodeHelpTooltip";
 import { RouteModalContent } from "@/modules/routes/RouteModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   peer?: Peer;
@@ -19,6 +20,8 @@ export const AddExitNodeButton = ({
   firstTime = false,
   distributionGroups,
 }: Props) => {
+  const { t } = useLocale();
+
   const [modal, setModal] = useState(false);
   const { permission } = usePermissions();
 
@@ -33,12 +36,12 @@ export const AddExitNodeButton = ({
           {!firstTime ? (
             <>
               <IconCirclePlus size={16} />
-              Add Exit Node
+              {t("Add Exit Node")}
             </>
           ) : (
             <>
               <IconDirectionSign size={16} className={"text-yellow-400"} />
-              Set Up Exit Node
+              {t("Set Up Exit Node")}
             </>
           )}
         </Button>

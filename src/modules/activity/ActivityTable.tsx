@@ -28,6 +28,7 @@ import { useSWRConfig } from "swr";
 import PeerIcon from "@/assets/icons/PeerIcon";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { ActivityEvent } from "@/interfaces/ActivityEvent";
+import { useLocale } from "@/i18n/locale";
 import { ActivityEntryRow } from "@/modules/activity/ActivityEntryRow";
 import {
   ActivityTypePicker,
@@ -149,11 +150,27 @@ export default function ActivityTable({
     }));
   }, [events]);
 
+  const { locale, t } = useLocale();
+  const columns = useMemo<ColumnDef<ActivityEvent>[]>(
+    () =>
+      locale === "en"
+        ? ActivityFeedColumnsTable
+        : ActivityFeedColumnsTable.map((column) =>
+            column.id === "name"
+              ? {
+                  id: "name",
+                  accessorFn: (event: ActivityEvent) =>
+                    `${event.activity} ${t(event.activity)}`,
+                }
+              : column,
+          ),
+    [locale, t],
+  );
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: "activity_code",
-        label: "Type",
+        label: t("Type"),
         renderPicker: (p) => (
           <ActivityTypePicker
             value={p.value as string[] | undefined}
@@ -162,11 +179,21 @@ export default function ActivityTable({
             events={events ?? []}
           />
         ),
-        formatChip: (v) => formatActivityTypeChip(v as string[] | undefined),
+        formatChip: (v) => {
+          const codes = v as string[] | undefined;
+          if (locale === "en" || !codes?.length)
+            return formatActivityTypeChip(codes);
+          if (codes.length > 1)
+            return t("{count} types", { count: codes.length });
+          return t(
+            events?.find((event) => event.activity_code === codes[0])
+              ?.activity ?? codes[0],
+          );
+        },
       },
       {
         id: "initiator_email",
-        label: "Initiator",
+        label: t("Initiator"),
         renderPicker: (p) => (
           <UsersPicker
             value={p.value as string | undefined}
@@ -179,7 +206,7 @@ export default function ActivityTable({
           formatUsersChip(v as string | undefined, userOptions),
       },
     ],
-    [events, userOptions],
+    [events, userOptions, locale, t],
   );
 
   return (
@@ -188,7 +215,7 @@ export default function ActivityTable({
       headingTarget={headingTarget}
       paginationClassName={"max-w-[800px]"}
       as={"div"}
-      text={"Audit Events"}
+      text={t("Audit Events")}
       sorting={sorting}
       setSorting={setSorting}
       initialPageSize={25}
@@ -197,9 +224,9 @@ export default function ActivityTable({
       showResetFilterButton={false}
       wrapperClassName={"gap-0 flex flex-col"}
       tableClassName={"px-8 pt-4"}
-      columns={ActivityFeedColumnsTable}
+      columns={columns}
       data={events}
-      searchPlaceholder={"Search by audit name, user, peer, meta..."}
+      searchPlaceholder={t("Search by audit name, user, peer, meta...")}
       isLoading={isLoading}
       aboveTable={(table) => (
         <TableFilterChips table={table} filters={filterDefs} />
@@ -220,20 +247,21 @@ export default function ActivityTable({
               size={"large"}
             />
           }
-          title={"Get Started with NetBird"}
+          title={t("Get Started with NetBird")}
           description={
-            "It looks like you don't have any connected machines.\n" +
-            "Get started by adding one to your network."
+            t("It looks like you don't have any connected machines.") +
+            "\n" +
+            t("Get started by adding one to your network.")
           }
           button={<AddPeerButton />}
           learnMore={
             <>
-              Learn more in our{" "}
+              {t("Learn more in our")}{" "}
               <InlineLink
                 href={"https://docs.netbird.io/how-to/getting-started"}
                 target={"_blank"}
               >
-                Getting Started Guide
+                {t("Getting Started Guide")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </>

@@ -20,6 +20,7 @@ import * as React from "react";
 import { useState } from "react";
 import { GeoLocation, GeoLocationCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: GeoLocationCheck;
@@ -32,6 +33,8 @@ export const PostureCheckGeoLocation = ({
   onChange,
   disabled,
 }: Props) => {
+  const { t } = useLocale();
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -39,17 +42,19 @@ export const PostureCheckGeoLocation = ({
       open={open}
       setOpen={setOpen}
       icon={<FlagIcon size={16} />}
-      title={"Country & Region"}
-      description={
-        "Restrict access in your network based on country or region."
-      }
+      title={t("Country & Region")}
+      description={t(
+        "Restrict access in your network based on country or region.",
+      )}
       iconClass={"bg-gradient-to-tr from-indigo-500 to-indigo-400"}
       modalWidthClass={"max-w-2xl"}
       active={value ? value?.locations?.length > 0 : false}
       onReset={() => onChange(undefined)}
       license={
         <div className={"text-xs max-w-xs"}>
-          This check includes GeoLite2 data created by MaxMind, available from{" "}
+          {t(
+            "This check includes GeoLite2 data created by MaxMind, available from",
+          )}{" "}
           <InlineLink href={"https://www.maxmind.com"} target={"_blank"}>
             https://www.maxmind.com
           </InlineLink>
@@ -69,6 +74,8 @@ export const PostureCheckGeoLocation = ({
 };
 
 const CheckContent = ({ value, onChange, disabled }: Props) => {
+  const { t } = useLocale();
+
   const [allowDenyLocation, setAllowDenyLocation] = useState<string>(
     value?.action ? value.action : "allow",
   );
@@ -106,20 +113,21 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
       <div className={"flex flex-col px-8 gap-2 pb-6"}>
         <div className={"flex justify-between items-start gap-10 mt-2"}>
           <div>
-            <Label>Allow or Block Location</Label>
+            <Label>{t("Allow or Block Location")}</Label>
             <HelpText className={""}>
-              Choose whether you want to allow or block access from specific
-              countries or regions
+              {t(
+                "Choose whether you want to allow or block access from specific countries or regions",
+              )}
             </HelpText>
           </div>
           <RadioGroup value={allowDenyLocation} onChange={setAllowDenyLocation}>
             <RadioGroupItem value={"allow"} variant={"green"}>
               <ShieldCheck size={16} />
-              Allow
+              {t("Allow")}
             </RadioGroupItem>
             <RadioGroupItem value={"deny"} variant={"red"}>
               <ShieldXIcon size={16} />
-              Block
+              {t("Block")}
             </RadioGroupItem>
           </RadioGroup>
         </div>
@@ -169,28 +177,28 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
           onClick={addLocation}
         >
           <PlusCircle size={16} />
-          Add Location
+          {t("Add Location")}
         </Button>
       </div>
 
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={
                 "https://docs.netbird.io/how-to/manage-posture-checks#geolocation-check"
               }
               target={"_blank"}
             >
-              Country & Region Check
+              {t("Country & Region Check")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
           <Button
             variant={"primary"}
@@ -206,7 +214,7 @@ const CheckContent = ({ value, onChange, disabled }: Props) => {
             }}
             disabled={disabled}
           >
-            Save
+            {t("Save")}
           </Button>
         </div>
       </ModalFooter>

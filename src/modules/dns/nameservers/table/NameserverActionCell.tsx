@@ -15,11 +15,14 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { NameserverGroup } from "@/interfaces/Nameserver";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   ns: NameserverGroup;
 };
 export default function NameserverActionCell({ ns }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { confirm } = useDialog();
   const nsRequest = useApiCall<NameserverGroup>("/dns/nameservers");
   const { mutate } = useSWRConfig();
@@ -34,10 +37,10 @@ export default function NameserverActionCell({ ns }: Readonly<Props>) {
     notify({
       title: ns.name,
       description:
-        "Nameserver was successfully" +
-        (enabled ? " enabled" : " disabled") +
+        t("Nameserver was successfully") +
+        (enabled ? t("enabled") : t("disabled")) +
         ".",
-      loadingMessage: "Updating your nameserver...",
+      loadingMessage: t("Updating your nameserver..."),
       promise: nsRequest
         .put(
           {
@@ -60,22 +63,23 @@ export default function NameserverActionCell({ ns }: Readonly<Props>) {
 
   const deleteRule = async () => {
     notify({
-      title: "Nameserver " + ns.name,
-      description: "The nameserver was successfully removed.",
+      title: t("Nameserver") + ns.name,
+      description: t("The nameserver was successfully removed."),
       promise: nsRequest.del("", `/${ns.id}`).then(() => {
         mutate("/dns/nameservers");
       }),
-      loadingMessage: "Deleting the nameserver...",
+      loadingMessage: t("Deleting the nameserver..."),
     });
   };
 
   const openConfirm = async () => {
     const choice = await confirm({
-      title: `Delete '${ns.name}'?`,
-      description:
+      title: t("Delete '{value}'?", { value: ns.name }),
+      description: t(
         "Are you sure you want to delete this nameserver? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Delete"),
+      cancelText: t("Cancel"),
       type: "danger",
     });
     if (!choice) return;
@@ -95,7 +99,7 @@ export default function NameserverActionCell({ ns }: Readonly<Props>) {
           <Button
             variant={"secondary"}
             className={"!px-3"}
-            aria-label={"Nameserver actions"}
+            aria-label={t("Nameserver actions")}
             data-testid={"nameserver-actions"}
           >
             <MoreVertical size={16} className={"shrink-0"} />
@@ -112,7 +116,7 @@ export default function NameserverActionCell({ ns }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <PowerIcon size={14} className={"shrink-0"} />
-              {ns.enabled ? "Disable" : "Enable"}
+              {ns.enabled ? t("Disable") : t("Enable")}
             </div>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -124,7 +128,7 @@ export default function NameserverActionCell({ ns }: Readonly<Props>) {
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

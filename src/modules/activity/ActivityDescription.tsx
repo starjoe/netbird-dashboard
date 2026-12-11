@@ -8,6 +8,7 @@ import { GlobeIcon } from "lucide-react";
 import React, { useMemo } from "react";
 import RoundedFlag from "@/assets/countries/RoundedFlag";
 import { useCountries } from "@/contexts/CountryProvider";
+import { useLocale } from "@/i18n/locale";
 import { ActivityEvent } from "@/interfaces/ActivityEvent";
 
 type Props = {
@@ -15,6 +16,11 @@ type Props = {
 };
 
 export default function ActivityDescription({ event }: Props) {
+  const { t, rich } = useLocale();
+  const describe = (
+    text: string,
+    values: Record<string, React.ReactNode> = {},
+  ) => <div className={"inline"}>{rich(text, values)}</div>;
   const m = event.meta;
   const meta = useMemo(() => {
     if (event.meta) {
@@ -33,95 +39,79 @@ export default function ActivityDescription({ event }: Props) {
     }
   }, [event.meta]);
 
-  if (!m) return null;
+  if (!m) return event.activity ? <span>{t(event.activity)}</span> : null;
 
   /**
    * Setup Key
    */
 
   if (event.activity_code == "setupkey.revoke")
-    return (
-      <div className={"inline"}>
-        Setup-Key <Value> {m.name}</Value> with key <Value>{m.key}</Value> was
-        revoked
-      </div>
-    );
+    return describe("Setup-Key {name} with key {key} was revoked", {
+      name: <Value> {m.name}</Value>,
+      key: <Value>{m.key}</Value>,
+    });
 
   if (event.activity_code == "setupkey.delete")
-    return (
-      <div className={"inline"}>
-        Setup-Key <Value> {m.name}</Value> with key <Value>{m.key}</Value> was
-        deleted
-      </div>
-    );
+    return describe("Setup-Key {name} with key {key} was deleted", {
+      name: <Value> {m.name}</Value>,
+      key: <Value>{m.key}</Value>,
+    });
 
   if (event.activity_code == "setupkey.add")
-    return (
-      <div className={"inline"}>
-        Setup-Key <Value>{m.name}</Value> with key <Value>{m.key}</Value> was
-        created
-      </div>
-    );
+    return describe("Setup-Key {name} with key {key} was created", {
+      name: <Value>{m.name}</Value>,
+      key: <Value>{m.key}</Value>,
+    });
 
   if (event.activity_code == "peer.setupkey.add")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.name}</Value> <PeerConnectionInfo meta={m} /> was added
-        with the NetBird IP <Value>{m.ip}</Value> using the setup key{" "}
-        <Value>{m.setup_key_name}</Value>
-      </div>
+    return describe(
+      "Peer {name} {connection} was added with the NetBird IP {ip} using the setup key {setup_key_name}",
+      {
+        name: <Value>{m.name}</Value>,
+        connection: <PeerConnectionInfo meta={m} />,
+        ip: <Value>{m.ip}</Value>,
+        setup_key_name: <Value>{m.setup_key_name}</Value>,
+      },
     );
 
   if (event.activity_code == "setupkey.group.delete")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.group}</Value> was removed from the{" "}
-        <Value>{m.setupkey}</Value> setup key
-      </div>
-    );
+    return describe("Group {group} was removed from the {setupkey} setup key", {
+      group: <Value>{m.group}</Value>,
+      setupkey: <Value>{m.setupkey}</Value>,
+    });
 
   if (event.activity_code == "setupkey.group.add")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.group}</Value> was added to the{" "}
-        <Value>{m.setupkey}</Value> setup key
-      </div>
-    );
+    return describe("Group {group} was added to the {setupkey} setup key", {
+      group: <Value>{m.group}</Value>,
+      setupkey: <Value>{m.setupkey}</Value>,
+    });
 
   /**
    * Dashboard
    */
   if (event.activity_code == "dashboard.login")
-    return (
-      <div className={"inline"}>
-        <Value>{m.username}</Value> logged in to the dashboard
-      </div>
-    );
+    return describe("{username} logged in to the dashboard", {
+      username: <Value>{m.username}</Value>,
+    });
 
   /**
    * Policy
    */
 
   if (event.activity_code == "policy.update")
-    return (
-      <div className={"inline"}>
-        Policy <Value>{m.name}</Value> has been updated
-      </div>
-    );
+    return describe("Policy {name} has been updated", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "policy.delete")
-    return (
-      <div className={"inline"}>
-        Policy <Value>{m.name}</Value> was deleted
-      </div>
-    );
+    return describe("Policy {name} was deleted", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "policy.add")
-    return (
-      <div className={"inline"}>
-        Policy <Value>{m.name}</Value> was created
-      </div>
-    );
+    return describe("Policy {name} was created", {
+      name: <Value>{m.name}</Value>,
+    });
 
   /**
    * Route
@@ -129,34 +119,40 @@ export default function ActivityDescription({ event }: Props) {
 
   if (event.activity_code == "route.delete") {
     let hasDomains = m?.domains && m?.domains.length > 0;
-    return (
-      <div className={"inline"}>
-        Route <Value>{m.name}</Value> with the {hasDomains ? "domain(s)" : ""}{" "}
-        <Value>{hasDomains ? m?.domains : m.network_range}</Value>{" "}
-        {hasDomains ? "" : "range"} was deleted
-      </div>
+    return describe(
+      "Route {name} with the {domainLabel} {destination} {rangeLabel} was deleted",
+      {
+        name: <Value>{m.name}</Value>,
+        domainLabel: hasDomains ? t("domain(s)") : "",
+        destination: <Value>{hasDomains ? m?.domains : m.network_range}</Value>,
+        rangeLabel: hasDomains ? "" : t("range"),
+      },
     );
   }
 
   if (event.activity_code == "route.update") {
     let hasDomains = m?.domains && m?.domains.length > 0;
-    return (
-      <div className={"inline"}>
-        Route <Value>{m.name}</Value> with the {hasDomains ? "domain(s)" : ""}{" "}
-        <Value>{hasDomains ? m?.domains : m.network_range}</Value>{" "}
-        {hasDomains ? "" : "range"} was updated
-      </div>
+    return describe(
+      "Route {name} with the {domainLabel} {destination} {rangeLabel} was updated",
+      {
+        name: <Value>{m.name}</Value>,
+        domainLabel: hasDomains ? t("domain(s)") : "",
+        destination: <Value>{hasDomains ? m?.domains : m.network_range}</Value>,
+        rangeLabel: hasDomains ? "" : t("range"),
+      },
     );
   }
 
   if (event.activity_code == "route.add") {
     let hasDomains = m?.domains && m?.domains.length > 0;
-    return (
-      <div className={"inline"}>
-        Route <Value>{m.name}</Value> with the {hasDomains ? "domain(s)" : ""}{" "}
-        <Value>{hasDomains ? m?.domains : m.network_range}</Value>{" "}
-        {hasDomains ? "" : "range"} was created
-      </div>
+    return describe(
+      "Route {name} with the {domainLabel} {destination} {rangeLabel} was created",
+      {
+        name: <Value>{m.name}</Value>,
+        domainLabel: hasDomains ? t("domain(s)") : "",
+        destination: <Value>{hasDomains ? m?.domains : m.network_range}</Value>,
+        rangeLabel: hasDomains ? "" : t("range"),
+      },
     );
   }
 
@@ -165,269 +161,235 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "user.peer.delete")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.name}</Value> <PeerConnectionInfo meta={m} /> with
-        NetBird IP <Value>{m.ip}</Value> was deleted
-      </div>
+    return describe(
+      "Peer {name} {connection} with NetBird IP {ip} was deleted",
+      {
+        name: <Value>{m.name}</Value>,
+        connection: <PeerConnectionInfo meta={m} />,
+        ip: <Value>{m.ip}</Value>,
+      },
     );
 
   if (event.activity_code == "user.peer.add")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.name}</Value> <PeerConnectionInfo meta={m} /> was added
-        with the NetBird IP <Value>{m.ip}</Value>
-      </div>
+    return describe(
+      "Peer {name} {connection} was added with the NetBird IP {ip}",
+      {
+        name: <Value>{m.name}</Value>,
+        connection: <PeerConnectionInfo meta={m} />,
+        ip: <Value>{m.ip}</Value>,
+      },
     );
 
   if (event.activity_code == "user.peer.update")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.name}</Value> <PeerConnectionInfo meta={m} /> with
-        NetBird IP <Value>{m.ip}</Value> was updated
-      </div>
+    return describe(
+      "Peer {name} {connection} with NetBird IP {ip} was updated",
+      {
+        name: <Value>{m.name}</Value>,
+        connection: <PeerConnectionInfo meta={m} />,
+        ip: <Value>{m.ip}</Value>,
+      },
     );
 
   if (event.activity_code == "user.join")
-    return (
-      <div className={"inline"}>
-        User <Value>{m.username}</Value> joined NetBird
-      </div>
-    );
+    return describe("User {username} joined NetBird", {
+      username: <Value>{m.username}</Value>,
+    });
 
   if (event.activity_code == "user.invite")
-    return (
-      <div className={"inline"}>
-        <Value>{event.meta.username}</Value> <Value>{event.meta.email}</Value>{" "}
-        was invited.
-      </div>
-    );
+    return describe("{username} {email} was invited.", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.create")
-    return (
-      <div className={"inline"}>
-        <Value>{event.meta.username}</Value> <Value>{event.meta.email}</Value>{" "}
-        was created by <Value>{event?.initiator_name || "NetBird"}</Value>
-      </div>
-    );
+    return describe("{username} {email} was created by {initiator_name}", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+      initiator_name: <Value>{event?.initiator_name || "NetBird"}</Value>,
+    });
 
   if (event.activity_code == "user.group.add")
-    return (
-      <div className={"inline"}>
-        Group <Value>{event.meta.group}</Value> was added to user{" "}
-        <Value>{event.meta.username}</Value>
-      </div>
-    );
+    return describe("Group {group} was added to user {username}", {
+      group: <Value>{event.meta.group}</Value>,
+      username: <Value>{event.meta.username}</Value>,
+    });
 
   if (event.activity_code == "user.block")
-    return (
-      <div className={"inline"}>
-        User <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value> was blocked
-      </div>
-    );
+    return describe("User {username} {email} was blocked", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.unblock")
-    return (
-      <div className={"inline"}>
-        User <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value> was unblocked
-      </div>
-    );
+    return describe("User {username} {email} was unblocked", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.delete")
-    return (
-      <div className={"inline"}>
-        User <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value> was deleted
-      </div>
-    );
+    return describe("User {username} {email} was deleted", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.group.delete")
-    return (
-      <div className={"inline"}>
-        Group <Value>{event.meta.group}</Value> was removed from user{" "}
-        <Value>{event.meta.username}</Value> <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Group {group} was removed from user {username} {email}", {
+      group: <Value>{event.meta.group}</Value>,
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.role.update")
-    return (
-      <div className={"inline"}>
-        Role <Value>{event.meta.role}</Value> was updated of user{" "}
-        <Value>{event.meta.username}</Value> <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Role {role} was updated of user {username} {email}", {
+      role: <Value>{event.meta.role}</Value>,
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.approve")
-    return (
-      <div className={"inline"}>
-        User <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value> was approved
-      </div>
-    );
+    return describe("User {username} {email} was approved", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.reject")
-    return (
-      <div className={"inline"}>
-        User <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value> was rejected
-      </div>
-    );
+    return describe("User {username} {email} was rejected", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.password.change")
-    return (
-      <div className={"inline"}>
-        Password was changed for user <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Password was changed for user {username} {email}", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   /**
    * User Invite Link
    */
 
   if (event.activity_code == "user.invite.link.create")
-    return (
-      <div className={"inline"}>
-        Invite link was created for <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Invite link was created for {username} {email}", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.invite.link.accept")
-    return (
-      <div className={"inline"}>
-        Invite link was accepted by <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Invite link was accepted by {username} {email}", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.invite.link.regenerate")
-    return (
-      <div className={"inline"}>
-        Invite link was regenerated for <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Invite link was regenerated for {username} {email}", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   if (event.activity_code == "user.invite.link.delete")
-    return (
-      <div className={"inline"}>
-        Invite link was deleted for <Value>{event.meta.username}</Value>{" "}
-        <Value>{event.meta.email}</Value>
-      </div>
-    );
+    return describe("Invite link was deleted for {username} {email}", {
+      username: <Value>{event.meta.username}</Value>,
+      email: <Value>{event.meta.email}</Value>,
+    });
 
   /**
    * Service User
    */
 
   if (event.activity_code == "service.user.create")
-    return (
-      <div className={"inline"}>
-        Service user <Value>{event.meta.name}</Value> was created
-      </div>
-    );
+    return describe("Service user {name} was created", {
+      name: <Value>{event.meta.name}</Value>,
+    });
 
   if (event.activity_code == "service.user.delete")
-    return (
-      <div className={"inline"}>
-        Service user <Value>{event.meta.name}</Value> was deleted
-      </div>
-    );
+    return describe("Service user {name} was deleted", {
+      name: <Value>{event.meta.name}</Value>,
+    });
 
   /**
    * Peer
    */
 
   if (event.activity_code == "peer.group.delete")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.group}</Value> was removed from the peer with the
-        NetBird IP <Value>{m.peer_ip}</Value>
-      </div>
+    return describe(
+      "Group {group} was removed from the peer with the NetBird IP {peer_ip}",
+      {
+        group: <Value>{m.group}</Value>,
+        peer_ip: <Value>{m.peer_ip}</Value>,
+      },
     );
 
   if (event.activity_code == "peer.group.add")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.group}</Value> was added to the peer with the NetBird IP{" "}
-        <Value>{m.peer_ip}</Value>
-      </div>
+    return describe(
+      "Group {group} was added to the peer with the NetBird IP {peer_ip}",
+      {
+        group: <Value>{m.group}</Value>,
+        peer_ip: <Value>{m.peer_ip}</Value>,
+      },
     );
 
   if (event.activity_code == "peer.login.expire") {
-    return (
-      <div className={"inline"}>
-        Login of the peer <Value>{m.name}</Value> expired
-        {m.reason && (
-          <>
-            {" "}
-            due to <Value>{m.reason}</Value>
-          </>
-        )}
-      </div>
-    );
+    return describe("Login of the peer {name} expired{reason}", {
+      name: <Value>{m.name}</Value>,
+      reason: m.reason && (
+        <>
+          {" "}
+          {t(" due to ")}
+          <Value>{m.reason}</Value>
+        </>
+      ),
+    });
   }
 
   if (event.activity_code == "peer.ssh.disable")
-    return (
-      <div className={"inline"}>
-        SSH Server of peer <Value>{m.name}</Value> was disabled
-      </div>
-    );
+    return describe("SSH Server of peer {name} was disabled", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "peer.ssh.enable")
-    return (
-      <div className={"inline"}>
-        SSH Server of peer <Value>{m.name}</Value> was enabled
-      </div>
-    );
+    return describe("SSH Server of peer {name} was enabled", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "peer.login.expiration.disable")
-    return (
-      <div className={"inline"}>
-        Login expiration of peer <Value>{m.name}</Value> was disabled
-      </div>
-    );
+    return describe("Login expiration of peer {name} was disabled", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "peer.login.expiration.enable")
-    return (
-      <div className={"inline"}>
-        Login expiration of peer <Value>{m.name}</Value> was enabled
-      </div>
-    );
+    return describe("Login expiration of peer {name} was enabled", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "peer.rename")
-    return (
-      <div className={"inline"}>
-        Peer with the NetBird IP <Value>{m.ip}</Value> was renamed to{" "}
-        <Value>{m.name}</Value>
-      </div>
-    );
+    return describe("Peer with the NetBird IP {ip} was renamed to {name}", {
+      ip: <Value>{m.ip}</Value>,
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "peer.approve")
-    return (
-      <div className={"inline"}>
-        Peer with the NetBird IP <Value>{m.ip}</Value> was approved
-      </div>
-    );
+    return describe("Peer with the NetBird IP {ip} was approved", {
+      ip: <Value>{m.ip}</Value>,
+    });
 
   if (event.activity_code == "peer.ip.update")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.name}</Value> IP address was updated from{" "}
-        <Value>{m.old_ip}</Value> to <Value>{m.ip}</Value>
-      </div>
+    return describe(
+      "Peer {name} IP address was updated from {old_ip} to {ip}",
+      {
+        name: <Value>{m.name}</Value>,
+        old_ip: <Value>{m.old_ip}</Value>,
+        ip: <Value>{m.ip}</Value>,
+      },
     );
 
   if (event.activity_code == "peer.user.add")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.name}</Value> <PeerConnectionInfo meta={m} /> was added
-        with the NetBird IP <Value>{m.ip}</Value>
-      </div>
+    return describe(
+      "Peer {name} {connection} was added with the NetBird IP {ip}",
+      {
+        name: <Value>{m.name}</Value>,
+        connection: <PeerConnectionInfo meta={m} />,
+        ip: <Value>{m.ip}</Value>,
+      },
     );
 
   /**
@@ -435,54 +397,46 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "group.add")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.name}</Value> was created
-      </div>
-    );
+    return describe("Group {name} was created", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "group.delete")
-    return (
-      <div className={"inline"}>
-        Group <Value>{event.meta.name}</Value> was deleted
-      </div>
-    );
+    return describe("Group {name} was deleted", {
+      name: <Value>{event.meta.name}</Value>,
+    });
 
   if (event.activity_code == "group.update")
-    return (
-      <div className={"inline"}>
-        Group <Value>{event.meta.old_name}</Value> was renamed to{" "}
-        <Value>{event.meta.new_name}</Value>
-      </div>
-    );
+    return describe("Group {old_name} was renamed to {new_name}", {
+      old_name: <Value>{event.meta.old_name}</Value>,
+      new_name: <Value>{event.meta.new_name}</Value>,
+    });
 
   /**
    * Account
    */
 
   if (event.activity_code == "account.create")
-    return (
-      <div className={"inline"}>
-        <Value>{event.initiator_name}</Value> created an account
-      </div>
-    );
+    return describe("{initiator_name} created an account", {
+      initiator_name: <Value>{event.initiator_name}</Value>,
+    });
 
   if (event.activity_code == "account.setting.peer.login.expiration.update")
-    return <div className={"inline"}>Global login expiration was updated</div>;
+    return describe("Global login expiration was updated");
 
   if (event.activity_code == "account.setting.peer.login.expiration.enable")
-    return <div className={"inline"}>Global login expiration was enabled</div>;
+    return describe("Global login expiration was enabled");
 
   if (event.activity_code == "account.setting.peer.login.expiration.disable")
-    return <div className={"inline"}>Global login expiration was disabled</div>;
+    return describe("Global login expiration was disabled");
 
   if (event.activity_code == "account.network.range.update")
-    return (
-      <div className={"inline"}>
-        Account network range was updated from{" "}
-        <Value>{m.old_network_range}</Value> to{" "}
-        <Value>{m.new_network_range}</Value>
-      </div>
+    return describe(
+      "Account network range was updated from {old_network_range} to {new_network_range}",
+      {
+        old_network_range: <Value>{m.old_network_range}</Value>,
+        new_network_range: <Value>{m.new_network_range}</Value>,
+      },
     );
 
   /**
@@ -490,45 +444,35 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "nameserver.group.add")
-    return (
-      <div className={"inline"}>
-        Nameserver <Value>{event.meta.name}</Value> was added
-      </div>
-    );
+    return describe("Nameserver {name} was added", {
+      name: <Value>{event.meta.name}</Value>,
+    });
 
   if (event.activity_code == "nameserver.group.delete")
-    return (
-      <div className={"inline"}>
-        Nameserver <Value>{event.meta.name}</Value> was deleted
-      </div>
-    );
+    return describe("Nameserver {name} was deleted", {
+      name: <Value>{event.meta.name}</Value>,
+    });
 
   if (event.activity_code == "nameserver.group.update")
-    return (
-      <div className={"inline"}>
-        Nameserver <Value>{event.meta.name}</Value> was updated
-      </div>
-    );
+    return describe("Nameserver {name} was updated", {
+      name: <Value>{event.meta.name}</Value>,
+    });
 
   /**
    * Personal Access Token
    */
 
   if (event.activity_code == "personal.access.token.create")
-    return (
-      <div className={"inline"}>
-        Access token <Value>{event.meta.name}</Value> for user{" "}
-        <Value>{event.meta.username}</Value> was created
-      </div>
-    );
+    return describe("Access token {name} for user {username} was created", {
+      name: <Value>{event.meta.name}</Value>,
+      username: <Value>{event.meta.username}</Value>,
+    });
 
   if (event.activity_code == "personal.access.token.delete")
-    return (
-      <div className={"inline"}>
-        Access token <Value>{event.meta.name}</Value> for user{" "}
-        <Value>{event.meta.username}</Value> was deleted
-      </div>
-    );
+    return describe("Access token {name} for user {username} was deleted", {
+      name: <Value>{event.meta.name}</Value>,
+      username: <Value>{event.meta.username}</Value>,
+    });
 
   /**
    * Integration
@@ -536,68 +480,51 @@ export default function ActivityDescription({ event }: Props) {
 
   if (event.activity_code == "integration.create") {
     if (!event.meta.platform) return "Integration created";
-    return (
-      <div className={"inline"}>
-        <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration created
-      </div>
-    );
+    return describe("{platform} integration created", {
+      platform: <Value className={"capitalize"}>{event.meta.platform}</Value>,
+    });
   }
 
   if (event.activity_code == "integration.delete") {
     if (!event.meta.platform) return "Integration deleted";
-    return (
-      <div className={"inline"}>
-        <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration deleted
-      </div>
-    );
+    return describe("{platform} integration deleted", {
+      platform: <Value className={"capitalize"}>{event.meta.platform}</Value>,
+    });
   }
 
   if (event.activity_code == "integration.update") {
     if (!event.meta.platform) return "Integration updated";
-    return (
-      <div className={"inline"}>
-        <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration updated
-      </div>
-    );
+    return describe("{platform} integration updated", {
+      platform: <Value className={"capitalize"}>{event.meta.platform}</Value>,
+    });
   }
 
   if (event.activity_code == "integration.enable") {
     if (!event.meta.platform) return "Integration enabled";
-    return (
-      <div className={"inline"}>
-        <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration enabled
-      </div>
-    );
+    return describe("{platform} integration enabled", {
+      platform: <Value className={"capitalize"}>{event.meta.platform}</Value>,
+    });
   }
 
   if (event.activity_code == "integration.disable") {
     if (!event.meta.platform) return "Integration disabled";
-    return (
-      <div className={"inline"}>
-        <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration disabled
-      </div>
-    );
+    return describe("{platform} integration disabled", {
+      platform: <Value className={"capitalize"}>{event.meta.platform}</Value>,
+    });
   }
 
   if (event.activity_code == "integration.disable-by-system") {
     if (!event.meta.platform) return "Integration disabled by system";
-    return (
-      <div className={"inline"}>
-        <Value className={"capitalize"}>{event.meta.platform}</Value>{" "}
-        integration disabled by system
-        {event.meta.reason && (
-          <>
-            {" "}
-            due to <Value>{event.meta.reason}</Value>
-          </>
-        )}
-      </div>
-    );
+    return describe("{platform} integration disabled by system{reason}", {
+      platform: <Value className={"capitalize"}>{event.meta.platform}</Value>,
+      reason: event.meta.reason && (
+        <>
+          {" "}
+          {t(" due to ")}
+          <Value>{event.meta.reason}</Value>
+        </>
+      ),
+    });
   }
 
   /**
@@ -605,19 +532,16 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "dns.setting.disabled.management.group.add")
-    return (
-      <div className={"inline"}>
-        Group <Value>{event.meta.group}</Value> was added to disabled DNS group
-        setting
-      </div>
-    );
+    return describe("Group {group} was added to disabled DNS group setting", {
+      group: <Value>{event.meta.group}</Value>,
+    });
 
   if (event.activity_code == "dns.setting.disabled.management.group.delete")
-    return (
-      <div className={"inline"}>
-        Group <Value>{event.meta.group}</Value> was removed from disabled DNS
-        group setting
-      </div>
+    return describe(
+      "Group {group} was removed from disabled DNS group setting",
+      {
+        group: <Value>{event.meta.group}</Value>,
+      },
     );
 
   /**
@@ -625,186 +549,170 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "posture.check.updated")
-    return (
-      <div className={"inline"}>
-        Posture check <Value> {m.name}</Value> was updated
-      </div>
-    );
+    return describe("Posture check {name} was updated", {
+      name: <Value> {m.name}</Value>,
+    });
 
   if (event.activity_code == "posture.check.created")
-    return (
-      <div className={"inline"}>
-        Posture check <Value> {m.name}</Value> was created
-      </div>
-    );
+    return describe("Posture check {name} was created", {
+      name: <Value> {m.name}</Value>,
+    });
 
   if (event.activity_code == "posture.check.deleted")
-    return (
-      <div className={"inline"}>
-        Posture check <Value> {m.name}</Value> was deleted
-      </div>
-    );
+    return describe("Posture check {name} was deleted", {
+      name: <Value> {m.name}</Value>,
+    });
 
   if (event.activity_code == "transferred.owner.role")
-    return <div className={"inline"}>Owner role was transferred</div>;
+    return describe("Owner role was transferred");
 
   /**
    * EDR
    */
   if (event.activity_code == "integrated-validator.api.created")
-    return (
-      <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration created
-      </div>
-    );
+    return describe("{platform} integration created", {
+      platform: <Value>{m?.platform}</Value>,
+    });
 
   if (event.activity_code == "integrated-validator.api.updated")
-    return (
-      <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration updated
-      </div>
-    );
+    return describe("{platform} integration updated", {
+      platform: <Value>{m?.platform}</Value>,
+    });
 
   if (event.activity_code == "integrated-validator.api.deleted")
-    return (
-      <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration deleted
-      </div>
-    );
+    return describe("{platform} integration deleted", {
+      platform: <Value>{m?.platform}</Value>,
+    });
 
   if (event.activity_code == "integrated-validator.api.enabled")
-    return (
-      <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration enabled
-      </div>
-    );
+    return describe("{platform} integration enabled", {
+      platform: <Value>{m?.platform}</Value>,
+    });
 
   if (event.activity_code == "integrated-validator.api.disabled")
-    return (
-      <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration disabled
-      </div>
-    );
+    return describe("{platform} integration disabled", {
+      platform: <Value>{m?.platform}</Value>,
+    });
 
   if (event.activity_code == "integrated-validator.api.disabled-by-system")
-    return (
-      <div className={"inline"}>
-        <Value>{m?.platform}</Value> integration disabled by system
-        {m?.reason && (
-          <>
-            {" "}
-            due to <Value>{m.reason}</Value>
-          </>
-        )}
-      </div>
-    );
+    return describe("{platform} integration disabled by system{reason}", {
+      platform: <Value>{m?.platform}</Value>,
+      reason: m?.reason && (
+        <>
+          {" "}
+          {t(" due to ")}
+          <Value>{m.reason}</Value>
+        </>
+      ),
+    });
 
   if (event.activity_code == "integrated-validator.host-check.approved")
-    return (
-      <div className={"inline"}>
-        Peer <EDRPeerName name={m?.name} />
-        approved by <Value>{m?.platform}</Value> integration
-      </div>
-    );
+    return describe("Peer {peer}approved by {platform} integration", {
+      peer: <EDRPeerName name={m?.name} />,
+      platform: <Value>{m?.platform}</Value>,
+    });
 
   if (event.activity_code == "integrated-validator.host-check.denied")
-    return (
-      <div className={"inline"}>
-        Peer <EDRPeerName name={m?.name} />
-        rejected by <Value>{m?.platform}</Value> integration
-        {m?.reason && (
-          <>
-            , reason: <Value>{edrRejectReason(m.reason)}</Value>
-          </>
-        )}
-      </div>
-    );
+    return describe("Peer {peer}rejected by {platform} integration{reason}", {
+      peer: <EDRPeerName name={m?.name} />,
+      platform: <Value>{m?.platform}</Value>,
+      reason: m?.reason && (
+        <>
+          {t(", reason: ")}
+          <Value>{t(edrRejectReason(m.reason))}</Value>
+        </>
+      ),
+    });
 
   if (event.activity_code == "integrated-validator.peer.stale-grace-started")
-    return (
-      <div className={"inline"}>
-        Peer <EDRPeerName name={m?.name} />
-        keeps access
-        {graceDuration(m?.grace_minutes) && (
+    return describe(
+      "Peer {peer}keeps access{grace} while it checks in with {platform} again",
+      {
+        peer: <EDRPeerName name={m?.name} />,
+        grace: graceDuration(m?.grace_minutes, t) && (
           <>
             {" "}
-            for <Value>{graceDuration(m?.grace_minutes)}</Value>
+            {rich(" for {duration}", {
+              duration: <Value>{graceDuration(m?.grace_minutes, t)}</Value>,
+            })}
           </>
-        )}{" "}
-        while it checks in with <Value>{m?.platform}</Value> again
-      </div>
+        ),
+        platform: <Value>{m?.platform}</Value>,
+      },
     );
 
   if (event.activity_code == "integrated-validator.peer.compliance-bypassed")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m?.name}</Value> with the NetBird IP <Value>{m?.ip}</Value>{" "}
-        compliance bypassed for <Value>{m?.platform}</Value> integration
-        {m?.original_reason && (
+    return describe(
+      "Peer {name} with the NetBird IP {ip} compliance bypassed for {platform} integration{reason}",
+      {
+        name: <Value>{m?.name}</Value>,
+        ip: <Value>{m?.ip}</Value>,
+        platform: <Value>{m?.platform}</Value>,
+        reason: m?.original_reason && (
           <>
             {" "}
-            (original non-compliant reason: <Value>{m?.original_reason}</Value>)
+            {rich(" (original non-compliant reason: {reason})", {
+              reason: <Value>{m?.original_reason}</Value>,
+            })}
           </>
-        )}
-      </div>
+        ),
+      },
     );
 
   if (
     event.activity_code == "integrated-validator.peer.compliance-bypass-revoked"
   )
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m?.name}</Value> with the NetBird IP <Value>{m?.ip}</Value>{" "}
-        compliance bypass revoked for <Value>{m?.platform}</Value> integration
-      </div>
+    return describe(
+      "Peer {name} with the NetBird IP {ip} compliance bypass revoked for {platform} integration",
+      {
+        name: <Value>{m?.name}</Value>,
+        ip: <Value>{m?.ip}</Value>,
+        platform: <Value>{m?.platform}</Value>,
+      },
     );
 
   /**
    * Resource
    */
   if (event.activity_code == "resource.group.add")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.name}</Value> added to resource{"  "}
-        <Value>{m.resource_name}</Value>
-      </div>
-    );
+    return describe("Group {name} added to resource  {resource_name}", {
+      name: <Value>{m.name}</Value>,
+      resource_name: <Value>{m.resource_name}</Value>,
+    });
 
   if (event.activity_code == "resource.group.delete")
-    return (
-      <div className={"inline"}>
-        Group <Value>{m.name}</Value> removed from resource{"  "}
-        <Value>{m.resource_name}</Value>
-      </div>
-    );
+    return describe("Group {name} removed from resource  {resource_name}", {
+      name: <Value>{m.name}</Value>,
+      resource_name: <Value>{m.resource_name}</Value>,
+    });
 
   /**
    * Reverse Proxy
    */
 
   if (event.activity_code == "service.peer.expose")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.peer_name}</Value> exposed service{" "}
-        <Value>{m.domain}</Value> with auth{" "}
-        <Value>{m.auth ? "Enabled" : "Disabled"}</Value>
-      </div>
+    return describe(
+      "Peer {peer_name} exposed service {domain} with auth {authentication}",
+      {
+        peer_name: <Value>{m.peer_name}</Value>,
+        domain: <Value>{m.domain}</Value>,
+        authentication: <Value>{t(m.auth ? "Enabled" : "Disabled")}</Value>,
+      },
     );
 
   if (event.activity_code == "service.peer.unexpose")
-    return (
-      <div className={"inline"}>
-        Peer <Value>{m.peer_name}</Value> unexposed service{" "}
-        <Value>{m.domain}</Value>
-      </div>
-    );
+    return describe("Peer {peer_name} unexposed service {domain}", {
+      peer_name: <Value>{m.peer_name}</Value>,
+      domain: <Value>{m.domain}</Value>,
+    });
 
   if (event.activity_code == "service.peer.expose.expire")
-    return (
-      <div className={"inline"}>
-        Service <Value>{m.domain}</Value> exposed by peer{" "}
-        <Value>{m.peer_name}</Value> was removed due to renewal expiration
-      </div>
+    return describe(
+      "Service {domain} exposed by peer {peer_name} was removed due to renewal expiration",
+      {
+        domain: <Value>{m.domain}</Value>,
+        peer_name: <Value>{m.peer_name}</Value>,
+      },
     );
 
   /**
@@ -812,233 +720,207 @@ export default function ActivityDescription({ event }: Props) {
    */
 
   if (event.activity_code == "network.resource.create")
-    return (
-      <div className={"inline"}>
-        Resource <Value>{m.name}</Value> created for network{"  "}
-        <Value>{m.network_name}</Value>
-      </div>
-    );
+    return describe("Resource {name} created for network  {network_name}", {
+      name: <Value>{m.name}</Value>,
+      network_name: <Value>{m.network_name}</Value>,
+    });
 
   if (event.activity_code == "network.resource.update")
-    return (
-      <div className={"inline"}>
-        Resource <Value>{m.name}</Value> updated for network{"  "}
-        <Value>{m.network_name}</Value>
-      </div>
-    );
+    return describe("Resource {name} updated for network  {network_name}", {
+      name: <Value>{m.name}</Value>,
+      network_name: <Value>{m.network_name}</Value>,
+    });
 
   if (event.activity_code == "network.resource.delete")
-    return (
-      <div className={"inline"}>
-        Resource <Value>{m.name}</Value> deleted from network{"  "}
-        <Value>{m.network_name}</Value>
-      </div>
-    );
+    return describe("Resource {name} deleted from network  {network_name}", {
+      name: <Value>{m.name}</Value>,
+      network_name: <Value>{m.network_name}</Value>,
+    });
 
   if (event.activity_code == "network.router.create")
-    return (
-      <div className={"inline"}>
-        Routing peer created for network{"  "}
-        <Value>{m.network_name}</Value>
-      </div>
-    );
+    return describe("Routing peer created for network  {network_name}", {
+      network_name: <Value>{m.network_name}</Value>,
+    });
 
   if (event.activity_code == "network.router.delete")
-    return (
-      <div className={"inline"}>
-        Routing peer deleted from network{"  "}
-        <Value>{m.network_name}</Value>
-      </div>
-    );
+    return describe("Routing peer deleted from network  {network_name}", {
+      network_name: <Value>{m.network_name}</Value>,
+    });
 
   if (event.activity_code == "network.router.update")
-    return (
-      <div className={"inline"}>
-        Routing peer updated from network{"  "}
-        <Value>{m.network_name}</Value>
-      </div>
-    );
+    return describe("Routing peer updated from network  {network_name}", {
+      network_name: <Value>{m.network_name}</Value>,
+    });
 
   if (event.activity_code == "network.create")
-    return (
-      <div className={"inline"}>
-        Network with name <Value>{m.name}</Value> created
-      </div>
-    );
+    return describe("Network with name {name} created", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "network.delete")
-    return (
-      <div className={"inline"}>
-        Network with name <Value>{m.name}</Value> deleted
-      </div>
-    );
+    return describe("Network with name {name} deleted", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "network.update")
-    return (
-      <div className={"inline"}>
-        Network with name <Value>{m.name}</Value> updated
-      </div>
-    );
+    return describe("Network with name {name} updated", {
+      name: <Value>{m.name}</Value>,
+    });
 
   /**
    * Jobs
    */
 
   if (event.activity_code == "peer.job.create")
-    return (
-      <div className={"inline"}>
-        Remote job <Value>{m.job_type}</Value> created for peer{" "}
-        <Value>{m.for_peer_name}</Value>
-      </div>
-    );
+    return describe("Remote job {job_type} created for peer {for_peer_name}", {
+      job_type: <Value>{m.job_type}</Value>,
+      for_peer_name: <Value>{m.for_peer_name}</Value>,
+    });
 
   /**
    * Flow Settings
    */
 
   if (event.activity_code == "account.settings.extra.flow.group.remove")
-    return (
-      <div className={"inline"}>
-        Limit traffic event group <Value>{m.group_name}</Value> removed
-      </div>
-    );
+    return describe("Limit traffic event group {group_name} removed", {
+      group_name: <Value>{m.group_name}</Value>,
+    });
 
   if (event.activity_code == "account.settings.extra.flow.group.add")
-    return (
-      <div className={"inline"}>
-        Limit traffic event group <Value>{m.group_name}</Value> added
-      </div>
-    );
+    return describe("Limit traffic event group {group_name} added", {
+      group_name: <Value>{m.group_name}</Value>,
+    });
 
   /**
    * Identity Provider
    */
 
   if (event.activity_code == "identityprovider.create")
-    return (
-      <div className={"inline"}>
-        Identity provider <Value>{m.name}</Value> was created
-      </div>
-    );
+    return describe("Identity provider {name} was created", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "identityprovider.update")
-    return (
-      <div className={"inline"}>
-        Identity provider <Value>{m.name}</Value> was updated
-      </div>
-    );
+    return describe("Identity provider {name} was updated", {
+      name: <Value>{m.name}</Value>,
+    });
 
   if (event.activity_code == "identityprovider.delete")
-    return (
-      <div className={"inline"}>
-        Identity provider <Value>{m.name}</Value> was deleted
-      </div>
-    );
+    return describe("Identity provider {name} was deleted", {
+      name: <Value>{m.name}</Value>,
+    });
 
   /**
    * Reverse Proxy
    */
 
   if (event.activity_code == "service.create")
-    return (
-      <div className={"inline"}>
-        Service <Value>{m.domain}</Value> in cluster{" "}
-        <Value>{m.proxy_cluster}</Value> was created with authentication{" "}
-        <Value>{m.auth ? "Enabled" : "Disabled"}</Value>
-      </div>
+    return describe(
+      "Service {domain} in cluster {proxy_cluster} was created with authentication {authentication}",
+      {
+        domain: <Value>{m.domain}</Value>,
+        proxy_cluster: <Value>{m.proxy_cluster}</Value>,
+        authentication: <Value>{t(m.auth ? "Enabled" : "Disabled")}</Value>,
+      },
     );
 
   if (event.activity_code == "service.update")
-    return (
-      <div className={"inline"}>
-        Service <Value>{m.domain}</Value> in cluster{" "}
-        <Value>{m.proxy_cluster}</Value> was updated with authentication{" "}
-        <Value>{m.auth ? "Enabled" : "Disabled"}</Value>
-      </div>
+    return describe(
+      "Service {domain} in cluster {proxy_cluster} was updated with authentication {authentication}",
+      {
+        domain: <Value>{m.domain}</Value>,
+        proxy_cluster: <Value>{m.proxy_cluster}</Value>,
+        authentication: <Value>{t(m.auth ? "Enabled" : "Disabled")}</Value>,
+      },
     );
 
   if (event.activity_code == "service.delete")
-    return (
-      <div className={"inline"}>
-        Service <Value>{m.domain}</Value> in cluster{" "}
-        <Value>{m.proxy_cluster}</Value> was deleted
-      </div>
-    );
+    return describe("Service {domain} in cluster {proxy_cluster} was deleted", {
+      domain: <Value>{m.domain}</Value>,
+      proxy_cluster: <Value>{m.proxy_cluster}</Value>,
+    });
 
   /**
    * Distributor
    */
 
   if (event.activity_code == "reseller.msp.created")
-    return (
-      <div className={"inline"}>
-        Customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value> was created
-      </div>
+    return describe(
+      "Customer {msp_name} with domain {msp_domain} was created",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   if (event.activity_code == "reseller.activated")
-    return <div className={"inline"}>Distributor account was activated</div>;
+    return describe("Distributor account was activated");
 
   if (event.activity_code == "reseller.msp.deleted")
-    return (
-      <div className={"inline"}>
-        Customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value> was deleted
-      </div>
+    return describe(
+      "Customer {msp_name} with domain {msp_domain} was deleted",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   if (event.activity_code == "reseller.msp.unlinked")
-    return (
-      <div className={"inline"}>
-        Customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value> was unlinked
-      </div>
+    return describe(
+      "Customer {msp_name} with domain {msp_domain} was unlinked",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   if (event.activity_code == "reseller.msp.invite.requested")
-    return (
-      <div className={"inline"}>
-        Invite requested for customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value>
-      </div>
+    return describe(
+      "Invite requested for customer {msp_name} with domain {msp_domain}",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   if (event.activity_code == "reseller.msp.invite.accepted")
-    return (
-      <div className={"inline"}>
-        Invite accepted by customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value>
-      </div>
+    return describe(
+      "Invite accepted by customer {msp_name} with domain {msp_domain}",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   if (event.activity_code == "reseller.msp.invite.declined")
-    return (
-      <div className={"inline"}>
-        Invite declined by customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value>
-      </div>
+    return describe(
+      "Invite declined by customer {msp_name} with domain {msp_domain}",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   if (event.activity_code == "reseller.msp.updated")
-    return (
-      <div className={"inline"}>
-        Customer <Value>{m.msp_name}</Value> with domain{" "}
-        <Value>{m.msp_domain}</Value> was updated
-      </div>
+    return describe(
+      "Customer {msp_name} with domain {msp_domain} was updated",
+      {
+        msp_name: <Value>{m.msp_name}</Value>,
+        msp_domain: <Value>{m.msp_domain}</Value>,
+      },
     );
 
   return (
     <div className={"flex gap-2.5 items-center"}>
-      <span className={"mb-[1px]"}>{event.activity}</span>
+      <span className={"mb-[1px]"}>{t(event.activity)}</span>
 
       {isLocalDev() && !isProduction() && (
         <FullTooltip
           content={
             <div className={"pb-1"}>
-              <Label className={"mb-3"}>Activity Code</Label>
+              <Label className={"mb-3"}>{t("Activity Code")}</Label>
               <Value>{event.activity_code}</Value>
-              <Label className={"my-3"}>Meta</Label>
+              <Label className={"my-3"}>{t("Meta")}</Label>
               {meta &&
                 meta.map((item) => (
                   <React.Fragment key={item?.key}>
@@ -1089,10 +971,13 @@ const edrRejectReasons: Record<string, string> = {
 const edrRejectReason = (reason: string) =>
   Object.hasOwn(edrRejectReasons, reason) ? edrRejectReasons[reason] : reason;
 
-const graceDuration = (minutes: unknown) => {
+const graceDuration = (
+  minutes: unknown,
+  t: ReturnType<typeof useLocale>["t"],
+) => {
   const n = Number(minutes);
   if (!Number.isInteger(n) || n <= 0) return undefined;
-  return n === 1 ? "1 minute" : `${n} minutes`;
+  return n === 1 ? t("1 minute") : t("{count} minutes", { count: n });
 };
 
 function EDRPeerName({ name }: { name?: string }) {
@@ -1108,21 +993,28 @@ function PeerConnectionInfo({ meta }: { meta: any }) {
     !isEmpty(meta?.location_country_code) ||
     !isEmpty(meta?.location_connection_ip);
   const { countries } = useCountries();
+  const { locale, t } = useLocale();
 
   const countryText = useMemo(() => {
-    if (!countries) return "Unknown";
+    if (!countries) return t("Unknown");
     const country = countries.find(
       (c) => c.country_code === meta?.location_country_code,
     );
-    if (!country) return "Unknown";
-    if (!meta?.location_city_name) return country.country_name;
-    return `${country.country_name}, ${meta?.location_city_name}`;
-  }, [countries, meta]);
+    if (!country) return t("Unknown");
+    const countryName =
+      locale === "zh-CN"
+        ? new Intl.DisplayNames(locale, { type: "region" }).of(
+            country.country_code,
+          ) ?? country.country_name
+        : country.country_name;
+    if (!meta?.location_city_name) return countryName;
+    return `${countryName}, ${meta?.location_city_name}`;
+  }, [countries, meta, locale, t]);
 
   return hasMeta ? (
     <>
       {" "}
-      from{" "}
+      {t("from")}{" "}
       {meta?.location_connection_ip && (
         <Value>{meta?.location_connection_ip}</Value>
       )}{" "}

@@ -15,9 +15,11 @@ import { useDraftMode } from "@/modules/control-center/draft/DraftModeContext";
 import { DraftStartPopover } from "@/modules/control-center/draft/DraftStartPopover";
 import { ReviewDeployModal } from "@/modules/control-center/draft/modals/ReviewDeployModal";
 import { useDiscardDraft } from "@/modules/control-center/draft/useDiscardDraft";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {};
 export const DraftModeSwitcher = ({}: Props) => {
+  const { t } = useLocale();
   const { isDraft, startBlankDraft, startCurrentDraft } = useDraftMode();
   const { changeCount } = useDraftChangeset();
   const { discardAndExit, exitAfterDeploy } = useDiscardDraft();
@@ -39,7 +41,11 @@ export const DraftModeSwitcher = ({}: Props) => {
 
   // Shown in BOTH modes so the active segment always reveals the current mode.
   const modeTabs = (withChooserChevron: boolean) => (
-    <SegmentedTabs value={mode} onChange={handleSwitch} activationMode={"manual"}>
+    <SegmentedTabs
+      value={mode}
+      onChange={handleSwitch}
+      activationMode={"manual"}
+    >
       <SegmentedTabs.List
         className={
           "border-b rounded-b-lg text-sm font-medium bg-nb-gray-930 p-1"
@@ -51,7 +57,7 @@ export const DraftModeSwitcher = ({}: Props) => {
           data-testid={"cc-mode-live"}
         >
           <CircleIcon active={true} size={8} className={"shrink-0"} />
-          Live
+          {t("Live")}
         </SegmentedTabs.Trigger>
         <SegmentedTabs.Trigger
           value={"draft"}
@@ -63,7 +69,7 @@ export const DraftModeSwitcher = ({}: Props) => {
           data-testid={"cc-mode-draft"}
         >
           <PencilLineIcon size={12} />
-          Draft
+          {t("Draft")}
           <SmallBadge
             text={"Beta"}
             variant={"sky"}

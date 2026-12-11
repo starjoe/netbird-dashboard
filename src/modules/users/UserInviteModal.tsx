@@ -30,6 +30,7 @@ import { Role, User, UserInvite } from "@/interfaces/User";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { UserRoleSelector } from "@/modules/users/UserRoleSelector";
 import { isNetBirdCloud } from "@utils/netbird";
+import { useLocale } from "@/i18n/locale";
 
 type UserCreationMode = "create" | "invite";
 
@@ -46,6 +47,8 @@ type SuccessData =
   | { type: "invite"; invite: UserInvite };
 
 export default function UserInviteModal({ children, groups }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const [open, setOpen] = useState(false);
   const [successModal, setSuccessModal] = useState(false);
   const [successData, setSuccessData] = useState<SuccessData | null>(null);
@@ -133,14 +136,18 @@ export default function UserInviteModal({ children, groups }: Readonly<Props>) {
             <div className={"flex flex-col items-center justify-center gap-3"}>
               <div>
                 <h2 className={"text-2xl text-center mb-2"}>
-                  {isPasswordSuccess && "User created successfully!"}
-                  {isInviteSuccess && "Invite link created!"}
+                  {isPasswordSuccess && t("User created successfully!")}
+                  {isInviteSuccess && t("Invite link created!")}
                 </h2>
                 <Paragraph className={"mt-0 text-sm text-center"}>
                   {isPasswordSuccess &&
-                    "This password will not be shown again, so be sure to copy it and store in a secure location."}
+                    t(
+                      "This password will not be shown again, so be sure to copy it and store in a secure location.",
+                    )}
                   {isInviteSuccess &&
-                    "Share this link with the user. They will be able to set their own password."}
+                    t(
+                      "Share this link with the user. They will be able to set their own password.",
+                    )}
                 </Paragraph>
               </div>
             </div>
@@ -166,7 +173,7 @@ export default function UserInviteModal({ children, groups }: Readonly<Props>) {
               <Paragraph
                 className={"mt-3 text-xs text-nb-gray-400 text-center"}
               >
-                Expires on{" "}
+                {t("Expires on")}{" "}
                 {new Date(successData.invite.expires_at).toLocaleString()}
               </Paragraph>
             )}
@@ -178,7 +185,7 @@ export default function UserInviteModal({ children, groups }: Readonly<Props>) {
               onClick={handleCopyAndClose}
             >
               <CopyIcon size={14} />
-              Copy & Close
+              {t("Copy & Close")}
             </Button>
           </ModalFooter>
         </ModalContent>
@@ -198,6 +205,8 @@ export function UserInviteModalContent({
   onInviteCreated,
   groups = [],
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   const userRequest = useApiCall<User>("/users");
   const inviteRequest = useApiCall<UserInvite>("/users/invites");
   const { mutate } = useSWRConfig();
@@ -218,8 +227,8 @@ export function UserInviteModalContent({
     const groups = await saveGroups();
     const groupIds = groups.map((group) => group.id) as string[];
     notify({
-      title: "Create User",
-      description: `Creating user account for ${name}...`,
+      title: t("Create User"),
+      description: t("Creating user account for {value}...", { value: name }),
       promise: userRequest
         .post({
           name,
@@ -232,7 +241,7 @@ export function UserInviteModalContent({
           mutate("/users?service_user=false");
           onUserCreated && onUserCreated(user);
         }),
-      loadingMessage: "Creating user...",
+      loadingMessage: t("Creating user..."),
     });
   };
 
@@ -240,8 +249,8 @@ export function UserInviteModalContent({
     const groups = await saveGroups();
     const groupIds = groups.map((group) => group.id) as string[];
     notify({
-      title: "Create Invite",
-      description: `Creating invite link for ${name}...`,
+      title: t("Create Invite"),
+      description: t("Creating invite link for {value}...", { value: name }),
       promise: inviteRequest
         .post({
           name,
@@ -254,7 +263,7 @@ export function UserInviteModalContent({
           mutate("/users?service_user=false");
           onInviteCreated && onInviteCreated(invite);
         }),
-      loadingMessage: "Creating invite...",
+      loadingMessage: t("Creating invite..."),
     });
   };
 
@@ -347,11 +356,11 @@ export function UserInviteModalContent({
             <SegmentedTabs.List className="rounded-lg border">
               <SegmentedTabs.Trigger value="invite">
                 <IconLink size={16} />
-                Invite User
+                {t("Invite User")}
               </SegmentedTabs.Trigger>
               <SegmentedTabs.Trigger value="create">
                 <IconUserPlus size={16} />
-                Create User
+                {t("Create User")}
               </SegmentedTabs.Trigger>
             </SegmentedTabs.List>
           </SegmentedTabs>
@@ -388,8 +397,8 @@ export function UserInviteModalContent({
           {!isCloud && mode === "invite" && (
             <div className={"flex justify-between mt-3"}>
               <div>
-                <Label>Expires in</Label>
-                <HelpText>Days until the invite expires.</HelpText>
+                <Label>{t("Expires in")}</Label>
+                <HelpText>{t("Days until the invite expires.")}</HelpText>
               </div>
               <Input
                 maxWidthClass={"max-w-[200px]"}
@@ -408,9 +417,9 @@ export function UserInviteModalContent({
         </div>
 
         <div className={"mb-4"}>
-          <Label>Auto-assigned groups</Label>
+          <Label>{t("Auto-assigned groups")}</Label>
           <HelpText>
-            Groups will be assigned to peers added by this user.
+            {t("Groups will be assigned to peers added by this user.")}
           </HelpText>
           <PeerGroupSelector
             onChange={setSelectedGroups}

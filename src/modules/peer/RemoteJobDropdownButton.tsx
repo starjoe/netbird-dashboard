@@ -13,8 +13,11 @@ import React, { useState } from "react";
 import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { CreateDebugJobModalContent } from "../jobs/CreateDebugJobModal";
+import { useLocale } from "@/i18n/locale";
 
 export const RemoteJobDropdownButton = () => {
+  const { t } = useLocale();
+
   const [modal, setModal] = useState(false);
   const { peer } = usePeer();
   const { permission } = usePermissions();
@@ -52,8 +55,12 @@ export const RemoteJobDropdownButton = () => {
                 }
               >
                 <div>
-                  Peer{" "}
-                  <span className={"text-nb-gray-100 dark:text-white font-medium"}>{peer.name}</span>{" "}
+                  {t("Peer")}{" "}
+                  <span
+                    className={"text-nb-gray-100 dark:text-white font-medium"}
+                  >
+                    {peer.name}
+                  </span>{" "}
                   is currently offline. Please connect the peer to run remote
                   jobs.
                 </div>
@@ -73,7 +80,9 @@ export const RemoteJobDropdownButton = () => {
                 size={"small"}
               />
               <div className={"flex flex-col text-left"}>
-                <div className={"text-left text-nb-gray-100 dark:text-white"}>Debug Bundle</div>
+                <div className={"text-left text-nb-gray-100 dark:text-white"}>
+                  Debug Bundle
+                </div>
                 <div className={"text-xs"}>
                   Collect debug information for troubleshooting
                 </div>

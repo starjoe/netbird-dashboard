@@ -5,12 +5,15 @@ import TextWithTooltip from "@components/ui/TextWithTooltip";
 import { Globe, Server } from "lucide-react";
 import React from "react";
 import { ReverseProxyDomain } from "@/interfaces/ReverseProxy";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   domain: ReverseProxyDomain;
 };
 
 export default function CustomDomainClusterCell({ domain }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const hasCluster = !!domain.target_cluster;
 
   if (!hasCluster) {
@@ -18,7 +21,7 @@ export default function CustomDomainClusterCell({ domain }: Readonly<Props>) {
       <div className="flex items-center gap-2">
         <Badge variant="gray" className="font-normal">
           <Globe size={12} />
-          All
+          {t("All")}
         </Badge>
       </div>
     );

@@ -23,6 +23,7 @@ import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { Group } from "@/interfaces/Group";
 import DNSZoneIcon from "@/assets/icons/DNSZoneIcon";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;
@@ -77,6 +78,8 @@ export function DNSZoneModalContent({
   zone,
   initialDistributionGroups,
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   const { createZone, updateZone } = useDNSZones();
   const [domain, setDomain] = useState(zone?.domain ?? "");
   const [enabled, setEnabled] = useState<boolean>(zone?.enabled ?? true);
@@ -130,10 +133,10 @@ export function DNSZoneModalContent({
     <ModalContent flow="dns_zone" maxWidthClass={"max-w-2xl"}>
       <ModalHeader
         icon={<DNSZoneIcon size={20} className={"fill-current"} />}
-        title={zone ? "Update DNS Zone" : "Add DNS Zone"}
-        description={
-          "Use a zone to control domain name resolution for your network."
-        }
+        title={zone ? t("Update DNS Zone") : t("Add DNS Zone")}
+        description={t(
+          "Use a zone to control domain name resolution for your network.",
+        )}
         color={"netbird"}
       />
 
@@ -141,15 +144,16 @@ export function DNSZoneModalContent({
 
       <div className={"px-8 pt-6 pb-7 flex-col flex gap-6"}>
         <div>
-          <Label>Domain</Label>
+          <Label>{t("Domain")}</Label>
           <HelpText>
-            Enter a domain for this zone (e.g., company.internal,
-            intra.example.com)
+            {t(
+              "Enter a domain for this zone (e.g., company.internal, intra.example.com)",
+            )}
           </HelpText>
           <Input
             disabled={!!zone}
             readOnly={!!zone}
-            placeholder={"e.g., company.internal"}
+            placeholder={t("e.g., company.internal")}
             errorTooltip={false}
             errorTooltipPosition={"top"}
             error={domainError}
@@ -159,10 +163,11 @@ export function DNSZoneModalContent({
           />
         </div>
         <div className={"mb-2"}>
-          <Label>Distribution Groups</Label>
+          <Label>{t("Distribution Groups")}</Label>
           <HelpText>
-            Advertise this zone and its records to peers that belong to the
-            following groups
+            {t(
+              "Advertise this zone and its records to peers that belong to the following groups",
+            )}
           </HelpText>
           <PeerGroupSelector
             onChange={setGroups}
@@ -180,12 +185,12 @@ export function DNSZoneModalContent({
           label={
             <>
               <ScanSearch size={15} />
-              Enable Search Domains
+              {t("Enable Search Domains")}
             </>
           }
-          helpText={
-            "E.g., 'server.company.internal' will be accessible with 'server'"
-          }
+          helpText={t(
+            "E.g., 'server.company.internal' will be accessible with 'server'",
+          )}
         />
 
         <FancyToggleSwitch
@@ -195,26 +200,26 @@ export function DNSZoneModalContent({
           label={
             <>
               <Power size={15} />
-              Enable DNS Zone
+              {t("Enable DNS Zone")}
             </>
           }
-          helpText={"Use this switch to enable or disable the dns zone."}
+          helpText={t("Use this switch to enable or disable the dns zone.")}
         />
       </div>
 
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink href={DNS_ZONE_DOCS_LINK} target={"_blank"}>
-              DNS Zones
+              {t("DNS Zones")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
         </div>
         <div className={"flex gap-3 w-full justify-end"}>
           <ModalClose asChild={true}>
-            <Button variant={"secondary"}>Cancel</Button>
+            <Button variant={"secondary"}>{t("Cancel")}</Button>
           </ModalClose>
           <Button
             variant={"primary"}
@@ -222,7 +227,7 @@ export function DNSZoneModalContent({
             disabled={!canUpdateOrCreate}
             data-testid="submit-dns-zone"
           >
-            {zone ? "Save Changes" : "Add Zone"}
+            {zone ? t("Save Changes") : t("Add Zone")}
           </Button>
         </div>
       </ModalFooter>

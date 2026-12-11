@@ -14,6 +14,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { isL4Mode, ReverseProxy } from "@/interfaces/ReverseProxy";
 import { ReverseProxyTargetDevice } from "@/modules/reverse-proxy/targets/ReverseProxyTargetDevice";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   reverseProxy: ReverseProxy;
@@ -22,6 +23,8 @@ type Props = {
 export default function ReverseProxyTargetsCell({
   reverseProxy,
 }: Readonly<Props>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { openTargetModal } = useReverseProxies();
 
@@ -41,7 +44,7 @@ export default function ReverseProxyTargetsCell({
       disabled={isL4 || !permission?.services?.create}
     >
       <PlusCircle size={12} />
-      Add
+      {t("Add")}
     </Button>
   );
 
@@ -51,11 +54,7 @@ export default function ReverseProxyTargetsCell({
         <TooltipProvider>
           <Tooltip delayDuration={1}>
             <TooltipTrigger asChild={true}>
-              <Badge
-                variant={"gray"}
-                useHover={true}
-                className={"cursor-help"}
-              >
+              <Badge variant={"gray"} useHover={true} className={"cursor-help"}>
                 <Server size={14} />
                 <div>
                   <span className={"font-medium text-xs"}>{targetsCount}</span>

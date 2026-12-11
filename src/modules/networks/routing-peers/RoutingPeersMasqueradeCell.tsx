@@ -11,11 +11,14 @@ import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import type { Peer } from "@/interfaces/Peer";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
 import { RoutingPeerMasqueradeTooltip } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   router: NetworkRouter;
 };
 export const RoutingPeersMasqueradeCell = ({ router }: Props) => {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const { network } = useNetworksContext();
@@ -40,9 +43,11 @@ export const RoutingPeersMasqueradeCell = ({ router }: Props) => {
 
   const toggle = async (enabled: boolean) => {
     notify({
-      title: "Network Routing Peer",
-      description: `Masquerade is now ${enabled ? "enabled" : "disabled"}`,
-      loadingMessage: "Updating masquerade...",
+      title: t("Network Routing Peer"),
+      description: t("Masquerade is now {value}", {
+        value: enabled ? "enabled" : "disabled",
+      }),
+      loadingMessage: t("Updating masquerade..."),
       promise: update({
         ...router,
         masquerade: enabled,

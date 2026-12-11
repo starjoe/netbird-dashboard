@@ -1,3 +1,4 @@
+import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import {
   DropdownMenu,
@@ -36,6 +37,7 @@ import InlineLink from "@components/InlineLink";
 import { useDialog } from "@/contexts/DialogProvider";
 
 export default function PeerActionCell() {
+  const { t } = useLocale();
   const { peer, deletePeer, update, toggleSSH, setSSHInstructionsModal } =
     usePeer();
   const router = useRouter();
@@ -55,16 +57,18 @@ export default function PeerActionCell() {
 
   const approvePeer = async () => {
     const choice = await confirm({
-      title: `Approve peer '${peer.name}'?`,
-      description: "Are you sure you want to approve this peer?",
-      confirmText: "Approve",
-      cancelText: "Cancel",
+      title: t("Approve peer '{name}'?", { name: peer.name }),
+      description: t("Are you sure you want to approve this peer?"),
+      confirmText: t("Approve"),
+      cancelText: t("Cancel"),
       type: "default",
     });
     if (!choice) return;
     notify({
-      title: `Peer ${peer.name} approved`,
-      description: `This peer was approved and can now connect to other peers.`,
+      title: t("Peer {name} approved", { name: peer.name }),
+      description: t(
+        "This peer was approved and can now connect to other peers.",
+      ),
       promise: update({
         name: peer.name,
         ssh: peer.ssh_enabled,
@@ -74,7 +78,7 @@ export default function PeerActionCell() {
         mutate("/peers");
         mutate("/groups");
       }),
-      loadingMessage: "Approving peer...",
+      loadingMessage: t("Approving peer..."),
     });
   };
 
@@ -84,8 +88,8 @@ export default function PeerActionCell() {
       description:
         "This will override the compliance check and allow this peer to connect. " +
         "The bypass will be automatically removed if the device becomes compliant.",
-      confirmText: "Bypass Compliance",
-      cancelText: "Cancel",
+      confirmText: t("Bypass Compliance"),
+      cancelText: t("Cancel"),
       type: "warning",
     });
     if (!choice || !peer.id) return;
@@ -103,8 +107,8 @@ export default function PeerActionCell() {
       description:
         "This peer will be subject to normal compliance validation. " +
         "If still non-compliant, it will lose network access.",
-      confirmText: "Revoke",
-      cancelText: "Cancel",
+      confirmText: t("Revoke"),
+      cancelText: t("Cancel"),
       type: "warning",
     });
     if (!choice || !peer.id) return;
@@ -157,7 +161,7 @@ export default function PeerActionCell() {
 
   const disableDashboardSSH = async () => {
     const choice = await confirm({
-      title: `Disable SSH Access?`,
+      title: t("Disable SSH Access?"),
       description: (
         <div>
           Starting from NetBird v0.61.0, once SSH access is disabled, you cannot
@@ -169,13 +173,13 @@ export default function PeerActionCell() {
             target={"_blank"}
             onClick={(e) => e.stopPropagation()}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </div>
       ),
-      confirmText: "Disable",
-      cancelText: "Cancel",
+      confirmText: t("Disable"),
+      cancelText: t("Cancel"),
       type: "warning",
       maxWidthClass: "max-w-xl",
     });
@@ -193,7 +197,11 @@ export default function PeerActionCell() {
             e.preventDefault();
           }}
         >
-          <Button variant={"secondary"} className={"!px-3 dark:border"} border={0}>
+          <Button
+            variant={"secondary"}
+            className={"!px-3 dark:border"}
+            border={0}
+          >
             <MoreVertical size={16} className={"shrink-0"} />
           </Button>
         </DropdownMenuTrigger>
@@ -204,7 +212,7 @@ export default function PeerActionCell() {
           >
             <div className={"flex gap-3 items-center"}>
               <MonitorIcon size={14} className={"shrink-0"} />
-              View Details
+              {t("View Details")}
             </div>
           </DropdownMenuItem>
 
@@ -215,7 +223,7 @@ export default function PeerActionCell() {
                 <DropdownMenuItem onClick={approvePeer}>
                   <div className={"flex gap-3 items-center"}>
                     <CheckCircle2 size={14} className={"shrink-0"} />
-                    Approve
+                    {t("Approve")}
                   </div>
                 </DropdownMenuItem>
               )}
@@ -224,16 +232,16 @@ export default function PeerActionCell() {
                   className={"w-full block"}
                   content={
                     <div className={"text-xs max-w-xs"}>
-                      Bypass {activeIntegrationName} compliance check and
-                      allow this peer to connect. The bypass is automatically
-                      removed when the device becomes compliant.
+                      Bypass {activeIntegrationName} compliance check and allow
+                      this peer to connect. The bypass is automatically removed
+                      when the device becomes compliant.
                     </div>
                   }
                 >
                   <DropdownMenuItem onClick={handleBypassCompliance}>
                     <div className={"flex gap-3 items-center w-full"}>
                       <ShieldCheck size={14} className={"shrink-0"} />
-                      Bypass Compliance
+                      {t("Bypass Compliance")}
                     </div>
                   </DropdownMenuItem>
                 </FullTooltip>
@@ -242,7 +250,7 @@ export default function PeerActionCell() {
                 <DropdownMenuItem onClick={handleRevokeBypass}>
                   <div className={"flex gap-3 items-center"}>
                     <ShieldOff size={14} className={"shrink-0"} />
-                    Revoke Bypass
+                    {t("Revoke Bypass")}
                   </div>
                 </DropdownMenuItem>
               )}
@@ -266,7 +274,9 @@ export default function PeerActionCell() {
               >
                 <IconInfoCircle size={14} />
                 <span>
-                  Expiration is disabled for all peers added with a setup-key.
+                  {t(
+                    "Expiration is disabled for all peers added with a setup-key.",
+                  )}
                 </span>
               </div>
             }
@@ -279,8 +289,11 @@ export default function PeerActionCell() {
             >
               <div className={"flex gap-3 items-center w-full"}>
                 <TimerResetIcon size={14} className={"shrink-0"} />
-                {peer.login_expiration_enabled ? "Disable" : "Enable"} Session
-                Expiration
+                {t(
+                  peer.login_expiration_enabled
+                    ? "Disable Session Expiration"
+                    : "Enable Session Expiration",
+                )}
               </div>
             </DropdownMenuItem>
           </FullTooltip>
@@ -297,7 +310,11 @@ export default function PeerActionCell() {
               <div className={"flex gap-3 items-center w-full"}>
                 <TerminalSquare size={14} className={"shrink-0"} />
                 <div className={"flex justify-between items-center w-full"}>
-                  {peer.ssh_enabled ? "Disable" : "Enable"} SSH Access
+                  {t(
+                    peer.ssh_enabled
+                      ? "Disable SSH Access"
+                      : "Enable SSH Access",
+                  )}
                 </div>
               </div>
             </DropdownMenuItem>
@@ -314,7 +331,7 @@ export default function PeerActionCell() {
           >
             <div className={"flex gap-3 items-center"}>
               <Trash2 size={14} className={"shrink-0"} />
-              Delete
+              {t("Delete")}
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>

@@ -57,6 +57,7 @@ import { SSHAuthorizedGroups } from "@/modules/access-control/ssh/SSHAuthorizedG
 import { useAccessControl } from "@/modules/access-control/useAccessControl";
 import { PostureCheckTab } from "@/modules/posture-checks/ui/PostureCheckTab";
 import { PostureCheckTabTrigger } from "@/modules/posture-checks/ui/PostureCheckTabTrigger";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;
@@ -179,6 +180,8 @@ export function AccessControlModalContent({
   destinationScope,
   isDuplicate = false,
 }: Readonly<ModalProps>) {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { users } = useUsers();
 
@@ -299,13 +302,13 @@ export function AccessControlModalContent({
             }
           >
             {isCreate
-              ? "Create New Access Control Policy"
-              : "Update Access Control Policy"}
+              ? t("Create New Access Control Policy")
+              : t("Update Access Control Policy")}
           </span>
         }
-        description={
-          "Use this policy to restrict access to groups of resources."
-        }
+        description={t(
+          "Use this policy to restrict access to groups of resources.",
+        )}
         color={"netbird"}
       />
 
@@ -313,7 +316,7 @@ export function AccessControlModalContent({
         <TabsList justify={"start"} className={"px-8"}>
           <TabsTrigger value={"policy"}>
             <ArrowRightLeft size={16} />
-            Policy
+            {t("Policy")}
           </TabsTrigger>
           <PostureCheckTabTrigger disabled={!canContinueToPostureChecks} />
           <TabsTrigger value={"general"} disabled={!canContinueToPostureChecks}>
@@ -323,7 +326,7 @@ export function AccessControlModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Name & Description
+            {t("Name & Description")}
           </TabsTrigger>
         </TabsList>
 
@@ -334,12 +337,15 @@ export function AccessControlModalContent({
               data-testid={"protocol-wrapper"}
             >
               <div className={"w-full"}>
-                <Label>Protocol</Label>
+                <Label>{t("Protocol")}</Label>
                 <HelpText className={"max-w-sm"}>
-                  Allow only specified network protocols. To change traffic
-                  direction and ports, select{" "}
-                  <b className={"text-nb-gray-100 dark:text-white"}>TCP</b> or{" "}
-                  <b className={"text-nb-gray-100 dark:text-white"}>UDP</b> protocol.
+                  {t(
+                    "Allow only specified network protocols. To change traffic direction and ports, select",
+                  )}{" "}
+                  <b className={"text-nb-gray-100 dark:text-white"}>TCP</b>{" "}
+                  {t("or")}{" "}
+                  <b className={"text-nb-gray-100 dark:text-white"}>UDP</b>{" "}
+                  {t("protocol.")}
                 </HelpText>
               </div>
               <Select
@@ -355,11 +361,11 @@ export function AccessControlModalContent({
                     data-testid={"protocol-select-button"}
                   >
                     <Share2 size={15} className={"text-nb-gray-300"} />
-                    <SelectValue placeholder="Select protocol..." />
+                    <SelectValue placeholder={t("Select protocol...")} />
                   </div>
                 </SelectTrigger>
                 <SelectContent data-testid={"protocol-selection"}>
-                  <SelectItem value="all">ALL</SelectItem>
+                  <SelectItem value="all">{t("ALL")}</SelectItem>
                   <SelectItem value="tcp">TCP</SelectItem>
                   <SelectItem value="udp">UDP</SelectItem>
                   <SelectItem value="icmp">ICMP</SelectItem>
@@ -372,9 +378,9 @@ export function AccessControlModalContent({
                         side={"right"}
                         content={
                           <>
-                            Select NetBird SSH for SSH-specific policies with
-                            fine-grained access control, or use TCP with port 22
-                            for basic network-level SSH access
+                            {t(
+                              "Select NetBird SSH for SSH-specific policies with fine-grained access control, or use TCP with port 22 for basic network-level SSH access",
+                            )}
                           </>
                         }
                       />
@@ -390,13 +396,13 @@ export function AccessControlModalContent({
               <div className={"w-full self-start"}>
                 <Label className={"mb-2"}>
                   <FolderDown size={15} />
-                  Source
+                  {t("Source")}
                   <HelpTooltip
                     content={
                       <>
-                        Typically a group of user devices (e.g., Developers,
-                        Marketing) or individual devices in peer-to-peer
-                        connections that will access the destination.
+                        {t(
+                          "Typically a group of user devices (e.g., Developers, Marketing) or individual devices in peer-to-peer connections that will access the destination.",
+                        )}
                       </>
                     }
                   />
@@ -404,7 +410,7 @@ export function AccessControlModalContent({
                 <PeerGroupSelector
                   data-testid={"source-group-selector"}
                   popoverWidth={500}
-                  placeholder={"Select source(s)..."}
+                  placeholder={t("Select source(s)...")}
                   showRoutes={protocol !== "netbird-ssh"}
                   showResources={false}
                   showPeers={protocol !== "netbird-ssh"}
@@ -434,13 +440,13 @@ export function AccessControlModalContent({
               <div className={"w-full self-start"}>
                 <Label className={"mb-2"}>
                   <FolderInput size={15} />
-                  Destination
+                  {t("Destination")}
                   <HelpTooltip
                     content={
                       <>
-                        Typically a group of peers or resources (e.g., Servers,
-                        Databases, Internal Services) that will be accessed by
-                        the source. Can also be an individual peer or resource.
+                        {t(
+                          "Typically a group of peers or resources (e.g., Servers, Databases, Internal Services) that will be accessed by the source. Can also be an individual peer or resource.",
+                        )}
                       </>
                     }
                   />
@@ -448,7 +454,7 @@ export function AccessControlModalContent({
                 <PeerGroupSelector
                   data-testid={"destination-group-selector"}
                   popoverWidth={500}
-                  placeholder={"Select destination(s)..."}
+                  placeholder={t("Select destination(s)...")}
                   showRoutes={true}
                   showResources={protocol !== "netbird-ssh"}
                   showPeers={!destinationScope}
@@ -487,8 +493,9 @@ export function AccessControlModalContent({
                   }
                   className="mb-4"
                 >
-                  Some destination groups contain resources. Resources only
-                  support incoming traffic and cannot initiate connections.
+                  {t(
+                    "Some destination groups contain resources. Resources only support incoming traffic and cannot initiate connections.",
+                  )}
                 </Callout>
               )}
 
@@ -505,9 +512,9 @@ export function AccessControlModalContent({
                     }
                     className="mb-6"
                   >
-                    SSH access only works on peers, not on routed resources.
-                    Please ensure your destination groups contain peers for SSH
-                    connectivity.
+                    {t(
+                      "SSH access only works on peers, not on routed resources. Please ensure your destination groups contain peers for SSH connectivity.",
+                    )}
                   </Callout>
                 )}
                 <div
@@ -516,12 +523,15 @@ export function AccessControlModalContent({
                   <div className={"w-full"}>
                     <Label className={"flex items-center gap-2"}>
                       <SquareTerminalIcon size={15} />
-                      SSH Access
+                      {t("SSH Access")}
                     </Label>
                     <HelpText>
-                      Select {`'Full Access'`} to allow SSH as any local user,
-                      or {`'Limited Access'`} to specify which local users each
-                      group is allowed to use.
+                      {t("Select")} {t("'Full Access'")}{" "}
+                      {t("to allow SSH as any local user, or")}{" "}
+                      {t("'Limited Access'")}{" "}
+                      {t(
+                        "to specify which local users each group is allowed to use.",
+                      )}
                     </HelpText>
                   </div>
                   <SSHAccessType
@@ -546,11 +556,12 @@ export function AccessControlModalContent({
                 <div>
                   <Label className={"flex items-center gap-2"}>
                     <Shield size={14} />
-                    Ports
+                    {t("Ports")}
                   </Label>
                   <HelpText>
-                    Allow network traffic and access only to specified ports.
-                    Select ports or port ranges between 1 and 65535.
+                    {t(
+                      "Allow network traffic and access only to specified ports. Select ports or port ranges between 1 and 65535.",
+                    )}
                   </HelpText>
                 </div>
                 <div className={""}>
@@ -575,10 +586,10 @@ export function AccessControlModalContent({
               label={
                 <>
                   <Power size={15} />
-                  Enable Policy
+                  {t("Enable Policy")}
                 </>
               }
-              helpText={"Use this switch to enable or disable the policy."}
+              helpText={t("Use this switch to enable or disable the policy.")}
             />
           </div>
         </TabsContent>
@@ -590,9 +601,9 @@ export function AccessControlModalContent({
         <TabsContent value={"general"} className={"px-8 pb-6"}>
           <div className={"flex flex-col gap-6"}>
             <div>
-              <Label>Name of the Rule</Label>
+              <Label>{t("Name of the Rule")}</Label>
               <HelpText>
-                Set an easily identifiable name for your policy.
+                {t("Set an easily identifiable name for your policy.")}
               </HelpText>
               <Input
                 autoFocus={true}
@@ -600,24 +611,26 @@ export function AccessControlModalContent({
                 value={name}
                 data-testid={"policy-name"}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={"e.g., Devs to Servers"}
+                placeholder={t("e.g., Devs to Servers")}
                 disabled={
                   !permission.policies.update || !permission.policies.create
                 }
               />
             </div>
             <div>
-              <Label>Description (optional)</Label>
+              <Label>{t("Description (optional)")}</Label>
               <HelpText>
-                Write a short description to add more context to this policy.
+                {t(
+                  "Write a short description to add more context to this policy.",
+                )}
               </HelpText>
               <Textarea
                 value={description}
                 data-testid={"policy-description"}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder={
-                  "e.g., Devs are allowed to access servers and servers are allowed to access Devs."
-                }
+                placeholder={t(
+                  "e.g., Devs are allowed to access servers and servers are allowed to access Devs.",
+                )}
                 rows={3}
                 disabled={
                   !permission.policies.update || !permission.policies.create
@@ -631,12 +644,12 @@ export function AccessControlModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {t("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/how-to/manage-network-access"}
               target={"_blank"}
             >
-              Access Controls
+              {t("Access Controls")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -647,7 +660,7 @@ export function AccessControlModalContent({
               {tab == "policy" && (
                 <>
                   <ModalClose asChild={true}>
-                    <Button variant={"secondary"}>Cancel</Button>
+                    <Button variant={"secondary"}>{t("Cancel")}</Button>
                   </ModalClose>
                   <Button
                     variant={"primary"}
@@ -655,7 +668,7 @@ export function AccessControlModalContent({
                     disabled={!canContinueToPostureChecks}
                     data-testid="policy-continue"
                   >
-                    Continue
+                    {t("Continue")}
                   </Button>
                 </>
               )}
@@ -666,7 +679,7 @@ export function AccessControlModalContent({
                     variant={"secondary"}
                     onClick={() => setTab("policy")}
                   >
-                    Back
+                    {t("Back")}
                   </Button>
                   <Button
                     variant={"primary"}
@@ -674,7 +687,7 @@ export function AccessControlModalContent({
                     disabled={!canContinueToPostureChecks}
                     data-testid="policy-continue"
                   >
-                    Continue
+                    {t("Continue")}
                   </Button>
                 </>
               )}
@@ -685,7 +698,7 @@ export function AccessControlModalContent({
                     variant={"secondary"}
                     onClick={() => setTab("posture_checks")}
                   >
-                    Back
+                    {t("Back")}
                   </Button>
 
                   <Button
@@ -697,7 +710,7 @@ export function AccessControlModalContent({
                     data-testid={"submit-policy"}
                   >
                     <PlusCircle size={16} />
-                    Add Policy
+                    {t("Add Policy")}
                   </Button>
                 </>
               )}
@@ -705,7 +718,7 @@ export function AccessControlModalContent({
           ) : (
             <>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{t("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
@@ -715,7 +728,7 @@ export function AccessControlModalContent({
                 onClick={() => void saveOrClose()}
                 data-testid={"submit-policy"}
               >
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </>
           )}

@@ -2,6 +2,7 @@ import FullTooltip from "@components/FullTooltip";
 import { PowerOffIcon } from "lucide-react";
 import * as React from "react";
 import { SetupKey } from "@/interfaces/SetupKey";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey: SetupKey;
@@ -38,13 +39,16 @@ export const AllowExtraDNSLabels = () => {
 };
 
 export const Ephemeral = () => {
+  const { t } = useLocale();
+
   return (
     <FullTooltip
       interactive={false}
       content={
         <div className={"max-w-xs text-xs"}>
-          Peers that are offline for over 10 minutes will be removed
-          automatically.
+          {t(
+            "Peers that are offline for over 10 minutes will be removed automatically.",
+          )}
         </div>
       }
     >

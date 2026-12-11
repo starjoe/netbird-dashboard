@@ -1,8 +1,9 @@
 import type { Meta } from "@storybook/nextjs-vite";
-import { screen } from "storybook/test";
+import { screen, userEvent } from "storybook/test";
 import ActivityRedirectPage from "@/app/(dashboard)/(deprecated)/activity/page";
 import AuditEventsPage from "@/app/(dashboard)/events/audit/page";
 import TrafficEventsPage from "@/app/(dashboard)/events/traffic/page";
+import { LocaleProvider } from "@/i18n/locale";
 import {
   click,
   inLayout,
@@ -155,6 +156,24 @@ export const AuditEDR: Story = {
 };
 
 const trafficLoaded = () => text("olivias-macbook-pro");
+const LocalizedTraffic = inLayout(TrafficEventsPage);
+
+export const TrafficChinese: Story = {
+  render: () => (
+    <LocaleProvider>
+      <LocalizedTraffic />
+    </LocaleProvider>
+  ),
+  parameters: nav("/events/traffic"),
+  play: async () => {
+    await click(screen.findByTestId("user-dropdown"));
+    await userEvent.hover(await role("menuitem", "Language"));
+    await click(role("menuitemradio", "简体中文"));
+    await role("heading", "流量事件");
+    await screen.findByPlaceholderText("按 IP、端口、设备或资源搜索…");
+    await text(/发起 P2P 连接/);
+  },
+};
 
 export const Traffic: Story = {
   render: inLayout(TrafficEventsPage),
@@ -167,6 +186,25 @@ export const TrafficCloud: Story = {
   render: inLayout(TrafficEventsPage),
   parameters: nav("/events/traffic"),
   play: async () => void (await trafficLoaded()),
+};
+
+export const TrafficSelfHosted: Story = {
+  render: inLayout(TrafficEventsPage),
+  parameters: {
+    ...nav("/events/traffic"),
+    api: {
+      "GET /selfhost/capabilities": {
+        traffic_events: true,
+        peer_approval: true,
+        webhook_configured: true,
+        webhook_enabled: true,
+      },
+    },
+  },
+  play: async () => {
+    await screen.findByTestId("selfhost-traffic-stream");
+    await trafficLoaded();
+  },
 };
 
 export const TrafficExpandedRow: Story = {

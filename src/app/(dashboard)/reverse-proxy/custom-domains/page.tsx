@@ -11,12 +11,15 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import ReverseProxiesProvider from "@/contexts/ReverseProxiesProvider";
 import { REVERSE_PROXY_CUSTOM_DOMAINS_DOCS_LINK } from "@/interfaces/ReverseProxy";
 import PageContainer from "@/layouts/PageContainer";
+import { useLocale } from "@/i18n/locale";
 
 const CustomDomainsTable = lazy(
   () => import("@/modules/reverse-proxy/domain/CustomDomainsTable"),
 );
 
 export default function ReverseProxyCustomDomainsPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
 
   const { ref: headingRef, portalTarget } =
@@ -25,14 +28,14 @@ export default function ReverseProxyCustomDomainsPage() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Domains</h1>
+        <h1 ref={headingRef}>{t("Domains")}</h1>
         <Paragraph>
-          Add and manage custom domains for your reverse proxy services.{" "}
+          {t("Add and manage custom domains for your reverse proxy services.")}{" "}
           <InlineLink
             href={REVERSE_PROXY_CUSTOM_DOMAINS_DOCS_LINK}
             target={"_blank"}
           >
-            Learn more
+            {t("Learn more")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

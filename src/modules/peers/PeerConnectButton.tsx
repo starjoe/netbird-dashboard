@@ -10,6 +10,7 @@ import { usePeer } from "@/contexts/PeerProvider";
 import { RDPButton } from "@/modules/remote-access/rdp/RDPButton";
 import { SSHButton } from "@/modules/remote-access/ssh/SSHButton";
 import { cn } from "@utils/helpers";
+import { useLocale } from "@/i18n/locale";
 
 export const PeerConnectButton = () => {
   const { peer } = usePeer();
@@ -54,6 +55,8 @@ export const PeerConnectButton = () => {
 };
 
 const ConnectButton = ({ disabled }: { disabled?: boolean }) => {
+  const { t } = useLocale();
+
   return (
     <button
       className={cn(
@@ -67,7 +70,7 @@ const ConnectButton = ({ disabled }: { disabled?: boolean }) => {
         e.preventDefault();
       }}
     >
-      Connect
+      {t("Connect")}
       <IconChevronDown size={14} />
     </button>
   );

@@ -50,6 +50,7 @@ import { SetupKey } from "@/interfaces/SetupKey";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { RoutingPeerMasqueradeSwitch } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
 import SetupModal from "@/modules/setup-netbird-modal/SetupModal";
+import { useLocale } from "@/i18n/locale";
 
 type Props = {
   network: Network;
@@ -112,6 +113,8 @@ export function RoutingPeerModalContent({
   additionalPeers,
   assignedPeers,
 }: ContentProps) {
+  const { t: translate } = useLocale();
+
   const isRoutingPeer = router ? router.peer != "" : true;
 
   const [tab, setTab] = useState("router");
@@ -198,9 +201,9 @@ export function RoutingPeerModalContent({
     const isRoutingPeer = type === "peer";
 
     notify({
-      title: "Network Routing Peer",
-      description: "Routing Peer added successfully.",
-      loadingMessage: "Adding Routing Peer...",
+      title: translate("Network Routing Peer"),
+      description: translate("Routing Peer added successfully."),
+      loadingMessage: translate("Adding Routing Peer..."),
       promise: create({
         peer: isRoutingPeer ? routingPeer?.id : undefined,
         peer_groups: !isRoutingPeer
@@ -225,9 +228,9 @@ export function RoutingPeerModalContent({
     const isRoutingPeer = type === "peer";
 
     notify({
-      title: "Network Routing Peer",
-      description: "Routing Peer added successfully.",
-      loadingMessage: "Adding Routing Peer...",
+      title: translate("Network Routing Peer"),
+      description: translate("Routing Peer added successfully."),
+      loadingMessage: translate("Adding Routing Peer..."),
       promise: update({
         peer: isRoutingPeer ? routingPeer?.id : undefined,
         peer_groups: !isRoutingPeer
@@ -262,8 +265,14 @@ export function RoutingPeerModalContent({
     >
       <ModalHeader
         icon={<Share2Icon size={16} />}
-        title={router ? "Update Routing Peer" : "Add Routing Peer"}
-        description={`Route traffic to '${network.name}'`}
+        title={
+          router
+            ? translate("Update Routing Peer")
+            : translate("Add Routing Peer")
+        }
+        description={translate("Route traffic to '{value}'", {
+          value: network.name,
+        })}
         color={"netbird"}
       />
 
@@ -276,7 +285,7 @@ export function RoutingPeerModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Routing Peers
+            {translate("Routing Peers")}
           </TabsTrigger>
 
           <TabsTrigger value={"settings"} className={"ml-auto"}>
@@ -286,7 +295,7 @@ export function RoutingPeerModalContent({
                 "text-nb-gray-500 group-data-[state=active]/trigger:text-netbird transition-all"
               }
             />
-            Advanced Settings
+            {translate("Advanced Settings")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value={"router"} className={"pb-6"}>
@@ -306,7 +315,7 @@ export function RoutingPeerModalContent({
                     data-testid="routing-peer-tab-peer"
                   >
                     <MonitorSmartphoneIcon size={16} />
-                    Routing Peers
+                    {translate("Routing Peers")}
                   </SegmentedTabs.Trigger>
 
                   <SegmentedTabs.Trigger
@@ -314,14 +323,15 @@ export function RoutingPeerModalContent({
                     data-testid="routing-peer-tab-group"
                   >
                     <FolderGit2 size={16} />
-                    Peer Group
+                    {translate("Peer Group")}
                   </SegmentedTabs.Trigger>
                 </SegmentedTabs.List>
                 <SegmentedTabs.Content value={"peer"}>
                   <div>
                     <HelpText>
-                      Assign a single or multiple peers as routing peers for the
-                      network.
+                      {translate(
+                        "Assign a single or multiple peers as routing peers for the network.",
+                      )}
                     </HelpText>
                     <PeerSelector
                       onChange={setSelectedPeer}
@@ -338,8 +348,9 @@ export function RoutingPeerModalContent({
                 <SegmentedTabs.Content value={"group"}>
                   <div>
                     <HelpText>
-                      Assign a peer group with machines to be used as routing
-                      peers.
+                      {translate(
+                        "Assign a peer group with machines to be used as routing peers.",
+                      )}
                     </HelpText>
                     <PeerGroupSelector
                       max={1}
@@ -353,10 +364,11 @@ export function RoutingPeerModalContent({
 
             <div className={cn("flex justify-between items-center mt-3")}>
               <div>
-                <Label>{"Don't have a routing peer?"}</Label>
+                <Label>{translate("Don't have a routing peer?")}</Label>
                 <HelpText className={""}>
-                  You can install NetBird with a setup key on one or more
-                  machines to act as routing peers.
+                  {translate(
+                    "You can install NetBird with a setup key on one or more machines to act as routing peers.",
+                  )}
                 </HelpText>
               </div>
               <InstallNetBirdWithSetupKeyButton
@@ -374,12 +386,12 @@ export function RoutingPeerModalContent({
               label={
                 <>
                   <Power size={15} />
-                  Enable Routing Peer
+                  {translate("Enable Routing Peer")}
                 </>
               }
-              helpText={
-                "Use this switch to enable or disable the routing peer."
-              }
+              helpText={translate(
+                "Use this switch to enable or disable the routing peer.",
+              )}
             />
 
             <RoutingPeerMasqueradeSwitch
@@ -392,9 +404,11 @@ export function RoutingPeerModalContent({
 
             <div className={cn("flex justify-between")}>
               <div>
-                <Label>Metric</Label>
+                <Label>{translate("Metric")}</Label>
                 <HelpText className={"max-w-[200px]"}>
-                  A lower metric indicates higher priority routing peers.
+                  {translate(
+                    "A lower metric indicates higher priority routing peers.",
+                  )}
                 </HelpText>
               </div>
 
@@ -422,12 +436,12 @@ export function RoutingPeerModalContent({
       <ModalFooter className={"items-center"}>
         <div className={"w-full"}>
           <Paragraph className={"text-sm mt-auto"}>
-            Learn more about
+            {translate("Learn more about")}
             <InlineLink
               href={"https://docs.netbird.io/how-to/networks#routing-peers"}
               target={"_blank"}
             >
-              Routing Peers
+              {translate("Routing Peers")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Paragraph>
@@ -436,7 +450,7 @@ export function RoutingPeerModalContent({
           {tab == "router" && (
             <>
               <ModalClose asChild={true}>
-                <Button variant={"secondary"}>Cancel</Button>
+                <Button variant={"secondary"}>{translate("Cancel")}</Button>
               </ModalClose>
               <Button
                 variant={"primary"}
@@ -444,14 +458,14 @@ export function RoutingPeerModalContent({
                 disabled={!canContinue}
                 data-testid="routing-peer-continue"
               >
-                Continue
+                {translate("Continue")}
               </Button>
             </>
           )}
           {tab == "settings" && (
             <>
               <Button variant={"secondary"} onClick={() => setTab("router")}>
-                Back
+                {translate("Back")}
               </Button>
 
               <Button
@@ -465,11 +479,11 @@ export function RoutingPeerModalContent({
                 data-testid="submit-routing-peer"
               >
                 {router ? (
-                  <>Save Changes</>
+                  <>{translate("Save Changes")}</>
                 ) : (
                   <>
                     <PlusCircle size={16} />
-                    Add Routing Peer
+                    {translate("Add Routing Peer")}
                   </>
                 )}
               </Button>
@@ -488,6 +502,8 @@ type InstallNetBirdWithSetupKeyButtonProps = {
 const InstallNetBirdWithSetupKeyButton = ({
   name,
 }: InstallNetBirdWithSetupKeyButtonProps) => {
+  const { t } = useLocale();
+
   const setupKeyRequest = useApiCall<SetupKey>("/setup-keys", true);
   const { mutate } = useSWRConfig();
   const { confirm } = useDialog();
@@ -498,11 +514,12 @@ const InstallNetBirdWithSetupKeyButton = ({
 
   const createSetupKey = async () => {
     const choice = await confirm({
-      title: `Create a Setup Key?`,
-      description:
+      title: t("Create a Setup Key?"),
+      description: t(
         "If you continue, a one-off setup key will be automatically created and you will be able to install NetBird.",
-      confirmText: "Continue",
-      cancelText: "Cancel",
+      ),
+      confirmText: t("Continue"),
+      cancelText: t("Cancel"),
       type: "default",
     });
     if (!choice) return;
@@ -545,7 +562,7 @@ const InstallNetBirdWithSetupKeyButton = ({
         ) : (
           <DownloadIcon size={14} />
         )}
-        Install NetBird
+        {t("Install NetBird")}
       </Button>
       {setupKey && (
         <Modal

@@ -19,8 +19,11 @@ import EndpointBadge, {
   ENDPOINT_HELP_TEXT,
 } from "@/modules/agent-network/EndpointBadge";
 import AgentProvidersTable from "@/modules/agent-network/table/AgentProvidersTable";
+import { useLocale } from "@/i18n/locale";
 
 function EndpointHeader() {
+  const { t } = useLocale();
+
   const { settings, settingsLoading, openWizard } = useAIProviders();
   const { permission } = usePermissions();
   if (settingsLoading) return null;
@@ -38,15 +41,15 @@ function EndpointHeader() {
         }
         title={
           <>
-            API Base URL
+            {t("API Base URL")}
             <span onClick={(e) => e.stopPropagation()}>
               <HelpTooltip iconSize={11} content={ENDPOINT_HELP_TEXT} />
             </span>
           </>
         }
-        description={
-          "Connect your first provider to set up your agent network endpoint."
-        }
+        description={t(
+          "Connect your first provider to set up your agent network endpoint.",
+        )}
       />
     );
   }
@@ -71,6 +74,8 @@ function PageBody({
 }
 
 export default function AgentNetworkProvidersPage() {
+  const { t } = useLocale();
+
   const { permission } = usePermissions();
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
@@ -86,16 +91,16 @@ export default function AgentNetworkProvidersPage() {
       >
         <AIProvidersProvider>
           <div className={"p-default py-6"}>
-            <h1 ref={headingRef}>Providers</h1>
+            <h1 ref={headingRef}>{t("Providers")}</h1>
             <Paragraph>
-              Connect AI providers and gateways like LiteLLM, OpenAI, and
-              Anthropic through one keyless endpoint, accessible only via
-              NetBird’s tunnel.
+              {t(
+                "Connect AI providers and gateways like LiteLLM, OpenAI, and Anthropic through one keyless endpoint, accessible only via NetBird’s tunnel.",
+              )}
               <InlineLink
                 href={"https://docs.netbird.io/agent-network/providers"}
                 target={"_blank"}
               >
-                Learn more
+                {t("Learn more")}
                 <ExternalLinkIcon size={12} />
               </InlineLink>
             </Paragraph>
