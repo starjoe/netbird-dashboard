@@ -6,7 +6,13 @@
 
 常用管理页面、设备审批、流量事件和审计事件使用本地翻译。缺失的译文沿用英文。设备名、策略名和日志原始值按原样显示。
 
-配套 Server 提供独立事件服务。构建和部署步骤见 [Server 仓库](https://github.com/starjoe/netbird-server)的[自托管说明](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md)。
+Dashboard 管理设备、网络资源、访问控制和 DNS，并通过配套 Server 使用流量事件、事件推送和设备审批。`netbird-events` 负责接收、存储和推送事件。[配套 Server 仓库](https://github.com/starjoe/netbird-server)
+
+### 接入现有官方自托管
+
+对于使用 `netbird-server` 和 `dashboard` 的官方合并式部署，保留原 `dashboard.env`、登录提供方、域名和 Management 数据卷。导入 Dashboard 和 Server 的镜像包后，在原 Compose 项目内叠加 `compose.events.split.yaml`。该文件会覆盖 `dashboard` 和 `netbird-server` 的镜像，并添加 `netbird-events`。
+
+当前上游基线是 Dashboard `v2.101.0` 和 Server `v0.85.0`。切换完成后用原账号登录，在头像菜单选择界面语言。完整的版本检查、备份、Compose 命令、自有反向代理配置和回滚步骤见 [从官方自托管覆盖升级](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md#从官方自托管覆盖升级)。
 
 ### 更新与维护
 
