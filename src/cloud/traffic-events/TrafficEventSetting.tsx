@@ -18,12 +18,14 @@ import * as React from "react";
 import { useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useSWRConfig } from "swr";
+import { useFeatureLockReason } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Account } from "@/interfaces/Account";
 import { useSelfhostCapabilities } from "@/hooks/useSelfhostCapabilities";
 import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
+import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 
 type Props = {
@@ -35,6 +37,7 @@ export const TRAFFIC_EVENTS_DOC_LINK =
 
 export const TrafficEventSetting = ({ account }: Props) => {
   const { t } = useLocale();
+  const lockReason = useFeatureLockReason("TRAFFIC_EVENTS");
   const { data: local } = useSelfhostCapabilities();
   const { permission } = usePermissions();
   const { groups } = useGroups();
@@ -50,6 +53,15 @@ export const TrafficEventSetting = ({ account }: Props) => {
     useState(
       account.settings?.extra?.network_traffic_packet_counter_enabled ?? false,
     );
+
+  if (lockReason === "server") {
+    return (
+      <LockedFeatureInfoCard
+        feature="TRAFFIC_EVENTS"
+        featureText={t("Traffic Events")}
+      />
+    );
+  }
 
   const toggleTrafficEvents = async (toggle: boolean) => {
     if (!toggle) {

@@ -1,7 +1,7 @@
 import * as React from "react";
 import {
   PlanFeatures,
-  useIsFeatureLocked,
+  useFeatureLockReason,
 } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 
 type Props = {
@@ -15,8 +15,9 @@ export const LockedFeatureOverlay = ({
   opacity = 50,
   feature,
 }: Props) => {
-  const isLocked = useIsFeatureLocked(feature);
-  if (!isLocked) return <>{children}</>;
+  const lockReason = useFeatureLockReason(feature);
+  if (!lockReason) return <>{children}</>;
+  if (lockReason === "server") return null;
 
   const preventKeyboardEvents = (e: React.KeyboardEvent) => {
     e.preventDefault();

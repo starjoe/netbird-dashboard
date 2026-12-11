@@ -10,6 +10,12 @@ Dashboard 管理设备、网络资源、访问策略和 DNS。配套 Server 提�
 
 翻译覆盖常用管理页面、设备审批、流量事件和审计事件。缺词时回退英文。设备名、策略名和日志原始值按原样显示。
 
+### 搭配官方社区版 Server
+
+在官方 Compose 项目中可以只替换 `dashboard` 镜像，沿用原 `dashboard.env`、登录提供方及 Management 地址。多语言和设备、策略、DNS、审计事件等常规管理功能可继续使用官方社区版 Server。
+
+流量事件、HTTPS 事件推送和设备审批需要后端支持。连接官方社区版时，相关设置位置会提示需要服务端支持。配套自托管事件版提供这些功能，流量记录和推送按需配置事件服务及 Webhook 目的地址。官方企业版以其服务端已开启的能力为准。[官方版本对照](https://docs.netbird.io/selfhosted/enterprise)
+
 ### 覆盖升级官方自托管部署
 
 Compose 覆盖文件适用于包含 `netbird-server` 和 `dashboard` 的单组织部署。上游基线是 Dashboard `v2.101.0` 和 Server `v0.85.0`。较旧的环境先按官方路径升到对应基线。现网版本较新时使用同一上游版本的扩展构建。[NetBird 官方升级指南](https://docs.netbird.io/selfhosted/maintenance/upgrade)
