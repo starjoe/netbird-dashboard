@@ -1,0 +1,49 @@
+name: Build Dashboard Docker image
+
+on:
+  push:
+    branches: [selfhost-traffic]
+  workflow_dispatch:
+  # Dashboard merges made by GITHUB_TOKEN do not trigger a push workflow.
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository_id == '1493072675' && github.ref_name == 'selfhost-traffic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE: netbird-dashboard:selfhost-events-i18n-zh-cn-v2
+      ARCHIVE: netbird-dashboard-linux-amd64.tar.gz
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build static Dashboard
+        run: NEXT_PUBLIC_DASHBOARD_VERSION="selfhost-$(git rev-parse --short HEAD)" npm run build
+      - name: Package Docker image
+        run: |
+          set -o pipefail
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            -f docker/Dockerfile -t "$IMAGE" .
+          docker image save "$IMAGE" | gzip -1 > "$RUNNER_TEMP/$ARCHIVE"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: netbird-dashboard-linux-amd64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ env.ARCHIVE }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

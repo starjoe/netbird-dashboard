@@ -1,0 +1,121 @@
+name: Sync official releases
+
+on:
+  schedule:
+    - cron: '43 * * * *'
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: 'Existing PR number to check again (leave blank to look for a release)'
+        type: string
+      verify_current:
+        description: 'Run the same checks on the current default branch'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selfhost-upstream-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  SYNC_BASE: selfhost-traffic
+  UPSTREAM_REPOSITORY: netbirdio/dashboard
+  SYNC_AUTO_MERGE: 'true'
+
+jobs:
+  prepare:
+    if: github.repository_id == '1493072675' && github.ref_name == 'selfhost-traffic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      sha: ${{ steps.candidate.outputs.sha }}
+      base: ${{ steps.candidate.outputs.base }}
+      pr: ${{ steps.candidate.outputs.pr }}
+      may_merge: ${{ steps.candidate.outputs.may_merge }}
+    env:
+      PULL_REQUEST: ${{ inputs.pull_request }}
+      VERIFY_CURRENT: ${{ inputs.verify_current }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - id: release
+        name: Check for an official release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/selfhost-upstream.sh discover
+      - id: candidate
+        name: Prepare the tested revision
+        if: steps.release.outputs.fetch_source == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_SHA: ${{ steps.release.outputs.release_sha }}
+        run: |
+          if [[ "$VERIFY_CURRENT" != true && $(git rev-parse --is-shallow-repository) == true ]]; then
+            git fetch --unshallow --no-tags origin "$SYNC_BASE"
+          fi
+          bash .github/scripts/selfhost-upstream.sh prepare
+
+  test:
+    name: Compatibility tests
+    needs: prepare
+    if: needs.prepare.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run build
+
+  report:
+    name: Report PR status
+    needs: [prepare, test]
+    if: always() && needs.prepare.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      merged_sha: ${{ steps.report.outputs.merged_sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.prepare.outputs.pr }}
+          TESTED_SHA: ${{ needs.prepare.outputs.sha }}
+          TESTED_BASE: ${{ needs.prepare.outputs.base }}
+          MAY_MERGE: ${{ needs.prepare.outputs.may_merge }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: bash .github/scripts/selfhost-upstream.sh report
+
+  package:
+    name: Package the merged Dashboard
+    needs: report
+    if: needs.report.outputs.merged_sha != ''
+    uses: ./.github/workflows/selfhost-build.yml
+    permissions:
+      contents: read
+    with:
+      revision: ${{ needs.report.outputs.merged_sha }}

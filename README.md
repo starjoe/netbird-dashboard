@@ -2,9 +2,23 @@
 
 ## 自托管事件版
 
-在右上角头像菜单中选择 **Language / 界面语言 → 简体中文**。常用管理页面、设备审批、流量和审计事件支持中文，浏览器会记住选择。
+在右上角头像菜单中选择 **Language / 界面语言**。可选 English、简体中文、繁體中文、Español、Français、Deutsch、Português (Brasil)、日本語和 한국어。浏览器会记住选择。
 
-[配套 Server 仓库](https://github.com/starjoe/netbird-selfhost-server)提供独立事件服务。构建与部署参见 [自托管说明](https://github.com/starjoe/netbird-selfhost-server/blob/selfhost-traffic/SELFHOST.md)。
+常用管理页面、设备审批、流量事件和审计事件使用本地翻译。缺失的译文沿用英文。设备名、策略名和日志原始值按原样显示。
+
+配套 Server 提供独立事件服务。构建和部署步骤见 [Server 仓库](https://github.com/starjoe/netbird-server)的[自托管说明](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md)。
+
+### 更新与维护
+
+GitHub Actions 每小时检查一次 Dashboard 官方正式版。发现新版本会创建指向 `selfhost-traffic` 的升级 PR。单元测试和静态构建通过后自动合并。遇到冲突或测试失败，PR 会保留供维护者处理。解决冲突后先将草稿标为待审核。然后在 **Actions → Sync official releases → Run workflow** 输入该 PR 编号重新检查。普通 PR 也可以在这里触发合并前的检查。
+
+[查看上游同步记录](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-upstream.yml)
+
+`selfhost-traffic` 更新后会编译静态页面并构建 Linux amd64 Docker 镜像。上游自动合并的镜像在对应的 **Sync official releases** 运行中生成。其他主分支更新会触发 **Build Dashboard Docker image**，也可以手动运行该工作流。
+
+打开成功运行的 **Artifacts**，下载并解压构建产物，再运行 `docker load -i netbird-dashboard-linux-amd64.tar.gz`。镜像标签为 `netbird-dashboard:selfhost-events-i18n-zh-cn-v2`，与配套部署文件一致。构建产物保留 30 天。[查看 Dashboard 打包记录](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-build.yml)
+
+翻译字典位于 [`src/i18n/`](src/i18n/)，新增语言的文案会按需加载。修改字典时保留 `{name}` 等字段，并用 `npm run test:unit` 验证。
 
 This project is the UI for NetBird's Management service.
 
