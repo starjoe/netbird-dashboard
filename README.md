@@ -1,30 +1,41 @@
 # NetBird Dashboard
 
-## 自托管事件版
+**English** · [简体中文](README.zh-CN.md)
 
-在右上角头像菜单中选择 **Language / 界面语言**。可选 English、简体中文、繁體中文、Español、Français、Deutsch、Português (Brasil)、日本語和 한국어。浏览器会记住选择。
+## Self-hosted event edition
 
-常用管理页面、设备审批、流量事件和审计事件使用本地翻译。缺失的译文沿用英文。设备名、策略名和日志原始值按原样显示。
+This edition manages peers, network resources, access policies, and DNS. The companion Server adds traffic events, HTTPS webhooks for traffic and audit events, and approval for newly registered peers. The independent `netbird-events` service receives, stores, and delivers events. [Companion Server repository](https://github.com/starjoe/netbird-server)
 
-Dashboard 管理设备、网络资源、访问控制和 DNS，并通过配套 Server 使用流量事件、事件推送和设备审批。`netbird-events` 负责接收、存储和推送事件。[配套 Server 仓库](https://github.com/starjoe/netbird-server)
+Open the avatar menu and select **Language / 界面语言**. The browser remembers your choice of English, Simplified Chinese, Traditional Chinese, Spanish, French, German, Brazilian Portuguese, Japanese, or Korean.
 
-### 接入现有官方自托管
+Translations cover common administration pages, peer approval, and traffic and audit events. Missing translations fall back to English. Peer names, policy names, and raw log values use their original text.
 
-对于使用 `netbird-server` 和 `dashboard` 的官方合并式部署，保留原 `dashboard.env`、登录提供方、域名和 Management 数据卷。导入 Dashboard 和 Server 的镜像包后，在原 Compose 项目内叠加 `compose.events.split.yaml`。该文件会覆盖 `dashboard` 和 `netbird-server` 的镜像，并添加 `netbird-events`。
+### Upgrade an official self-hosted deployment
 
-当前上游基线是 Dashboard `v2.101.0` 和 Server `v0.85.0`。切换完成后用原账号登录，在头像菜单选择界面语言。完整的版本检查、备份、Compose 命令、自有反向代理配置和回滚步骤见 [从官方自托管覆盖升级](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md#从官方自托管覆盖升级)。
+The Compose overlay targets a single-organization deployment with `netbird-server` and `dashboard`. The upstream baselines are Dashboard `v2.101.0` and Server `v0.85.0`. Bring older deployments to that baseline through the official upgrade path first. For a newer installation, use extension builds based on matching upstream versions. [Official NetBird upgrade guide](https://docs.netbird.io/selfhosted/maintenance/upgrade)
 
-### 更新与维护
+1. Back up the original Compose files, configuration, and Management data. Reuse the original Compose project, domain, identity provider, `dashboard.env`, and Management volume. [Official NetBird backup guide](https://docs.netbird.io/selfhosted/maintenance/backup)
+2. Load the Dashboard image and both Server images. Copy `compose.events.split.yaml` from the Server build's commit into the existing Compose directory. In `.env`, set `NETBIRD_DOMAIN` to the existing hostname and set `NB_SELFHOST_FLOW_SECRET` to the output of `openssl rand -base64 32` for a fresh events setup.
+3. From the original Compose directory, validate the overlay and recreate the services.
 
-GitHub Actions 每小时检查一次 Dashboard 官方正式版。发现新版本会创建指向 `selfhost-traffic` 的升级 PR。单元测试和静态构建通过后自动合并。遇到冲突或测试失败，PR 会保留供维护者处理。解决冲突后先将草稿标为待审核。然后在 **Actions → Sync official releases → Run workflow** 输入该 PR 编号重新检查。普通 PR 也可以在这里触发合并前的检查。
+   ```sh
+   docker compose -f docker-compose.yml -f compose.events.split.yaml config --quiet
+   docker compose -f docker-compose.yml -f compose.events.split.yaml up -d --pull never netbird-server netbird-events dashboard
+   ```
 
-[查看上游同步记录](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-upstream.yml)
+4. Sign in with your existing account and verify peers, policies, and Setup Keys before enabling events or peer approval. The companion guide covers legacy deployments, custom reverse proxies, and rollback. [Full deployment and migration guide in Simplified Chinese](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md#从官方自托管覆盖升级)
 
-`selfhost-traffic` 更新后会编译静态页面并构建 Linux amd64 Docker 镜像。上游自动合并的镜像在对应的 **Sync official releases** 运行中生成。其他主分支更新会触发 **Build Dashboard Docker image**，也可以手动运行该工作流。
+### Release sync and Docker images
 
-打开成功运行的 **Artifacts**，下载并解压构建产物，再运行 `docker load -i netbird-dashboard-linux-amd64.tar.gz`。镜像标签为 `netbird-dashboard:selfhost-events-i18n-zh-cn-v2`，与配套部署文件一致。构建产物保留 30 天。[查看 Dashboard 打包记录](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-build.yml)
+GitHub Actions checks for stable upstream Dashboard releases hourly. A new release opens a pull request against `selfhost-traffic`. The PR merges automatically after unit tests and the static build pass. Conflicts or failed checks leave the PR open for a maintainer. After resolving a conflict, mark the draft ready for review, then open **Actions → Sync official releases → Run workflow** and enter its PR number. The same input runs the required compatibility check for other PRs. [Upstream sync runs](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-upstream.yml)
 
-翻译字典位于 [`src/i18n/`](src/i18n/)，新增语言的文案会按需加载。修改字典时保留 `{name}` 等字段，并用 `npm run test:unit` 验证。
+Updates to `selfhost-traffic` build the static Dashboard and a Linux amd64 Docker image. For automatic upstream merges, find the image in the corresponding **Sync official releases** run. Other updates trigger **Build Dashboard Docker image**, which can also be run manually. [Dashboard image builds](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-build.yml)
+
+Download the archive from **Artifacts** on a successful run, extract it, and run `docker load -i netbird-dashboard-linux-amd64.tar.gz`. The image uses the tag `netbird-dashboard:selfhost-events-i18n-zh-cn-v2` referenced by the Compose overlay. Artifacts are retained for 30 days. [Server image builds](https://github.com/starjoe/netbird-server/actions/workflows/selfhost-build.yml)
+
+The translation catalogs live in `src/i18n/`. Additional catalogs load on demand. Keep placeholders such as `{name}` intact when editing translations, and verify changes with `npm run test:unit`. [Translation source](src/i18n/)
+
+## Upstream NetBird Dashboard
 
 This project is the UI for NetBird's Management service.
 
@@ -77,11 +88,9 @@ The dashboard makes it possible to:
 - Docker
 - Let's Encrypt
 
-## How to run
+## Run the upstream image with Auth0
 
-Disclaimer. We believe that proper user management system is not a trivial task and requires quite some effort to make it right. Therefore we decided to
-use Auth0 service that covers all our needs (user management, social login, JWT for the management API).
-Auth0 so far is the only 3rd party dependency that can't be really self-hosted.
+These upstream examples use the official Dashboard image and Auth0 for user management, social login, and Management API tokens. For the event edition, use the [self-hosted upgrade steps](#upgrade-an-official-self-hosted-deployment).
 
 1. Install [Docker](https://docs.docker.com/get-docker/)
 2. Register [Auth0](https://auth0.com/) account
@@ -97,10 +106,10 @@ Auth0 so far is the only 3rd party dependency that can't be really self-hosted.
    ```shell
    docker run -d --name netbird-dashboard \
      --rm -p 80:80 -p 443:443 \
-     -e AUTH0_DOMAIN=<SET YOUR AUTH DOMAIN> \
-     -e AUTH0_CLIENT_ID=<SET YOUR CLIENT ID> \
-     -e AUTH0_AUDIENCE=<SET YOUR AUDIENCE> \
-     -e NETBIRD_MGMT_API_ENDPOINT=<SET YOUR MANAGEMENT API URL> \
+     -e AUTH0_DOMAIN='<SET YOUR AUTH DOMAIN>' \
+     -e AUTH0_CLIENT_ID='<SET YOUR CLIENT ID>' \
+     -e AUTH0_AUDIENCE='<SET YOUR AUDIENCE>' \
+     -e NETBIRD_MGMT_API_ENDPOINT='<SET YOUR MANAGEMENT API URL>' \
      netbirdio/dashboard:main
    ```
 
@@ -110,12 +119,12 @@ Auth0 so far is the only 3rd party dependency that can't be really self-hosted.
    docker run -d --name netbird-dashboard \
      --rm -p 80:80 -p 443:443 \
      -e NGINX_SSL_PORT=443 \
-     -e LETSENCRYPT_DOMAIN=<YOUR PUBLIC DOMAIN> \
-     -e LETSENCRYPT_EMAIL=<YOUR EMAIL> \
-     -e AUTH0_DOMAIN=<SET YOUR AUTH DOMAIN> \
-     -e AUTH0_CLIENT_ID=<SET YOUR CLEITN ID> \
-     -e AUTH0_AUDIENCE=<SET YOUR AUDIENCE> \
-     -e NETBIRD_MGMT_API_ENDPOINT=<SET YOUR MANAGEMENT API URL> \
+     -e LETSENCRYPT_DOMAIN='<YOUR PUBLIC DOMAIN>' \
+     -e LETSENCRYPT_EMAIL='<YOUR EMAIL>' \
+     -e AUTH0_DOMAIN='<SET YOUR AUTH DOMAIN>' \
+     -e AUTH0_CLIENT_ID='<SET YOUR CLIENT ID>' \
+     -e AUTH0_AUDIENCE='<SET YOUR AUDIENCE>' \
+     -e NETBIRD_MGMT_API_ENDPOINT='<SET YOUR MANAGEMENT API URL>' \
      netbirdio/dashboard:main
    ```
 
@@ -131,11 +140,11 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 You can start editing by modifying the code inside `src/..`  
 The page auto-updates as you edit the file.
 
-## How to migrate from old dashboard (v1)
+## Migrate from the upstream v1 Dashboard
 
 The new dashboard comes with a new docker image `netbirdio/dashboard:main`.  
 To migrate from the old dashboard (v1) `wiretrustee/dashboard:main` to the new one, please follow the steps below.
 
-1. Stop the dashboard container `docker compose down dashboard`
+1. Stop the dashboard container with `docker compose stop dashboard`
 2. Replace the docker image name in your `docker-compose.yml` with `netbirdio/dashboard:main`
 3. Recreate the dashboard container `docker compose up -d --force-recreate dashboard`
