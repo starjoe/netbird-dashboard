@@ -188,6 +188,24 @@ export const TrafficCloud: Story = {
   play: async () => void (await trafficLoaded()),
 };
 
+const missingEndpoint = () =>
+  new Response(JSON.stringify({ code: 404, message: "Not found" }), {
+    status: 404,
+    headers: { "content-type": "application/json" },
+  });
+
+export const TrafficCommunity: Story = {
+  render: inLayout(TrafficEventsPage),
+  parameters: {
+    ...nav("/events/traffic"),
+    api: {
+      "GET /selfhost/capabilities": missingEndpoint,
+      "GET /integrations/event-streaming": missingEndpoint,
+    },
+  },
+  play: async () => void (await text("Server support required")),
+};
+
 export const TrafficSelfHosted: Story = {
   render: inLayout(TrafficEventsPage),
   parameters: {

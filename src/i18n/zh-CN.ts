@@ -473,6 +473,12 @@ export const simplifiedChinese: Readonly<Record<string, string>> = {
     "使用自定义 HTTP 端点接收审计和流量事件。",
   Connect: "连接",
   "Available with an Enterprise license": "需要企业许可证",
+  "Server support required": "需要服务端支持",
+  "To use {feature}, configure the self-hosted event edition or a NetBird Enterprise server.":
+    "要使用{feature}，请配置自托管事件版或 NetBird 企业版服务端。",
+  "Self-hosted setup": "自托管部署指南",
+  "Unavailable": "不可用",
+  "Requires a compatible management server.": "需要兼容的管理服务。",
   "Available on Team": "团队版可用",
   "Available on Business": "商业版可用",
   "Team plan or higher": "团队版或更高套餐",

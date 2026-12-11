@@ -103,8 +103,20 @@ export const EventStreamingCard = () => {
           )
         }
         title={t("Event Streaming")}
-        action={<FeatureCardStatus enabled={enabled} />}
-        description={t("Stream your activity events to third-party services.")}
+        action={
+          isLicensed ? (
+            <FeatureCardStatus enabled={enabled} />
+          ) : (
+            <span className="text-xs font-medium text-nb-gray-500">
+              {t("Unavailable")}
+            </span>
+          )
+        }
+        description={t(
+          isLicensed
+            ? "Stream your activity events to third-party services."
+            : "Requires a compatible management server.",
+        )}
       />
     </div>
   );

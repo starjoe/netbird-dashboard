@@ -37,6 +37,14 @@ const OPEN_SOURCE_FEATURES: Array<keyof typeof PlanFeatures> = [
   "POSTURE_CHECKS",
 ];
 
+const SELFHOST_CAPABILITIES: Partial<
+  Record<keyof typeof PlanFeatures, "traffic_events" | "peer_approval">
+> = {
+  DEVICE_APPROVALS: "peer_approval",
+  EVENT_STREAMING: "traffic_events",
+  TRAFFIC_EVENTS: "traffic_events",
+};
+
 /**
  * Hook to check if a feature is locked based on the current plan.
  * On NetBird Cloud the lock follows the subscription plan, for trial users it
@@ -45,36 +53,35 @@ const OPEN_SOURCE_FEATURES: Array<keyof typeof PlanFeatures> = [
  * license (NETBIRD_LICENSED or the licensed management server probe).
  */
 
-export const useIsFeatureLocked = (feature: keyof typeof PlanFeatures) => {
+export const useFeatureLockReason = (
+  feature: keyof typeof PlanFeatures,
+): "server" | "plan" | null => {
   const { subscription, isLoading } = useBilling();
   const { isTrial, currentPlan } = useTrial();
   const { isLicensed } = useIsLicensed();
-  const { data: selfhost } = useSelfhostCapabilities(
-    feature === "TRAFFIC_EVENTS" || feature === "DEVICE_APPROVALS",
-  );
+  const capability = SELFHOST_CAPABILITIES[feature];
+  const { data: selfhost } = useSelfhostCapabilities(capability !== undefined);
 
-  if (process.env.APP_ENV === "test" && !testEditionOverride()) return false;
+  if (process.env.APP_ENV === "test" && !testEditionOverride()) return null;
 
   if (!isNetBirdCloud()) {
-    if (feature === "TRAFFIC_EVENTS" && selfhost?.traffic_events) return false;
-    if (feature === "DEVICE_APPROVALS" && selfhost?.peer_approval) return false;
-    if (OPEN_SOURCE_FEATURES.includes(feature)) return false;
-    return !isLicensed;
+    if (capability && selfhost?.[capability] === true) return null;
+    if (isLicensed || OPEN_SOURCE_FEATURES.includes(feature)) return null;
+    return capability ? "server" : "plan";
   }
-  if (isTrial) return false;
+  if (isTrial) return null;
 
   // Lock all features for free users
-  if (!currentPlan) return true;
-  let planName = currentPlan.name.toLowerCase();
-  if (planName.includes("free")) return true;
-
-  // Lock while billing is loading
-  if (isLoading) return true;
-
-  // Lock features based on what is available in subscription.features
-  if (subscription?.features && subscription?.features?.length > 0) {
-    if (subscription.features.includes(PlanFeatures[feature])) return false;
+  if (!currentPlan || currentPlan.name.toLowerCase().includes("free")) {
+    return "plan";
   }
 
-  return true;
+  // Lock while billing is loading
+  if (isLoading) return "plan";
+
+  // Lock features based on what is available in subscription.features
+  return subscription?.features?.includes(PlanFeatures[feature]) ? null : "plan";
 };
+
+export const useIsFeatureLocked = (feature: keyof typeof PlanFeatures) =>
+  useFeatureLockReason(feature) !== null;

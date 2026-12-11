@@ -5,11 +5,14 @@ import { LockIcon } from "lucide-react";
 import * as React from "react";
 import {
   PlanFeatureAvailability,
-  useIsFeatureLocked,
+  useFeatureLockReason,
 } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { PLAN_TEXT } from "@/modules/billing/locked-feature/LockedFeatureContent";
 import { useLocale } from "@/i18n/locale";
-import { LockedFeatureInfoCardProps } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
+import {
+  LockedFeatureInfoCard,
+  LockedFeatureInfoCardProps,
+} from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { LockedFeatureTooltip } from "@/modules/billing/locked-feature/LockedFeatureTooltip";
 
 type Props = {
@@ -30,9 +33,13 @@ export const LockedFeatureBadge = ({
   center = false,
 }: Props) => {
   const { t } = useLocale();
-  const isLocked = useIsFeatureLocked(feature);
-  if (disabled) return <>{children}</>;
-  if (!isLocked) return <>{children}</>;
+  const lockReason = useFeatureLockReason(feature);
+  if (lockReason === "server") {
+    return (
+      <LockedFeatureInfoCard feature={feature} featureText={featureText} />
+    );
+  }
+  if (disabled || !lockReason) return <>{children}</>;
   const plan = PlanFeatureAvailability[feature];
 
   const preventKeyboardEvents = (e: React.KeyboardEvent) => {

@@ -39,6 +39,7 @@ import {
   useCanViewSignInDomains,
 } from "@/cloud/sign-in-domains/SignInDomainsSettings";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useFeatureLockReason } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { useHasChanges } from "@/hooks/useHasChanges";
 import { Account } from "@/interfaces/Account";
 import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
@@ -57,6 +58,8 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
 
   // Check if any mdm & edr integration is enabled
   const { isAnyIntegrationEnabled, activeIntegrationName } = useIntegrations();
+  const peerApprovalUnavailable =
+    useFeatureLockReason("DEVICE_APPROVALS") === "server";
 
   /**
    * Peer approval enabled
@@ -152,9 +155,11 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
             peer_inactivity_expiration: 600,
             extra: {
               ...account.settings?.extra,
-              peer_approval_enabled: isAnyIntegrationEnabled
-                ? false
-                : peerApproval,
+              ...(!peerApprovalUnavailable && {
+                peer_approval_enabled: isAnyIntegrationEnabled
+                  ? false
+                  : peerApproval,
+              }),
               user_approval_required: userApprovalRequired,
             },
             local_mfa_enabled: isLocalMFAEnabled,

@@ -1,4 +1,5 @@
 import Button from "@components/Button";
+import InlineLink from "@components/InlineLink";
 import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
 import { LockIcon, MailIcon } from "lucide-react";
@@ -24,11 +25,13 @@ export const LockedFeatureContent = ({
   featureText = "This",
   isCard = false,
   offerTrial = true,
-}: LockedFeatureInfoCardProps) => {
+  requiresServerSupport = false,
+}: LockedFeatureInfoCardProps & { requiresServerSupport?: boolean }) => {
   const { t } = useLocale();
   const { isMSPInTenantContext, isAccountWithMSPParent } = useMSP();
   const { isOwnerOrAdmin } = useLoggedInUser();
   const plan = PlanFeatureAvailability[feature];
+  const planText = plan === "team" ? PLAN_TEXT.TEAM : PLAN_TEXT.BUSINESS;
 
   return (
     <>
@@ -44,11 +47,11 @@ export const LockedFeatureContent = ({
             className={cn("relative", isTooltip && "-top-[1px]")}
           />
           {t(
-            isNetBirdCloud()
-              ? plan === "team"
-                ? PLAN_TEXT.TEAM
-                : PLAN_TEXT.BUSINESS
-              : PLAN_TEXT.ENTERPRISE,
+            requiresServerSupport
+              ? "Server support required"
+              : isNetBirdCloud()
+                ? planText
+                : PLAN_TEXT.ENTERPRISE,
           )}
         </div>
         <div
@@ -57,12 +60,29 @@ export const LockedFeatureContent = ({
             isTooltip ? "text-xs" : "",
           )}
         >
-          <AvailableOnPlanText featureText={featureText} plan={plan} />
-          {isCard && <br />}
-          <UpgradeOrTrialText offerTrial={offerTrial} />
+          {requiresServerSupport ? (
+            <>
+              {t(
+                "To use {feature}, configure the self-hosted event edition or a NetBird Enterprise server.",
+                { feature: t(featureText) },
+              )}{" "}
+              <InlineLink
+                href="https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md"
+                target="_blank"
+              >
+                {t("Self-hosted setup")}
+              </InlineLink>
+            </>
+          ) : (
+            <>
+              <AvailableOnPlanText featureText={featureText} plan={plan} />
+              {isCard && <br />}
+              <UpgradeOrTrialText offerTrial={offerTrial} />
+            </>
+          )}
         </div>
       </div>
-      {(isOwnerOrAdmin || !isNetBirdCloud()) && (
+      {!requiresServerSupport && (isOwnerOrAdmin || !isNetBirdCloud()) && (
         <TrialOrUpgradeButton
           plan={plan}
           feature={feature}

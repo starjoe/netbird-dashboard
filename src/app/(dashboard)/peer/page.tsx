@@ -41,6 +41,7 @@ import { EditPeerNameModal } from "@/modules/peers/EditPeerNameModal";
 import React, { useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useSWRConfig } from "swr";
+import { useFeatureLockReason } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import {
   TrafficEventsPeerTabContent,
   TrafficEventsPeerTabTrigger,
@@ -59,6 +60,7 @@ import type { Group } from "@/interfaces/Group";
 import { type Peer, peerMacAddresses } from "@/interfaces/Peer";
 import type { User } from "@/interfaces/User";
 import PageContainer from "@/layouts/PageContainer";
+import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { AccessiblePeersSection } from "@/modules/peer/AccessiblePeersSection";
 import { PeerNetworkRoutesSection } from "@/modules/peer/PeerNetworkRoutesSection";
@@ -359,6 +361,7 @@ const PeerOverviewTabs = () => {
   const { permission } = usePermissions();
   const { reverseProxies, isLoading: isServicesLoading } = useReverseProxies();
   const { tab, setTab } = usePeerSettings();
+  const trafficLockReason = useFeatureLockReason("TRAFFIC_EVENTS");
 
   const flatTargets = useMemo(
     () => flattenReverseProxies({ reverseProxies, peer }),
@@ -450,7 +453,14 @@ const PeerOverviewTabs = () => {
 
       {permission.events.read && (
         <TabsContent value={"traffic-events"} className={"pb-8"}>
-          <TrafficEventsPeerTabContent />
+          {trafficLockReason === "server" ? (
+            <LockedFeatureInfoCard
+              feature="TRAFFIC_EVENTS"
+              featureText={t("Traffic Events")}
+            />
+          ) : (
+            <TrafficEventsPeerTabContent />
+          )}
         </TabsContent>
       )}
     </Tabs>

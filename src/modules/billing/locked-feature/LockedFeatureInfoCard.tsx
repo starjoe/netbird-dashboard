@@ -2,7 +2,7 @@ import { cn } from "@utils/helpers";
 import * as React from "react";
 import {
   PlanFeatures,
-  useIsFeatureLocked,
+  useFeatureLockReason,
 } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { LockedFeatureContent } from "@/modules/billing/locked-feature/LockedFeatureContent";
 
@@ -22,8 +22,8 @@ export const LockedFeatureInfoCard = ({
   feature,
   offerTrial = true,
 }: LockedFeatureInfoCardProps) => {
-  const isLocked = useIsFeatureLocked(feature);
-  if (!isLocked) return;
+  const lockReason = useFeatureLockReason(feature);
+  if (!lockReason) return;
 
   return (
     <div className={cn("mt-5", className)}>
@@ -40,6 +40,7 @@ export const LockedFeatureInfoCard = ({
           feature={feature}
           isCard={true}
           offerTrial={offerTrial}
+          requiresServerSupport={lockReason === "server"}
         />
       </div>
     </div>

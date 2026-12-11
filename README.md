@@ -10,6 +10,12 @@ Open the avatar menu and select **Language / 界面语言**. The browser remembe
 
 Translations cover common administration pages, peer approval, and traffic and audit events. Missing translations fall back to English. Peer names, policy names, and raw log values use their original text.
 
+### Use the official Community Server
+
+You can replace only the `dashboard` image in an official Compose project. Reuse its `dashboard.env`, identity provider, and Management endpoints. The language selector and standard management features, including peers, policies, DNS, and audit events, use the existing Community Server.
+
+Traffic events, HTTPS event streaming, and device approval require a backend that supports them. On the Community Server, Dashboard displays a server support notice where setup controls would appear. The companion event edition provides these features, with the event service and webhook destination configured where needed. Official Enterprise deployments use the capabilities enabled on their Server. [Official edition comparison](https://docs.netbird.io/selfhosted/enterprise)
+
 ### Upgrade an official self-hosted deployment
 
 The Compose overlay targets a single-organization deployment with `netbird-server` and `dashboard`. The upstream baselines are Dashboard `v2.101.0` and Server `v0.85.0`. Bring older deployments to that baseline through the official upgrade path first. For a newer installation, use extension builds based on matching upstream versions. [Official NetBird upgrade guide](https://docs.netbird.io/selfhosted/maintenance/upgrade)
