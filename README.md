@@ -53,7 +53,7 @@ The fork runs its browser tests against a temporary public Community Server. Mai
 
 The Dashboard’s **Source & licenses** link opens `/licenses/index.html`. Each NetStar build includes the Dashboard source, third-party terms, modification notices, a build record and SHA-256 checksums. Set `NETSTAR_SERVER_REVISION` to the deployed Server’s full commit ID. For local builds, set `NETSTAR_SOURCE_ARCHIVE` and `NETSTAR_SERVER_SOURCE_ARCHIVE` to the corresponding source archives before running `npm run build`. [Notices](NETSTAR-NOTICE.md)
 
-The Dashboard uses [AGPLv3](LICENSE). The [browser key generator](src/utils/wireguard.ts) carries a separate [GPL-2.0-only notice](https://spdx.org/licenses/GPL-2.0.html). [NetBird Dashboard PR #490](https://github.com/netbirdio/dashboard/pull/490) introduced this adaptation of the WireGuard Tools example. Before distributing the combined JavaScript, verify additional permission covering redistribution or replace the implementation. Retain notices and dated changes. Provide matching source and build scripts with binaries and offer the running modified source to all remote users.
+The Dashboard and its [browser key generation wrapper](src/utils/wireguard.ts) use [AGPLv3](LICENSE). The browser uses X25519 from `@noble/curves`. Both `@noble/curves` and `@noble/hashes` are MIT licensed. Older builds included the [GPL-2.0-only generator from NetBird Dashboard v2.101.0](https://github.com/netbirdio/dashboard/blob/v2.101.0/src/utils/wireguard.ts). Check the [change notice](NETSTAR-NOTICE.md) and the image’s `/licenses` directory. Retain notices and dated changes. Provide matching source and build scripts with binaries and offer the source of the running version to all remote users.
 
 ## Upstream NetBird Dashboard
 

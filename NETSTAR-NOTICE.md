@@ -11,15 +11,19 @@ and build and source distribution.
 - Dashboard and its modifications are covered by the GNU Affero General
   Public License v3. See `LICENSE` and `AUTHORS`. The license includes
   warranty and liability disclaimers in §§15–16.
-- `src/utils/wireguard.ts` carries its own `GPL-2.0` notice, which means
-  [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0.html). See `GPL-2.0-only.txt`. The [upstream browser client change](https://github.com/netbirdio/dashboard/pull/490)
-  includes this TypeScript adaptation of the [WireGuard Tools JavaScript key generator](https://git.zx2c4.com/wireguard-tools/tree/contrib/keygen-html/wireguard.js).
-  It creates keys in the browser for remote access. The WireGuard Go
-  implementation and the JavaScript generator have separate licenses.
-- The browser bundle combines this code with AGPLv3 code. GNU lists
-  [GPLv2 and AGPLv3 as incompatible](https://www.gnu.org/licenses/license-list.html#AGPLv3.0).
-  Confirm additional permission covering downstream redistribution or
-  replace the implementation before distributing this combination.
+- On 2026-12-12 NetStar replaced the browser key generator in
+  `src/utils/wireguard.ts`. The AGPLv3 wrapper uses browser randomness and
+  [X25519](https://www.rfc-editor.org/rfc/rfc7748#section-5) from
+  `@noble/curves` 2.5.0. That library and `@noble/hashes` 2.5.0 are MIT
+  licensed. Their copyright and permission notices are included in
+  `licenses/noble-curves-MIT.txt` and `licenses/noble-hashes-MIT.txt`.
+- Older builds used the [NetBird Dashboard v2.101.0 generator](https://github.com/netbirdio/dashboard/blob/v2.101.0/src/utils/wireguard.ts)
+  introduced in [PR #490](https://github.com/netbirdio/dashboard/pull/490)
+  and adapted from [WireGuard Tools](https://git.zx2c4.com/wireguard-tools/tree/contrib/keygen-html/wireguard.js).
+  Its `GPL-2.0` identifier means [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0.html).
+  [GNU lists GPLv2 and AGPLv3 as incompatible](https://www.gnu.org/licenses/license-list.html#AGPLv3.0).
+  Use a rebuilt image with the replacement, or verify additional permission
+  before redistributing a bundle containing the former implementation.
 - See `licenses/THIRD-PARTY.txt` in the static export for package terms
   and the Inter font's SIL Open Font License 1.1.
 
@@ -32,9 +36,11 @@ running modified version under §13. Include the scripts used to build it.
 
 NetStar 由 starjoe 基于 NetBird Dashboard 独立维护。2026 年 12 月 12 日的修改涉及
 本地化、设备审批、流量与审计事件、品牌、界面状态与导航修复、镜像和源码交付。Dashboard 适用 AGPLv3。
-远程访问使用的 `src/utils/wireguard.ts` 由 NetBird 官方 Dashboard 在 PR #490 中引入，
-源自 WireGuard Tools 的浏览器密钥生成示例。该文件单独声明仅限 GPLv2。
-后端依赖的 WireGuard Go 实现采用 MIT，许可范围仅覆盖对应代码。
-仅限 GPLv2 的浏览器代码与 AGPLv3 控制台组合分发存在许可兼容风险。对外分发前应确认额外授权覆盖下游，或换用许可兼容的实现。
+2026 年 12 月 12 日，NetStar 替换了远程访问的浏览器密钥生成代码。
+当前 `src/utils/wireguard.ts` 按 AGPLv3 提供。它使用浏览器安全随机数和
+`@noble/curves` 的 X25519，两个 noble 依赖均为 2.5.0，均采用 MIT 许可。
+上游 PR #490 引入的旧实现源自 WireGuard Tools 浏览器示例，声明仅限 GPLv2。
+含该实现的历史构建与 AGPLv3 组合分发有许可兼容风险。请使用替换后重建的镜像，
+或在分发旧构建前确认额外授权。后端 WireGuard Go 实现的 MIT 许可单独适用。
 分发时保留版权、许可、免责声明和修改日期，随二进制提供对应源码与构建脚本，
 并向所有远程用户显著提供当前修改版的免费源码入口。

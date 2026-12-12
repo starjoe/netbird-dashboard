@@ -21,7 +21,8 @@ refresh_images() {
   current=${body#*"$begin"}
   current=${current%%"$end"*}
   [[ $current != $'\n'"$images"$'\n' ]] || return 0
-  gh api --method PATCH "$api/releases/$id" --silent \
+  # GitHub can reset a draft to an untagged placeholder on a body-only edit.
+  gh api --method PATCH "$api/releases/$id" --silent -f tag_name="$tag" \
     -f body="${body%%"$begin"*}$begin"$'\n'"$images"$'\n'"$end${body#*"$end"}"
 }
 
@@ -60,7 +61,7 @@ fi
 
 if [[ -n $existing ]]; then
   refresh_images
-  gh api --method PATCH "$api/releases/$id" -F draft=false --silent
+  gh api --method PATCH "$api/releases/$id" -f tag_name="$tag" -F draft=false --silent
   exit 0
 fi
 
@@ -73,7 +74,7 @@ NetStar Dashboard is independently maintained by $GITHUB_REPOSITORY_OWNER and ba
 - [Upstream release]($GITHUB_SERVER_URL/$UPSTREAM_REPOSITORY/releases/tag/$tag) at \`$upstream\`
 - [Fork source and build instructions]($site/tree/$revision) at \`$revision\`
 - [Download the fork source]($site/archive/$revision.tar.gz) · [Dated changes from upstream]($site/compare/$upstream...$revision)
-- [Dashboard AGPLv3]($site/blob/$revision/LICENSE) · [Browser key generator GPL-2.0-only]($site/blob/$revision/src/utils/wireguard.ts) · [Notices and redistribution review]($site/blob/$revision/NETSTAR-NOTICE.md)
+- [Dashboard AGPLv3]($site/blob/$revision/LICENSE) · [Browser key generator]($site/blob/$revision/src/utils/wireguard.ts) · [MIT dependencies and other notices]($site/blob/$revision/NETSTAR-NOTICE.md)
 - [Image builds]($site/actions/workflows/selfhost-build.yml) include the source, image digests in BUILD.txt and file checksums in SHA256SUMS.
 $begin
 $images
