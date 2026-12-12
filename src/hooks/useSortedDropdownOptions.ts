@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo,useState } from "react";
 import { Group } from "@/interfaces/Group";
 
 const useSortedDropdownOptions = (
@@ -6,31 +6,20 @@ const useSortedDropdownOptions = (
   values: Group[],
   isPopupOpen: boolean,
 ): Group[] => {
-  const sortOrderRef = useRef<Map<string, number>>(new Map());
-  const prevValuesRef = useRef<Group[]>([]);
+  const names = values.map((group) => group.name);
+  const [order, setOrder] = useState(names);
+  if (!isPopupOpen && (names.length !== order.length || names.some((name, i) => name !== order[i]))) {
+    setOrder(names);
+  }
 
-  // Update sort order when values change and popup is closed
-  useEffect(() => {
-    if (
-      !isPopupOpen &&
-      JSON.stringify(values) !== JSON.stringify(prevValuesRef.current)
-    ) {
-      sortOrderRef.current = new Map(
-        values.map((group, index) => [group.name, index]),
-      );
-      prevValuesRef.current = values;
-    }
-  }, [values, isPopupOpen]);
-
-  // Sort the dropdown options based on the current sort order
   return useMemo(() => {
-    const sortOrder = sortOrderRef.current;
+    const sortOrder = new Map(order.map((name, index) => [name, index]));
     return [...dropdownOptions].sort((a, b) => {
       const indexA = sortOrder.get(a.name) ?? Infinity;
       const indexB = sortOrder.get(b.name) ?? Infinity;
       return indexA - indexB;
     });
-  }, [dropdownOptions, sortOrderRef.current]);
+  }, [dropdownOptions, order]);
 };
 
 export default useSortedDropdownOptions;

@@ -12,12 +12,12 @@ import Steps from "@components/Steps";
 import TabsContentPadding, { TabsContent } from "@components/Tabs";
 import { PackageIcon, TerminalSquareIcon } from "lucide-react";
 import React, { useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import {
   NetBirdUpCommand,
   RoutingPeerSetupKeyInfo,
 } from "@/modules/setup-netbird-modal/SetupModal";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey?: string;

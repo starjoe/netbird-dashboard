@@ -13,8 +13,8 @@ import IOSIcon from "@/assets/icons/IOSIcon";
 import AppleLogo from "@/assets/os-icons/apple.svg";
 import FreeBSDLogo from "@/assets/os-icons/FreeBSD.png";
 import { getOperatingSystem } from "@/hooks/useOperatingSystem";
-import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { useLocale } from "@/i18n/locale";
+import { OperatingSystem } from "@/interfaces/OperatingSystem";
 
 type Props = {
   os: string;

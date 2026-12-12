@@ -5,6 +5,7 @@ import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
 import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
+import { Lightbox } from "@components/ui/Lightbox";
 import { Mark } from "@components/ui/Mark";
 import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
@@ -20,26 +21,25 @@ import {
   Settings2,
   Shield,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import React, { useEffect, useEffectEvent, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/generic-scim.png";
+import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import { useLocale } from "@/i18n/locale";
 import {
   IdentityProvider,
   ScimIntegration,
 } from "@/interfaces/IdentityProvider";
 import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/EmbeddedIdentityProviderSelect";
-import { GenericSCIMProps } from "@/modules/integrations/idp-sync/generic-scim/GenericSCIM";
-import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
-import { useSSOConnections } from "@/modules/integrations/sso/useSSOConnections";
-import entraGetStarted from "@/modules/integrations/idp-sync/entra-scim/images/entra-provisioning-get-started.png";
-import entraStartProvisioning from "@/modules/integrations/idp-sync/entra-scim/images/entra-provisioning-started.png";
 import entraAssignUsers from "@/modules/integrations/idp-sync/entra-scim/images/entra-assign-users-groups.png";
 import entraEditExternalId from "@/modules/integrations/idp-sync/entra-scim/images/entra-edit-externalid.png";
 import entraGroupMapping from "@/modules/integrations/idp-sync/entra-scim/images/entra-group-attribute-mapping.png";
-import { Lightbox } from "@components/ui/Lightbox";
-import { useLocale } from "@/i18n/locale";
+import entraGetStarted from "@/modules/integrations/idp-sync/entra-scim/images/entra-provisioning-get-started.png";
+import entraStartProvisioning from "@/modules/integrations/idp-sync/entra-scim/images/entra-provisioning-started.png";
+import { GenericSCIMProps } from "@/modules/integrations/idp-sync/generic-scim/GenericSCIM";
+import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
+import { useSSOConnections } from "@/modules/integrations/sso/useSSOConnections";
 
 interface Props extends GenericSCIMProps {
   open: boolean;
@@ -145,46 +145,49 @@ export function SetupContent({
     });
   };
 
+  const getAuthToken = useEffectEvent(async () => {
+    if (!entraConnection && isAuth0()) return;
+    const integrationList = await integrations.get();
+    const existingIntegration = integrationList?.find(
+      (item) => item.provider === scimProvider,
+    );
+
+    if (!isEmpty(existingIntegration)) {
+      const id = existingIntegration.id;
+      const res = await integrationRequest.post({}, `/${id}/token`);
+      if (!res) return;
+      return { id, token: res.auth_token };
+    } else {
+      const res = await integrationRequest.post({
+        prefix: isAuth0()
+          ? `${entraConnection?.strategy}|${entraConnection?.name}`
+          : undefined,
+        provider: scimProvider,
+        group_prefixes: groupPrefixes
+          ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
+          : [],
+        user_group_prefixes: userGroupPrefixes
+          ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
+          : [],
+        ...(connectorId ? { connector_id: connectorId } : {}),
+      });
+      if (!res) return;
+      return { id: res.id, token: res.auth_token };
+    }
+  });
+
   useEffect(() => {
-    const getAuthToken = async () => {
-      if (!entraConnection && isAuth0()) return;
-      const integrationList = await integrations.get();
-      const existingIntegration = integrationList?.find(
-        (item) => item.provider === scimProvider,
-      );
-
-      if (!isEmpty(existingIntegration)) {
-        const id = existingIntegration.id;
-        if (authToken != "") return authToken;
-        const res = await integrationRequest.post({}, `/${id}/token`);
-        if (!res) return "";
-        setIntegrationId(id);
-        return res.auth_token;
-      } else {
-        const res = await integrationRequest.post({
-          prefix: isAuth0()
-            ? `${entraConnection?.strategy}|${entraConnection?.name}`
-            : undefined,
-          provider: scimProvider,
-          group_prefixes: groupPrefixes
-            ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
-            : [],
-          user_group_prefixes: userGroupPrefixes
-            ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
-            : [],
-          ...(connectorId ? { connector_id: connectorId } : {}),
-        });
-        if (!res) return "";
-        setIntegrationId(res.id);
-        return res.auth_token;
-      }
-    };
-
     const authStep = provider === IdentityProvider.ENTRA ? 2 : 3;
     if (step === authStep && authToken === "") {
-      getAuthToken().then((token) => {
-        if (token !== undefined && token !== "") setAuthToken(token);
+      let cancelled = false;
+      getAuthToken().then((result) => {
+        if (cancelled || !result?.token) return;
+        setIntegrationId(result.id);
+        setAuthToken(result.token);
       });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [
     step,
@@ -397,7 +400,7 @@ export function SetupContent({
                 ]}
               />
               <Callout variant={"warning"}>
-                The <span className={"font-medium"}>'?aadOptscim062020'</span>{" "}
+                The <span className={"font-medium"}>&apos;?aadOptscim062020&apos;</span>{" "}
                 flag appended to the Tenant URL is required to ensure Microsoft
                 Entra ID sends SCIM 2.0 compliant requests.{" "}
                 <InlineLink
@@ -475,7 +478,7 @@ export function SetupContent({
                 <Mark>userName</Mark>
                 <Mark>{translate("active")}</Mark>
                 <Mark>displayName</Mark>
-                <Mark>emails[type eq "work"].value</Mark>
+                <Mark>emails[type eq &quot;work&quot;].value</Mark>
                 <Mark>name.givenName</Mark>
                 <Mark>name.familyName</Mark>
                 <Mark>externalId</Mark>

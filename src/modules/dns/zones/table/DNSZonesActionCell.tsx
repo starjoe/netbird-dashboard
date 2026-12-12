@@ -10,9 +10,9 @@ import { MoreVertical, PowerIcon, SquarePenIcon, Trash2 } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { DNSZone } from "@/interfaces/DNS";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   zone: DNSZone;

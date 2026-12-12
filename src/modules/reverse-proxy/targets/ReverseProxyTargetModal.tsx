@@ -33,6 +33,7 @@ import {
   defaultPortForProtocol,
   isResourceTargetType,
 } from "@/contexts/ReverseProxiesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import {
@@ -56,7 +57,6 @@ import ReverseProxyTargetSelector, {
   Target,
 } from "@/modules/reverse-proxy/targets/ReverseProxyTargetSelector";
 import { useReverseProxyTargetOptions } from "@/modules/reverse-proxy/targets/useReverseProxyTargetOptions";
-import { useLocale } from "@/i18n/locale";
 
 /** Get initial host value based on target, resource, or peer */
 function getInitialHost(
@@ -103,7 +103,7 @@ export default function ReverseProxyTargetModal({
 }: Readonly<Props>) {
   const { t: translate } = useLocale();
 
-  const existingTargets = reverseProxy.targets || [];
+  const existingTargets = useMemo(() => reverseProxy.targets ?? [], [reverseProxy.targets]);
   const domain = reverseProxy.domain;
   const isHTTPService =
     !reverseProxy.mode || reverseProxy.mode === ServiceMode.HTTP;

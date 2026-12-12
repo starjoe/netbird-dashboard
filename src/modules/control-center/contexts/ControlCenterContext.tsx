@@ -2,6 +2,7 @@
 
 import { SelectOption } from "@components/select/SelectDropdown";
 import useFetchApi from "@utils/api";
+import { e2eHooksEnabled } from "@utils/netbird";
 import {
   applyNodeChanges,
   Edge,
@@ -52,7 +53,6 @@ import {
 import { NetworkAccessControlProvider } from "@/modules/networks/NetworkAccessControlProvider";
 import { NetworkProvider } from "@/modules/networks/NetworkProvider";
 import NetworkResourceModal from "@/modules/networks/resources/NetworkResourceModal";
-import { e2eHooksEnabled } from "@utils/netbird";
 
 interface CanvasState {
   nodes: Node[];
@@ -312,6 +312,7 @@ export function CanvasStateProvider({
       liveResourceEditor,
       contextMenuNodeId,
       loggedInUser,
+      setContextMenuNodeId,
     ],
   );
 
@@ -446,8 +447,11 @@ export function ControlCenterUIProvider({
     },
   });
 
-  canvas.forceSingleGroupViewRef.current = handlers.forceSingleGroupView;
-  canvas.refreshLiveViewRef.current = handlers.refreshLiveView;
+  const { forceSingleGroupViewRef, refreshLiveViewRef } = canvas;
+  React.useLayoutEffect(() => {
+    forceSingleGroupViewRef.current = handlers.forceSingleGroupView;
+    refreshLiveViewRef.current = handlers.refreshLiveView;
+  }, [forceSingleGroupViewRef, refreshLiveViewRef, handlers.forceSingleGroupView, handlers.refreshLiveView]);
 
   const value = useMemo(
     () => ({

@@ -9,10 +9,10 @@ import useFetchApi from "@utils/api";
 import { ExternalLinkIcon } from "lucide-react";
 import React, { Suspense } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Network } from "@/interfaces/Network";
 import PageContainer from "@/layouts/PageContainer";
 import NetworksTable from "@/modules/networks/table/NetworksTable";
-import { useLocale } from "@/i18n/locale";
 
 export default function Networks() {
   const { t } = useLocale();

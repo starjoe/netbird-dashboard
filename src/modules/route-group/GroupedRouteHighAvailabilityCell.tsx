@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useMemo } from "react";
 import PeerIcon from "@/assets/icons/PeerIcon";
+import { useLocale } from "@/i18n/locale";
 import { GroupedRoute } from "@/interfaces/Route";
 import { useAddRoutingPeer } from "@/modules/routes/RouteAddRoutingPeerProvider";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   groupedRoute: GroupedRoute;

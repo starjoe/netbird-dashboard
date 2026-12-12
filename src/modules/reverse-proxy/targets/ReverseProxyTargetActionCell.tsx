@@ -3,9 +3,9 @@ import { PenSquare, Trash2 } from "lucide-react";
 import * as React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
+import { useLocale } from "@/i18n/locale";
 import { ReverseProxyTarget } from "@/interfaces/ReverseProxy";
 import { useReverseProxyTarget } from "./ReverseProxyTargetContext";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   target: ReverseProxyTarget;

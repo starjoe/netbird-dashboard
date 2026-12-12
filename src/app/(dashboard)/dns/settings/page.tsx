@@ -16,12 +16,12 @@ import Skeleton from "react-loading-skeleton";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useHasChanges } from "@/hooks/useHasChanges";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { NameserverSettings } from "@/interfaces/NameserverSettings";
 import PageContainer from "@/layouts/PageContainer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { useGroupIdsToGroups } from "@/modules/groups/useGroupIdsToGroups";
-import { useLocale } from "@/i18n/locale";
 
 export default function NameServerSettings() {
   const { t } = useLocale();

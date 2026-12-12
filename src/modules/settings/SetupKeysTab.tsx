@@ -8,9 +8,9 @@ import { ExternalLinkIcon } from "lucide-react";
 import React, { lazy, Suspense, useMemo } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { SetupKey } from "@/interfaces/SetupKey";
-import { useLocale } from "@/i18n/locale";
 
 const SetupKeysTable = lazy(
   () => import("@/modules/setup-keys/SetupKeysTable"),

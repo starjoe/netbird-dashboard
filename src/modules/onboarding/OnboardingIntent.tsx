@@ -61,15 +61,14 @@ export const OnboardingIntent = ({onSelect, useCases, isBusiness}: Props) => {
     return (
         <div className={"relative flex flex-col h-full justify-between"}>
             <div>
-                <h1 className={"text-xl text-center"}>Get started with NetBird</h1>
+                <h1 className={"text-xl text-center"}>Get started with NetStar</h1>
                 <div
                     className={
                         "text-sm text-nb-gray-300 font-light mt-2 block text-center sm:px-4"
                     }
                 >
-                    NetBird provides the flexibility of both a peer-to-peer overlay network and a remote network access
-                    solution.
-                    Choose what fits your needs, you can always combine both.
+                    Connect devices directly or give them access to a private network.
+                    You can use both options together.
                 </div>
                 <div
                     className={cn(
@@ -80,7 +79,7 @@ export const OnboardingIntent = ({onSelect, useCases, isBusiness}: Props) => {
                     <IntentCard
                         title={"Peer-to-Peer Network"}
                         description={
-                        isBusiness ? "Install NetBird on two or more devices to create secure, direct WireGuard connections, like laptop to server or server to database. Add at least two machines to get started." :"Install NetBird on two or more devices in your homelab, such as your laptop, NAS, or Raspberry Pi, to create secure, direct WireGuard connections."
+                        isBusiness ? "Install the NetBird client on two or more devices to create direct WireGuard connections, for example between a laptop and a server." : "Install the NetBird client on two or more devices in your homelab, such as a laptop, NAS, or Raspberry Pi, to create direct WireGuard connections."
                         }
                         recommended={isP2PRecommended}
                         icon={<PeerIcon size={18} className={"fill-netbird"}/>}
@@ -89,7 +88,7 @@ export const OnboardingIntent = ({onSelect, useCases, isBusiness}: Props) => {
                     <IntentCard
                         title={"Remote Network Access"}
                         description={
-                        isBusiness ? "Enable employee remote access to VMs, Kubernetes clusters, and cloud or on-prem resources without installing NetBird on every machine." : "Securely access your homelab remotely from anywhere without installing NetBird on every device."
+                        isBusiness ? "Use a routing peer to give employees access to VMs, Kubernetes clusters, and cloud or on-premises resources." : "Use a routing peer to access devices on your home network while you’re away."
                         }
                         recommended={isNetworksRecommended}
                         icon={<NetworkRoutesIcon size={18} className={"fill-netbird"}/>}

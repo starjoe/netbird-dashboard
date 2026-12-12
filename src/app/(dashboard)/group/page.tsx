@@ -23,6 +23,7 @@ import TeamIcon from "@/assets/icons/TeamIcon";
 import { GroupProvider, useGroupContext } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import RoutesProvider from "@/contexts/RoutesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group, GROUP_TOOLTIP_TEXT } from "@/interfaces/Group";
 import PageContainer from "@/layouts/PageContainer";
 import { GroupDNSZonesSection } from "@/modules/groups/details/GroupDNSZonesSection";
@@ -34,7 +35,6 @@ import { GroupResourcesSection } from "@/modules/groups/details/GroupResourcesSe
 import { GroupSetupKeysSection } from "@/modules/groups/details/GroupSetupKeysSection";
 import { GroupUsersSection } from "@/modules/groups/details/GroupUsersSection";
 import useGroupDetails from "@/modules/groups/details/useGroupDetails";
-import { useLocale } from "@/i18n/locale";
 
 export default function GroupPage() {
   const { t } = useLocale();

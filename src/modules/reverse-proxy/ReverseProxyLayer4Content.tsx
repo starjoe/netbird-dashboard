@@ -1,7 +1,9 @@
+import { HelpTooltip } from "@components/HelpTooltip";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import { ArrowRight } from "lucide-react";
 import React, { useRef } from "react";
+import { useLocale } from "@/i18n/locale";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import ReverseProxyAddressInput, {
@@ -10,8 +12,6 @@ import ReverseProxyAddressInput, {
 import ReverseProxyTargetSelector, {
   type Target,
 } from "@/modules/reverse-proxy/targets/ReverseProxyTargetSelector";
-import { HelpTooltip } from "@components/HelpTooltip";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   l4Target: Target | undefined;

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { createContext, useContext, useMemo, useRef } from "react";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { AssistantEngine } from "../hooks/useAssistant";
 import type { ManagementFetch } from "../lib/reads";
 import type { BrowserToolExecutor } from "../lib/tools";
@@ -58,14 +59,16 @@ function AssistantConfigProvider({
     extraExecutors,
     fetchManagement,
   });
-  propsRef.current = {
-    headers,
-    navigate,
-    currentPath,
-    pageContext,
-    extraExecutors,
-    fetchManagement,
-  };
+  useIsomorphicLayoutEffect(() => {
+    propsRef.current = {
+      headers,
+      navigate,
+      currentPath,
+      pageContext,
+      extraExecutors,
+      fetchManagement,
+    };
+  });
 
   const value = useMemo<AssistantContextValue>(
     () => ({

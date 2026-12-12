@@ -66,7 +66,7 @@ export default function InputDomain({
     if (!valid) {
       return "Please enter a valid domain, e.g. example.com or intra.example.com";
     }
-  }, [name]);
+  }, [allowWildcard, name, preventLeadingAndTrailingDots]);
 
   useEffect(() => {
     const hasError = domainError !== "" && domainError !== undefined;

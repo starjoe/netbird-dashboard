@@ -10,9 +10,9 @@ import {
   UsersIcon,
 } from "lucide-react";
 import * as React from "react";
+import { useLocale } from "@/i18n/locale";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { useCloseOnCanvasClick } from "@/modules/control-center/hooks/useCloseOnCanvasClick";
-import { useLocale } from "@/i18n/locale";
 
 export enum FlowView {
   NETWORKS = "networks",

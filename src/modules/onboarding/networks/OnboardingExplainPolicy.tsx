@@ -25,7 +25,7 @@ export const OnboardingExplainPolicy = ({
             "text-sm text-nb-gray-300 font-light mt-2 block text-center sm:px-4"
           }
         >
-            {`NetBird makes it easy for admins to enforce least-privilege access with access control policies.
+            {`In NetStar, admins can use access policies to grant only the permissions each group needs.
             We've already created one for your resource during onboarding.`}
         </div>
 

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
 import Button from "@components/Button";
+import InlineLink from "@components/InlineLink";
 import {
   Modal,
   ModalClose,
@@ -7,6 +7,7 @@ import {
   ModalFooter,
 } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
+import Paragraph from "@components/Paragraph";
 import { Tabs, TabsList, TabsTrigger } from "@components/Tabs";
 import {
   ExternalLinkIcon,
@@ -15,16 +16,15 @@ import {
   Repeat,
   TextIcon,
 } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { useWebhookConfig } from "@/cloud/webhooks/useWebhookConfig";
+import { WebhookGeneralTabContent } from "@/cloud/webhooks/WebhookGeneralTabContent";
+import { WebhookHeadersTabContent } from "@/cloud/webhooks/WebhookHeadersTabContent";
 import {
   NOTIFICATION_CHANNELS_WEBHOOK_DOCS_LINK,
   NotificationChannel,
   NotificationWebhookChannel as WebhookTarget,
 } from "@/interfaces/NotificationChannel";
-import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
-import { useWebhookConfig } from "@/cloud/webhooks/useWebhookConfig";
-import { WebhookGeneralTabContent } from "@/cloud/webhooks/WebhookGeneralTabContent";
-import { WebhookHeadersTabContent } from "@/cloud/webhooks/WebhookHeadersTabContent";
 
 type Props = {
   open: boolean;

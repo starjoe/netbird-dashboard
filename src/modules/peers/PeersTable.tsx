@@ -37,22 +37,23 @@ import {
   RowSelectionState,
   SortingState,
 } from "@tanstack/react-table";
+import { removeAllSpaces } from "@utils/helpers";
 import { trim, uniqBy } from "lodash";
 import { AlertTriangle, MonitorDotIcon, ShieldCheck } from "lucide-react";
-import { useBypassedPeers } from "@/cloud/edr/useBypass";
-import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { usePathname } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
-import { useLocale } from "@/i18n/locale";
+import { useBypassedPeers } from "@/cloud/edr/useBypass";
 import PeerProvider from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { getOperatingSystem } from "@/hooks/useOperatingSystem";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer, peerMacAddresses } from "@/interfaces/Peer";
+import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import PeerActionCell from "@/modules/peers/PeerActionCell";
 import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerGroupCell from "@/modules/peers/PeerGroupCell";
@@ -62,7 +63,6 @@ import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
 import PeerStatusCell from "@/modules/peers/PeerStatusCell";
 import PeerVersionCell from "@/modules/peers/PeerVersionCell";
-import { removeAllSpaces } from "@utils/helpers";
 
 // Stable key per OS family for the filter column. Mirrors the icon
 // selection in PeerOSCell so the chip label and the displayed OS icon
@@ -340,11 +340,10 @@ export default function PeersTable({
 
   const { isAnyIntegrationEnabled } = useIntegrations();
 
-  const tableGroups =
-    (uniqBy(
-      kindFilteredPeers?.map((p) => p.groups?.map((g) => g)).flatMap((g) => g),
-      "name",
-    ) as Group[]) || ([] as Group[]);
+  const tableGroups = useMemo(
+    () => uniqBy(kindFilteredPeers?.flatMap((peer) => peer.groups ?? []), "name") as Group[],
+    [kindFilteredPeers],
+  );
 
   // Users derived from the current kind-filtered set, so the Users
   // filter offers only owners that actually appear in the table.
@@ -374,9 +373,11 @@ export default function PeersTable({
 
   // Clear any selection carried over from the previous subset so hidden peers
   // aren't acted on by bulk actions when the kind changes.
-  useEffect(() => {
+  const [previousKind, setPreviousKind] = useState(kind);
+  if (previousKind !== kind) {
+    setPreviousKind(kind);
     setSelectedRows({});
-  }, [kind]);
+  }
 
   const [showBrowserPeers, setShowBrowserPeers] = useState(false);
 
@@ -403,11 +404,7 @@ export default function PeersTable({
     return withBrowserPeers(false);
   }, [withBrowserPeers]);
 
-  useEffect(() => {
-    if (showBrowserPeers && browserPeers?.length === 0) {
-      setShowBrowserPeers(false);
-    }
-  }, [showBrowserPeers, browserPeers]);
+  if (showBrowserPeers && browserPeers?.length === 0) setShowBrowserPeers(false);
 
   // Operating system options. Same set as the OS icons rendered in
   // PeerOSCell — we don't expose FreeBSD / Docker as separate filter

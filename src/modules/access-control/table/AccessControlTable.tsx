@@ -41,12 +41,13 @@ import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { removeAllSpaces } from "@utils/helpers";
 import { ClockFadingIcon, ExternalLinkIcon, PlusCircle } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import NoResults from "@/components/ui/NoResults";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useLocale } from "@/i18n/locale";
 import type { Policy } from "@/interfaces/Policy";
 import AccessControlModal, {
   AccessControlUpdateModal,
@@ -58,7 +59,6 @@ import AccessControlDirectionCell from "@/modules/access-control/table/AccessCon
 import AccessControlNameCell from "@/modules/access-control/table/AccessControlNameCell";
 import AccessControlProtoPortsCell from "@/modules/access-control/table/AccessControlProtoPortsCell";
 import AccessControlSourcesCell from "@/modules/access-control/table/AccessControlSourcesCell";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policies?: Policy[];
@@ -289,11 +289,9 @@ export default function AccessControlTable({
     [withTemporaryPolicies],
   );
 
-  useEffect(() => {
-    if (showTemporaryPolicies && tempPolicies?.length === 0) {
-      setShowTemporaryPolicies(false);
-    }
-  }, [showTemporaryPolicies, tempPolicies]);
+  if (showTemporaryPolicies && tempPolicies?.length === 0) {
+    setShowTemporaryPolicies(false);
+  }
 
   // Single-radio status filter mirroring the previous All / Active /
   // Inactive ButtonGroup. Routed through the consolidated Filters UI.

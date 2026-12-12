@@ -19,6 +19,7 @@ import { useTenantSubscription } from "@/cloud/msp/hooks/useTenantSubscription";
 import { TenantListItem } from "@/cloud/msp/interfaces/Tenant";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { useBilling } from "@/contexts/BillingProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 
 export const MSPTenantsSwitcher = () => {
   const { isTrial, isFreePlan } = useBilling();
@@ -232,19 +233,19 @@ const TenantItem = ({
     onSelect?.(tenant);
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = useEventCallback((e: KeyboardEvent) => {
     if (selected && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       handleSelect();
     }
-  };
+  });
 
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selected]);
+  }, [handleKeyDown]);
 
   const showTrialExpiredInfo =
     isTrialExpired && !isSubscriptionLoading && allowFetchSubscription;

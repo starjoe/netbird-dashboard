@@ -101,14 +101,9 @@ export default function ServerPaginationProvider({
     isValidating,
   } = useFetchApi<Pagination<unknown>>(apiUrl, false, true, enabled);
 
-  const hasLoadedOnce = useRef(false);
-  const previousResponse = useRef<Pagination<unknown> | undefined>(undefined);
-  if (response?.data) {
-    hasLoadedOnce.current = true;
-    previousResponse.current = response;
-  }
-
-  const activeResponse = response ?? previousResponse.current;
+  const [previousResponse, setPreviousResponse] = useState(response);
+  if (response?.data && previousResponse !== response) setPreviousResponse(response);
+  const activeResponse = response ?? previousResponse;
   const totalPages = activeResponse?.total_pages ?? 0;
   const hasNextPage = page < totalPages;
 
@@ -182,7 +177,7 @@ export default function ServerPaginationProvider({
   const value = useMemo<ServerPaginationContextValue>(
     () => ({
       data: activeResponse?.data,
-      isLoading: isLoading && !hasLoadedOnce.current,
+      isLoading: isLoading && !activeResponse?.data,
       isFetching: isValidating,
       mutate,
       setFilter,

@@ -2,8 +2,8 @@ import SidebarItem from "@components/SidebarItem";
 import * as React from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { NETWORKS_ACTIVE_ROUTES } from "@/modules/navigation/sections";
 import { useLocale } from "@/i18n/locale";
+import { NETWORKS_ACTIVE_ROUTES } from "@/modules/navigation/sections";
 
 export const NetworkNavigation = () => {
   const { t } = useLocale();

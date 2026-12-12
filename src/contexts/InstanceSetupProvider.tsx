@@ -1,10 +1,10 @@
 "use client";
 
+import { isNetBirdCloud } from "@utils/netbird";
 import { usePathname, useRouter } from "next/navigation";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import FullScreenLoading from "@/components/ui/FullScreenLoading";
 import { fetchInstanceStatus } from "@/utils/unauthenticatedApi";
-import { isNetBirdCloud } from "@utils/netbird";
 
 interface InstanceSetupContextType {
   setupRequired: boolean;
@@ -31,7 +31,7 @@ export default function InstanceSetupProvider({
   children: React.ReactNode;
 }) {
   const [setupRequired, setSetupRequired] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [checking, setLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -43,13 +43,12 @@ export default function InstanceSetupProvider({
   const isCloud = isNetBirdCloud();
   const isSetupPage = pathname === "/setup";
 
+  const loading = checking && !isCloud && !shouldBypass;
+
   // Check instance status on mount
   useEffect(() => {
     // Skip check for cloud deployments or bypass routes
-    if (isCloud || shouldBypass) {
-      setLoading(false);
-      return;
-    }
+    if (isCloud || shouldBypass) return;
 
     // Check if instance setup is required
     fetchInstanceStatus()

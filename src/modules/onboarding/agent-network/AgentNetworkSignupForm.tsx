@@ -8,6 +8,7 @@ import { Label } from "@components/Label";
 import { SegmentedTabs } from "@components/SegmentedTabs";
 import { SelectDropdown } from "@components/select/SelectDropdown";
 import { cn } from "@utils/helpers";
+import { shuffle } from "lodash";
 import {
   BotIcon,
   BriefcaseIcon,
@@ -48,8 +49,8 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
   const { loggedInUser } = useLoggedInUser();
   const name = user?.given_name || user?.name || user?.preferred_username;
   const welcomeMessage = name
-    ? `Welcome to NetBird, ${name}!`
-    : "Welcome to NetBird!";
+    ? `Welcome to NetStar, ${name}!`
+    : "Welcome to NetStar!";
 
   // The email is already known from the authenticated user, so it's submitted
   // with the form silently — no field to fill or correct.
@@ -97,10 +98,7 @@ export const AgentNetworkSignupForm = ({ onSubmit }: Props) => {
     [useCases, selected, other, otherUseCase],
   );
 
-  const randomizedOptions = useMemo(
-    () => referralSourceOptions.sort(() => Math.random() - 0.5),
-    [],
-  );
+  const [randomizedOptions] = useState(() => shuffle(referralSourceOptions));
 
   // Block submission until identity has resolved — otherwise submitForm would
   // hand the parent an empty payload and clear the pending signup state.

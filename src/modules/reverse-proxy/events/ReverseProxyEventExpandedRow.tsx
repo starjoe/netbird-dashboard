@@ -2,8 +2,8 @@
 
 import Code from "@components/Code";
 import * as React from "react";
-import { ReverseProxyEvent } from "@/interfaces/ReverseProxy";
 import { useLocale } from "@/i18n/locale";
+import { ReverseProxyEvent } from "@/interfaces/ReverseProxy";
 
 type Props = {
   event: ReverseProxyEvent;

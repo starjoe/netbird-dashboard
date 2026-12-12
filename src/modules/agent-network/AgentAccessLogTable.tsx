@@ -1,6 +1,7 @@
 "use client";
 
 import Badge from "@components/Badge";
+import ButtonGroup from "@components/ButtonGroup";
 import { DatePickerWithRange } from "@components/DatePickerWithRange";
 import FullTooltip from "@components/FullTooltip";
 import InlineLink from "@components/InlineLink";
@@ -17,14 +18,14 @@ import {
   GroupsPicker,
 } from "@components/table/filters/GroupsPicker";
 import {
+  formatTextChip,
+  TextInputPicker,
+} from "@components/table/filters/TextInputPicker";
+import {
   formatUsersChip,
   UserOption,
   UsersPicker,
 } from "@components/table/filters/UsersPicker";
-import {
-  formatTextChip,
-  TextInputPicker,
-} from "@components/table/filters/TextInputPicker";
 import {
   TableFilterChips,
   TableFilterDef,
@@ -32,10 +33,9 @@ import {
 } from "@components/table/TableFilters";
 import GetStartedTest from "@components/ui/GetStartedTest";
 import MultipleGroups from "@components/ui/MultipleGroups";
-import ButtonGroup from "@components/ButtonGroup";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { getAvatarStyle } from "@utils/avatar";
 import { cn, formatDuration } from "@utils/helpers";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import {
   ArrowDownIcon,
@@ -54,6 +54,14 @@ import { usePeers } from "@/contexts/PeersProvider";
 import { useServerPagination } from "@/contexts/ServerPaginationProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import { Group } from "@/interfaces/Group";
+import { formatDateChip } from "@/modules/agent-network/AccessLogFilters";
+import {
+  accessLogFromAgentAPI,
+  accessLogSessionFromAgentAPI,
+  APIAgentNetworkAccessLog,
+  APIAgentNetworkAccessLogSession,
+} from "@/modules/agent-network/agentAccessLogApi";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import {
   AIAccessLogEntry,
   AIAccessLogSession,
@@ -64,14 +72,6 @@ import {
   resolveBlockedBy,
   sessionReasonEntry,
 } from "@/modules/agent-network/data/mockData";
-import { formatDateChip } from "@/modules/agent-network/AccessLogFilters";
-import {
-  accessLogFromAgentAPI,
-  accessLogSessionFromAgentAPI,
-  APIAgentNetworkAccessLog,
-  APIAgentNetworkAccessLogSession,
-} from "@/modules/agent-network/agentAccessLogApi";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 
 // Self-scoped callers keep the non-identity filters: the server pins
 // user/group to the caller regardless, while the provider and model
@@ -82,15 +82,15 @@ const SELF_SCOPED_LOG_FILTER_IDS = new Set([
   "provider",
   "model",
 ]);
-import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
-import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
-import AgentAccessLogExpandedRow, {
-  BlockedByLink,
-} from "@/modules/agent-network/AgentAccessLogExpandedRow";
-import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import { generateColorFromUser } from "@utils/helpers";
 import { useLocale } from "@/i18n/locale";
+import AgentAccessLogExpandedRow, {
+  BlockedByLink,
+} from "@/modules/agent-network/AgentAccessLogExpandedRow";
+import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
+import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
+import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 
 type Props = {
   headingTarget?: HTMLHeadingElement | null;

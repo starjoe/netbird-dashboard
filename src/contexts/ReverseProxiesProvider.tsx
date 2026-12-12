@@ -179,7 +179,7 @@ export default function ReverseProxiesProvider({
   const [modalInitialResource, setModalInitialResource] = useState<
     NetworkResource | undefined
   >();
-  const onSuccessRef = React.useRef<(() => void) | undefined>(undefined);
+  const [onSuccess, setOnSuccess] = useState<() => void>();
   const openModal = useCallback(
     (options?: OpenModalOptions) => {
       setCurrentProxy(options?.proxy);
@@ -187,7 +187,7 @@ export default function ReverseProxiesProvider({
       setModalInitialPeer(options?.initialPeer ?? initialPeer);
       setModalInitialNetwork(options?.initialNetwork ?? initialNetwork);
       setModalInitialResource(options?.initialResource);
-      onSuccessRef.current = options?.onSuccess;
+      setOnSuccess(() => options?.onSuccess);
       setModalOpen(true);
     },
     [initialPeer, initialNetwork],
@@ -200,7 +200,7 @@ export default function ReverseProxiesProvider({
     setModalInitialPeer(undefined);
     setModalInitialNetwork(undefined);
     setModalInitialResource(undefined);
-    onSuccessRef.current = undefined;
+    setOnSuccess(undefined);
   }, []);
 
   const openTargetModal = useCallback((options: OpenTargetModalOptions) => {
@@ -539,7 +539,7 @@ export default function ReverseProxiesProvider({
           initialNetwork={modalInitialNetwork}
           initialResource={modalInitialResource}
           initialSubdomain={modalInitialResource?.name}
-          onSuccess={onSuccessRef.current}
+          onSuccess={onSuccess}
         />
       )}
       {targetModalOpen && targetModalProxy && (

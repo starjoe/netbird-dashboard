@@ -1,3 +1,4 @@
+import { Callout } from "@components/Callout";
 import InlineLink from "@components/InlineLink";
 import Paragraph from "@components/Paragraph";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
@@ -5,6 +6,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { isNetBirdCloud } from "@utils/netbird";
 import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
+import { useLocale } from "@/i18n/locale";
 import { useAccount } from "@/modules/account/useAccount";
 import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
@@ -15,8 +17,6 @@ import { GoogleWorkspace } from "@/modules/integrations/idp-sync/google-workspac
 import { Jumpcloud } from "@/modules/integrations/idp-sync/jumpcloud/Jumpcloud";
 import { Okta } from "@/modules/integrations/idp-sync/okta-scim/Okta";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
-import { Callout } from "@components/Callout";
-import { useLocale } from "@/i18n/locale";
 
 export default function IdentityProviderTab() {
   const { t } = useLocale();
@@ -31,7 +31,7 @@ export default function IdentityProviderTab() {
         <h1>{t("Identity Provider Sync")}</h1>
         <Paragraph>
           {t(
-            "Configure your preferred Identity Provider (IdP) to synchronize your users and groups to NetBird.",
+            "Configure your preferred Identity Provider (IdP) to synchronize your users and groups to NetStar.",
           )}
         </Paragraph>
         <Paragraph>

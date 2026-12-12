@@ -3,8 +3,8 @@ import FullTooltip from "@components/FullTooltip";
 import { ScrollArea } from "@components/ScrollArea";
 import { NetworkIcon } from "lucide-react";
 import * as React from "react";
-import { PeerNetworkRangeCheck } from "@/interfaces/PostureCheck";
 import { useLocale } from "@/i18n/locale";
+import { PeerNetworkRangeCheck } from "@/interfaces/PostureCheck";
 
 type Props = {
   check?: PeerNetworkRangeCheck;

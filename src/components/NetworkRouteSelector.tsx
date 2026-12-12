@@ -6,10 +6,10 @@ import { IconArrowBack } from "@tabler/icons-react";
 import useFetchApi from "@utils/api";
 import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandInput, CommandList } from "cmdk";
-import { sortBy, trim, unionBy } from "lodash";
+import { sortBy, trim } from "lodash";
 import { ChevronsUpDown, SearchIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { useElementSize } from "@/hooks/useElementSize";
 import { GroupedRoute, Route } from "@/interfaces/Route";
@@ -29,26 +29,14 @@ export function NetworkRouteSelector({
   const { data: routes } = useFetchApi<Route[]>("/routes");
   const groupedRoutes = useGroupedRoutes({ routes });
 
-  const [dropdownOptions, setDropdownOptions] = useState<GroupedRoute[]>([]);
   const searchRef = React.useRef<HTMLInputElement>(null);
   const [inputRef, { width }] = useElementSize<HTMLButtonElement>();
   const [search, setSearch] = useState("");
 
-  // Update dropdown options when peers change
-  useEffect(() => {
-    if (!groupedRoutes) return;
-
-    // Sort
-    let options = sortBy([...groupedRoutes], "network_id") as GroupedRoute[];
-
-    // Filter out networks that are groups
-    options = options.filter((peer) => {
-      return !peer.is_using_route_groups;
-    });
-
-    setDropdownOptions(unionBy(options, dropdownOptions, "name"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupedRoutes]);
+  const dropdownOptions = useMemo(
+    () => sortBy(groupedRoutes ?? [], "network_id").filter((route) => !route.is_using_route_groups),
+    [groupedRoutes],
+  );
 
   const togglePeer = (network: GroupedRoute) => {
     const isSelected = value && value.id == network.id;

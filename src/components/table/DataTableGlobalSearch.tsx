@@ -1,10 +1,11 @@
 import { Input } from "@components/Input";
 import Kbd from "@components/Kbd";
-import { useDebounce } from "@hooks/useDebounce";
-import { Search } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
 import { isMac } from "@hooks/useOperatingSystem";
+import { Search } from "lucide-react";
+import React, { useEffect } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
+import { useEventCallback } from "@/hooks/useEventCallback";
+import { useSyncedState } from "@/hooks/useSyncedState";
 
 interface Props extends React.InputHTMLAttributes<HTMLInputElement> {
   setGlobalSearch: (value: string) => void;
@@ -23,20 +24,13 @@ export default function DataTableGlobalSearch({
   ...props
 }: Readonly<Props>) {
   const ref = React.useRef<HTMLInputElement>(null);
-  const [inputValue, setInputValue] = useState(globalSearch || "");
-  const debouncedValue = useDebounce(inputValue, 800);
-
+  const [inputValue, setInputValue] = useSyncedState(globalSearch ?? "");
+  const publishSearch = useEventCallback(setGlobalSearch);
   useEffect(() => {
-    setGlobalSearch(debouncedValue);
-  }, [debouncedValue]);
-
-  useEffect(() => {
-    // Coalesce undefined → "" so a reset also clears the visible input text.
-    const next = globalSearch ?? "";
-    if (next !== inputValue) {
-      setInputValue(next);
-    }
-  }, [globalSearch]);
+    if (inputValue === (globalSearch ?? "")) return;
+    const timer = setTimeout(() => publishSearch(inputValue), 800);
+    return () => clearTimeout(timer);
+  }, [inputValue, globalSearch, publishSearch]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);

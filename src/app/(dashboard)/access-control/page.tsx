@@ -11,9 +11,9 @@ import React, { lazy, Suspense } from "react";
 import GroupsProvider from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import PoliciesProvider from "@/contexts/PoliciesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Policy } from "@/interfaces/Policy";
 import PageContainer from "@/layouts/PageContainer";
-import { useLocale } from "@/i18n/locale";
 
 const AccessControlTable = lazy(
   () => import("@/modules/access-control/table/AccessControlTable"),

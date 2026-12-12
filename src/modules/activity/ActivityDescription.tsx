@@ -191,7 +191,7 @@ export default function ActivityDescription({ event }: Props) {
     );
 
   if (event.activity_code == "user.join")
-    return describe("User {username} joined NetBird", {
+    return describe("User {username} joined NetStar", {
       username: <Value>{m.username}</Value>,
     });
 

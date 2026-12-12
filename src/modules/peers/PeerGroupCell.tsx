@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import GroupsRow from "@/modules/common-table-rows/GroupsRow";
-import { useLocale } from "@/i18n/locale";
 
 export default function PeerGroupCell() {
   const { t } = useLocale();

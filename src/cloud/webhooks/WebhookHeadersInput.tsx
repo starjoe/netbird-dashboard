@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
 import Button from "@components/Button";
 import { Input } from "@components/Input";
 import { uniqueId } from "lodash";
 import { MinusCircleIcon } from "lucide-react";
+import React, { useEffect, useEffectEvent, useState } from "react";
 
 export interface ConfigHeader {
   key: string;
@@ -76,7 +76,7 @@ export function HeadersInput({
 
     let error = "";
     if (newKey === "" && headerValue !== "") {
-      error = "Header key is required when value is provided";
+      error = "Header name is required when a value is provided";
     }
 
     onChange({ ...value, key: newKey, error });
@@ -96,17 +96,14 @@ export function HeadersInput({
     onError?.(!!error);
   };
 
+  const reportError = useEffectEvent((error: boolean) => onError?.(error));
+  const updateError = useEffectEvent((error: string) => onChange({ ...value, error }));
   useEffect(() => {
-    let error = "";
-    if (key === "" && headerValue !== "") {
-      error = "Header name is required when a value is provided";
-      onError?.(true);
-    } else {
-      onError?.(false);
-    }
-    if (value.error !== error) onChange({ ...value, error });
-    return () => onError?.(false);
-  }, []);
+    const error = key === "" && headerValue !== "" ? "Header name is required when a value is provided" : "";
+    reportError(!!error);
+    if (value.error !== error) updateError(error);
+    return () => reportError(false);
+  }, [key, headerValue, value.error]);
 
   return (
     <div className={"flex flex-col w-full gap-1"}>

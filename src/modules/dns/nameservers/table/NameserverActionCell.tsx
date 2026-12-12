@@ -14,8 +14,8 @@ import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { NameserverGroup } from "@/interfaces/Nameserver";
 import { useLocale } from "@/i18n/locale";
+import { NameserverGroup } from "@/interfaces/Nameserver";
 
 type Props = {
   ns: NameserverGroup;

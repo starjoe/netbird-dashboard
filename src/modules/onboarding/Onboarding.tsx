@@ -18,6 +18,7 @@ import {
   useMatomoStep,
 } from "@/cloud/analytics/MatomoProvider";
 import { HubspotFormField } from "@/contexts/AnalyticsProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource, NetworkRouter } from "@/interfaces/Network";
 import type { Peer } from "@/interfaces/Peer";
@@ -116,6 +117,8 @@ export const Onboarding = ({
 
   const resourceRequest = useApiCall<NetworkResource>("/networks", true);
   const routerRequest = useApiCall<NetworkRouter>("/networks", true);
+  const getRouter = useEventCallback(routerRequest.get);
+  const getResource = useEventCallback(resourceRequest.get);
   const policyRequest = useApiCall<Policy>("/policies", true);
   const { mutate } = useSWRConfig();
 
@@ -248,8 +251,7 @@ export const Onboarding = ({
     if (firstNetwork && intent === Intent.NETWORKS && !firstRoutingPeer) {
       const firstRouterId = firstNetwork?.routers?.[0];
       if (firstRouterId) {
-        routerRequest
-          .get(`/${firstNetwork?.id}/routers/${firstRouterId}`)
+        getRouter(`/${firstNetwork?.id}/routers/${firstRouterId}`)
           .then((r) => {
             const routingPeer =
               peers?.find((p) => p.id === r.peer) ?? undefined;
@@ -258,20 +260,19 @@ export const Onboarding = ({
           });
       }
     }
-  }, [intent, firstNetwork, peers]);
+  }, [intent, firstNetwork, peers, firstRoutingPeer, getRouter]);
 
   useEffect(() => {
     if (firstNetwork && intent === Intent.NETWORKS) {
       const firstResourceId = firstNetwork?.resources?.[0];
       if (firstResourceId) {
-        resourceRequest
-          .get(`/${firstNetwork?.id}/resources/${firstResourceId}`)
+        getResource(`/${firstNetwork?.id}/resources/${firstResourceId}`)
           .then((r) => {
             setResource(r);
           });
       }
     }
-  }, [intent, firstNetwork]);
+  }, [intent, firstNetwork, getResource]);
 
   /**
    * Polling every 5s if we are still waiting for devices to connect, in case browser focus does not trigger a refresh
@@ -612,7 +613,7 @@ export const Onboarding = ({
                     "text-sm text-nb-gray-400 font-light pb-10 text-center px-4"
                   }
                 >
-                  Already know how NetBird works?
+                  Already familiar with NetStar?
                   <InlineLink
                     href={"#"}
                     className={"!text-nb-gray-200 ml-1"}

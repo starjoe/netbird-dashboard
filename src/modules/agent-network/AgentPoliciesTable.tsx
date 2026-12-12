@@ -51,6 +51,7 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { duplicateAgentPolicy } from "@/modules/agent-network/agentPolicyDuplicate";
 import AgentPolicyModal from "@/modules/agent-network/AgentPolicyModal";
@@ -65,7 +66,6 @@ import {
 } from "@/modules/agent-network/data/mockData";
 import ActiveInactiveRow from "@/modules/common-table-rows/ActiveInactiveRow";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
-import { useLocale } from "@/i18n/locale";
 
 function NameCell({ policy }: { policy: AgentPolicy }) {
   return (

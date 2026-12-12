@@ -4,10 +4,11 @@ import loadConfig from "@utils/config";
 import dayjs from "dayjs";
 import Cookies from "js-cookie";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { HubspotFormField, useAnalytics } from "@/contexts/AnalyticsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useHydrated } from "@/hooks/useHydrated";
 import { useAccount } from "@/modules/account/useAccount";
 
 const config = loadConfig();
@@ -40,8 +41,8 @@ export const Hubspot = () => {
   const { oidcUser } = useOidcUser();
   const account = useAccount();
   const params = useSearchParams();
-  const [mounted, setMounted] = useState(false);
-  const [deviceType, setDeviceType] = useState("unknown");
+  const mounted = useHydrated();
+  const deviceType = mounted ? detectDeviceType() : "unknown";
   const utmSource = params?.get("utm_source") ?? "";
   const utmMedium = params?.get("utm_medium") ?? "";
   const utmContent = params?.get("utm_content") ?? "";
@@ -54,11 +55,6 @@ export const Hubspot = () => {
     "netbird-signup-form",
     false,
   );
-
-  useEffect(() => {
-    setMounted(true);
-    setDeviceType(detectDeviceType());
-  }, []);
 
   const isNewAccount = useMemo(() => {
     try {
@@ -156,18 +152,20 @@ export const HubspotForm = ({
 }: FormProps) => {
   const { trackGTMCustomEvent, trackEvent } = useAnalytics();
 
+  const submit = useEffectEvent(async () => {
+    try {
+      trackGTMCustomEvent("Lead");
+      trackGTMCustomEvent("New Sign-up");
+      trackEvent("New Sign-up", "New Sign-up", "New Sign-up");
+      await submitHubspotForm({ id, fields, hubspotQueryId, gaId });
+    } finally {
+      onSuccess?.();
+    }
+  });
   useEffect(() => {
-    const submit = async () => {
-      try {
-        trackGTMCustomEvent("Lead");
-        trackGTMCustomEvent("New Sign-up");
-        trackEvent("New Sign-up", "New Sign-up", "New Sign-up");
-        return await submitHubspotForm({ id, fields, hubspotQueryId, gaId });
-      } catch (error) {}
-    };
-
-    // Wait before submitting the form (getting hubspot id from cookie takes some time while hubspot is initializing)
-    setTimeout(() => submit().then(() => onSuccess?.()), 3500);
+    // Wait for the cookie identifier, and cancel if the form unmounts.
+    const timer = setTimeout(() => { void submit().catch(() => {}); }, 3500);
+    return () => clearTimeout(timer);
   }, []);
 
   return null;

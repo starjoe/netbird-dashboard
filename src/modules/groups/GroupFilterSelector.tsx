@@ -17,8 +17,8 @@ import {
 import * as React from "react";
 import { useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
-import { Group } from "@/interfaces/Group";
 import { useLocale } from "@/i18n/locale";
+import { Group } from "@/interfaces/Group";
 
 interface MultiSelectProps {
   values: string[];

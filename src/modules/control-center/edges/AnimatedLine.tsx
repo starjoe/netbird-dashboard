@@ -1,8 +1,8 @@
 import { Edge, getSimpleBezierPath, Position } from "@xyflow/react";
 import React from "react";
 import { useTheme } from "@/contexts/ThemeProvider";
-import { useEdgeNodeRect } from "@/modules/control-center/utils/edge-helper";
 import { canvasBackground } from "@/modules/control-center/utils/canvas-theme";
+import { useEdgeNodeRect } from "@/modules/control-center/utils/edge-helper";
 
 type AnimatedLineProps = Edge<
   {

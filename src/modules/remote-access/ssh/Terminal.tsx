@@ -2,8 +2,8 @@
 
 import "@xterm/xterm/css/xterm.css";
 import { cn } from "@utils/helpers";
-import { useTheme } from "@/contexts/ThemeProvider";
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useTheme } from "@/contexts/ThemeProvider";
 
 const DARK_TERMINAL_THEME = {
   background: "#181a1d",
@@ -124,12 +124,9 @@ export const Terminal = ({
     if (!session || handlersSetRef.current || initializingRef.current) return;
 
     initializingRef.current = true;
-    let terminal: TerminalWithCore | undefined;
-    try {
-      terminal = await initializeTerminal();
-    } finally {
+    const terminal = await initializeTerminal().finally(() => {
       initializingRef.current = false;
-    }
+    });
     if (!terminal) return;
 
     handlersSetRef.current = true;
@@ -142,14 +139,14 @@ export const Terminal = ({
     });
 
     // Setup SSH event handlers
-    session.ondata = (data: Uint8Array) => {
+    const onData = (data: Uint8Array) => {
       if (!terminal._core?._isDisposed) {
         terminal.write(new Uint8Array(data));
       }
     };
 
     const originalOnClose = session.onclose;
-    session.onclose = () => {
+    const handleClose = () => {
       if (!terminal._core?._isDisposed) {
         terminal.writeln("\r\n*** Connection closed ***");
       }
@@ -157,6 +154,7 @@ export const Terminal = ({
       originalOnClose?.();
       onClose?.();
     };
+    Object.assign(session, { ondata: onData, onclose: handleClose });
 
     // Final setup with proper sizing
     setTimeout(() => {
@@ -189,7 +187,7 @@ export const Terminal = ({
     terminalThemeRef.current = terminalTheme;
     const terminal = terminalInstanceRef.current?.terminal;
     if (terminal && !terminal._core?._isDisposed) {
-      terminal.options.theme = terminalTheme;
+      Object.assign(terminal.options, { theme: terminalTheme });
     }
   }, [terminalTheme]);
 

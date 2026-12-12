@@ -1,9 +1,9 @@
 import Badge from "@components/Badge";
 import FullTooltip from "@components/FullTooltip";
-import { Lock, ShieldAlert, SlidersHorizontal, Globe } from "lucide-react";
+import { Globe,Lock, ShieldAlert, SlidersHorizontal } from "lucide-react";
+import { useLocale } from "@/i18n/locale";
 import { ReverseProxyCluster } from "@/interfaces/ReverseProxy";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   cluster: ReverseProxyCluster;

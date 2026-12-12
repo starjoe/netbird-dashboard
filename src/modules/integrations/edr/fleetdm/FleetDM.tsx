@@ -5,22 +5,23 @@ import { useApiCall } from "@utils/api";
 import dayjs from "dayjs";
 import { isEmpty } from "lodash";
 import { HistoryIcon, Settings } from "lucide-react";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/fleetdm.png";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useSyncedState } from "@/hooks/useSyncedState";
 import { Account } from "@/interfaces/Account";
 import {
   FleetDMIntegration,
   FleetDMMatchAttributes,
 } from "@/interfaces/EDR";
+import { Group } from "@/interfaces/Group";
 import FleetDMConfiguration from "@/modules/integrations/edr/fleetdm/FleetDMConfiguration";
 import FleetDMSetup from "@/modules/integrations/edr/fleetdm/FleetDMSetup";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { Group } from "@/interfaces/Group";
 
 type Props = {
   account: Account;
@@ -41,11 +42,7 @@ export const FleetDM = ({ account }: Props) => {
     "/integrations/edr/fleetdm",
   );
 
-  const [enabled, setEnabled] = useState(!!integration?.enabled);
-
-  useEffect(() => {
-    setEnabled(!!integration?.enabled);
-  }, [integration]);
+  const [enabled, setEnabled] = useSyncedState(!!integration?.enabled);
 
   const toggleSwitch = async () => {
     if (!integration?.api_url) return setSetupModal(true);

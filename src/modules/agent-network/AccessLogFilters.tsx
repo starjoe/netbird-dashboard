@@ -4,6 +4,7 @@ import {
   DatePickerWithRange,
   dateRangePresetLabel,
 } from "@components/DatePickerWithRange";
+import DataTableResetFilterButton from "@components/table/DataTableResetFilterButton";
 import {
   CheckboxListPicker,
   formatCheckboxChip,
@@ -17,7 +18,6 @@ import {
   UserOption,
   UsersPicker,
 } from "@components/table/filters/UsersPicker";
-import DataTableResetFilterButton from "@components/table/DataTableResetFilterButton";
 import {
   TableFilterChips,
   TableFilterDef,
@@ -30,8 +30,8 @@ import { useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { useLocale } from "@/i18n/locale";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 
 type FilterRow = Record<string, unknown>;
 

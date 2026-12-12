@@ -45,10 +45,11 @@ import {
   Text,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import React, { useMemo, useReducer, useRef, useState } from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useRoutes } from "@/contexts/RoutesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
@@ -57,7 +58,6 @@ import { Route } from "@/interfaces/Route";
 import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { RoutingPeerMasqueradeSwitch } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;
@@ -217,11 +217,6 @@ export function RouteModalContent({
     return !isEmptyDomain && isAtLeastOneDomain && !domainError;
   }, [domainRoutes, routeType, networkRange, domainError]);
 
-  // Enable Masquerade if domain route type is selected
-  useEffect(() => {
-    if (routeType === "domains") setMasquerade(true);
-  }, [routeType]);
-
   /**
    * Distribution Groups
    */
@@ -253,9 +248,7 @@ export function RouteModalContent({
     return getOperatingSystem(routingPeer.os) != OperatingSystem.LINUX;
   }, [routingPeer]);
 
-  useEffect(() => {
-    if (isNonLinuxRoutingPeer) setMasquerade(true);
-  }, [isNonLinuxRoutingPeer]);
+  if (!masquerade && (routeType === "domains" || isNonLinuxRoutingPeer)) setMasquerade(true);
 
   /**
    * Create Route

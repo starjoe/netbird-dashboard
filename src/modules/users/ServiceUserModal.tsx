@@ -19,9 +19,9 @@ import { useApiCall } from "@utils/api";
 import { ExternalLinkIcon, PlusCircle, User2 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
+import { useLocale } from "@/i18n/locale";
 import { Role, User } from "@/interfaces/User";
 import { UserRoleSelector } from "@/modules/users/UserRoleSelector";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;

@@ -12,11 +12,11 @@ import React, { lazy, Suspense } from "react";
 import { AccountMfaCard } from "@/cloud/mfa/AccountMFACard";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { User } from "@/interfaces/User";
 import PageContainer from "@/layouts/PageContainer";
 import { IdentityProviderCard } from "@/modules/integrations/idp-sync/IdentityProviderCard";
 import UsersTabs from "@/modules/users/UsersTabs";
-import { useLocale } from "@/i18n/locale";
 
 const UsersTable = lazy(() => import("@/modules/users/UsersTable"));
 

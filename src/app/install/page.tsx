@@ -3,23 +3,17 @@
 import { Modal } from "@components/modal/Modal";
 import { AnnouncementBanner } from "@components/ui/AnnouncementBanner";
 import { useIsMd } from "@utils/responsive";
-import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import AnnouncementProvider, {
   useAnnouncement,
 } from "@/contexts/AnnouncementProvider";
+import { useHydrated } from "@/hooks/useHydrated";
 import SetupModal from "@/modules/setup-netbird-modal/SetupModal";
 
 function InstallContent() {
-  const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const { bannerHeight } = useAnnouncement();
   const isMd = useIsMd();
-
-  useEffect(() => {
-    setOpen(true);
-    setMounted(true);
-  }, []);
 
   return (
     <>
@@ -34,7 +28,7 @@ function InstallContent() {
           </div>,
           document.body,
         )}
-      <Modal onOpenChange={() => null} open={open}>
+      <Modal onOpenChange={() => null} open={mounted}>
         <SetupModal
           showClose={false}
           style={{ marginTop: isMd ? 0 : bannerHeight + 13 }}

@@ -1,8 +1,8 @@
 import * as React from "react";
 import integrationImage from "@/assets/integrations/entra-id.png";
+import { useLocale } from "@/i18n/locale";
 import { IdentityProvider } from "@/interfaces/IdentityProvider";
 import { GenericSCIM } from "@/modules/integrations/idp-sync/generic-scim/GenericSCIM";
-import { useLocale } from "@/i18n/locale";
 
 export const EntraSCIM = () => {
   const { t } = useLocale();

@@ -27,6 +27,7 @@ import React, { useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/jumpcloud.png";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useLocale } from "@/i18n/locale";
 import {
   IdentityProvider,
   ScimIntegration,
@@ -36,7 +37,6 @@ import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefix
 import { GroupPrefixInput } from "@/modules/integrations/idp-sync/GroupPrefixInput";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;

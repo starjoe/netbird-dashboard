@@ -7,10 +7,10 @@ import React, { useState } from "react";
 import CloudflareLogo from "@/assets/nameservers/cloudflare.svg";
 import GoogleLogo from "@/assets/nameservers/google.svg";
 import Quad9Logo from "@/assets/nameservers/quad9.svg";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { NameserverGroup, NameserverPresets } from "@/interfaces/Nameserver";
 import NameserverModal from "@/modules/dns/nameservers/NameserverModal";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;

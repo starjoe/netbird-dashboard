@@ -4,8 +4,8 @@ import Badge from "@components/Badge";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import { Globe, Server } from "lucide-react";
 import React from "react";
-import { ReverseProxyDomain } from "@/interfaces/ReverseProxy";
 import { useLocale } from "@/i18n/locale";
+import { ReverseProxyDomain } from "@/interfaces/ReverseProxy";
 
 type Props = {
   domain: ReverseProxyDomain;

@@ -7,10 +7,10 @@ import { ModalClose, ModalContent, ModalFooter } from "@components/modal/Modal";
 import ModalHeader from "@components/modal/ModalHeader";
 import { trim } from "lodash";
 import { Globe } from "lucide-react";
-import { useMemo, useState } from "react";
 import { toASCII } from "punycode";
-import { Peer } from "@/interfaces/Peer";
+import { useMemo, useState } from "react";
 import { useLocale } from "@/i18n/locale";
+import { Peer } from "@/interfaces/Peer";
 
 interface Props {
   onSuccess: (name: string) => void;

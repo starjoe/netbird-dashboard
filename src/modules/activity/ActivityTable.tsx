@@ -27,8 +27,8 @@ import { DateRange } from "react-day-picker";
 import { useSWRConfig } from "swr";
 import PeerIcon from "@/assets/icons/PeerIcon";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { ActivityEvent } from "@/interfaces/ActivityEvent";
 import { useLocale } from "@/i18n/locale";
+import { ActivityEvent } from "@/interfaces/ActivityEvent";
 import { ActivityEntryRow } from "@/modules/activity/ActivityEntryRow";
 import {
   ActivityTypePicker,
@@ -247,7 +247,7 @@ export default function ActivityTable({
               size={"large"}
             />
           }
-          title={t("Get Started with NetBird")}
+          title={t("Get Started with NetStar")}
           description={
             t("It looks like you don't have any connected machines.") +
             "\n" +

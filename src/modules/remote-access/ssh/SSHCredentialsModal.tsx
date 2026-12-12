@@ -25,8 +25,8 @@ import { useMemo, useState } from "react";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
 import {
-  IPVersionSelect,
   type IPVersion,
+  IPVersionSelect,
 } from "@/modules/remote-access/IPVersionSelect";
 import { SSH_DOCS_LINK } from "@/modules/remote-access/ssh/useSSH";
 

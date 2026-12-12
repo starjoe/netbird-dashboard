@@ -20,8 +20,8 @@ import { useApiCall } from "@utils/api";
 import { ExternalLinkIcon, PlusCircle } from "lucide-react";
 import React, { useState } from "react";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
-import { Network } from "@/interfaces/Network";
 import { useLocale } from "@/i18n/locale";
+import { Network } from "@/interfaces/Network";
 
 type Props = {
   open: boolean;

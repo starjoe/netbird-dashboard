@@ -1,18 +1,18 @@
 "use client";
 
 import Badge from "@components/Badge";
+import FullTooltip from "@components/FullTooltip";
+import InlineLink from "@components/InlineLink";
 import { cn } from "@utils/helpers";
 import { AlertTriangle, Globe, Server } from "lucide-react";
 import React from "react";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
+import { useLocale } from "@/i18n/locale";
 import {
   ReverseProxy,
   ReverseProxyDomainType,
 } from "@/interfaces/ReverseProxy";
-import FullTooltip from "@components/FullTooltip";
 import { isNetBirdCloud } from "@/utils/netbird";
-import InlineLink from "@components/InlineLink";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   reverseProxy: ReverseProxy;

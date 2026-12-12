@@ -10,6 +10,8 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useEventCallback } from "@/hooks/useEventCallback";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import {
   DraftChange,
@@ -88,17 +90,20 @@ export function DraftHistoryProvider({
   // The last committed snapshot: what undo returns to.
   const committed = useRef<Snapshot | null>(null);
   const committedSig = useRef<string | null>(null);
-  // Bumped whenever the stacks change so canUndo/canRedo re-render.
-  const [, setVersion] = useState(0);
+  const [controls, setControls] = useState({ canUndo: false, canRedo: false });
+  const updateControls = useCallback(() => {
+    setControls({ canUndo: undoStack.current.length > 0, canRedo: redoStack.current.length > 0 });
+  }, []);
+  if (!isDraft && (controls.canUndo || controls.canRedo)) {
+    setControls({ canUndo: false, canRedo: false });
+  }
 
-  // Mirrored each render so undo/redo can flush a pending capture.
   const latest = useRef<Snapshot>({ nodes, edges, changes });
-  latest.current = { nodes, edges, changes };
+  useIsomorphicLayoutEffect(() => { latest.current = { nodes, edges, changes }; });
 
   const pendingCapture = useRef<number | null>(null);
 
-  const captureNow = useRef(() => {});
-  captureNow.current = () => {
+  const captureNow = useEventCallback(() => {
     // Cancel first, or an expired timer fires after undo() rewound the stacks.
     if (pendingCapture.current !== null) {
       window.clearTimeout(pendingCapture.current);
@@ -118,14 +123,13 @@ export function DraftHistoryProvider({
     if (undoStack.current.length > HISTORY_LIMIT) undoStack.current.shift();
     redoStack.current = [];
     committed.current = snap;
-  };
+  });
 
-  const applyRef = useRef<(snap: Snapshot) => void>(() => {});
-  applyRef.current = (snap: Snapshot) => {
+  const apply = useEventCallback((snap: Snapshot) => {
     setNodes(snap.nodes);
     setEdges(snap.edges);
     replaceChanges(snap.changes);
-  };
+  });
 
   // Applying a snapshot sets `committed` synchronously, so undo/redo records
   // no history entry of its own.
@@ -135,7 +139,7 @@ export function DraftHistoryProvider({
       redoStack.current = [];
       committed.current = null;
       committedSig.current = null;
-      setVersion((v) => v + 1);
+
       return;
     }
     // Never capture mid-drag: the signature stringifies the whole canvas.
@@ -182,42 +186,42 @@ export function DraftHistoryProvider({
       if (undoStack.current.length > HISTORY_LIMIT) undoStack.current.shift();
       redoStack.current = [];
       committed.current = snap;
-      setVersion((v) => v + 1);
+      updateControls();
     }, CAPTURE_DEBOUNCE_MS);
     pendingCapture.current = timer;
     return () => {
       window.clearTimeout(timer);
       if (pendingCapture.current === timer) pendingCapture.current = null;
     };
-  }, [isDraft, nodes, edges, changes]);
+  }, [isDraft, nodes, edges, changes, updateControls]);
 
   const undo = useCallback(() => {
     // Inert during a deploy: replaceChanges would rewrite the changeset under
     // the running loop, and a retry would re-send the undone payloads.
     if (deployInFlight.current) return;
     // Flush any pending edit so we step back exactly one state.
-    captureNow.current();
+    captureNow();
     const prev = undoStack.current.pop();
     if (!prev || !committed.current) return;
     redoStack.current.push(committed.current);
     committed.current = prev;
     committedSig.current = null;
-    applyRef.current(prev);
-    setVersion((v) => v + 1);
-  }, []);
+    apply(prev);
+    updateControls();
+  }, [apply, captureNow, updateControls]);
 
   const redo = useCallback(() => {
     if (deployInFlight.current) return;
     // A pending edit invalidates redo, so capture it first.
-    captureNow.current();
+    captureNow();
     const next = redoStack.current.pop();
     if (!next || !committed.current) return;
     undoStack.current.push(committed.current);
     committed.current = next;
     committedSig.current = null;
-    applyRef.current(next);
-    setVersion((v) => v + 1);
-  }, []);
+    apply(next);
+    updateControls();
+  }, [apply, captureNow, updateControls]);
 
   useEffect(() => {
     if (!isDraft) return;
@@ -238,14 +242,8 @@ export function DraftHistoryProvider({
   }, [isDraft, undo, redo]);
 
   const value = useMemo(
-    () => ({
-      undo,
-      redo,
-      canUndo: undoStack.current.length > 0,
-      canRedo: redoStack.current.length > 0,
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- canUndo/canRedo read the mutable ref stacks
-    [undo, redo, undoStack.current.length, redoStack.current.length],
+    () => ({ undo, redo, ...controls }),
+    [undo, redo, controls],
   );
 
   return (

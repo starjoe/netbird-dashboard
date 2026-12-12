@@ -4,11 +4,11 @@ import * as React from "react";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useLocale } from "@/i18n/locale";
 import { DNSRecord, DNSZone } from "@/interfaces/DNS";
 import { Group } from "@/interfaces/Group";
 import DNSRecordModal from "@/modules/dns/zones/DNSRecordModal";
 import DNSZoneModal from "@/modules/dns/zones/DNSZoneModal";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;

@@ -55,6 +55,7 @@ playwright-report*.zip
 
 /public/ironrdp-pkg/
 /public/netbird.wasm
+/public/licenses/
 .idea
 src/.local-config*
 # local mock data (throwaway preview — never commit)

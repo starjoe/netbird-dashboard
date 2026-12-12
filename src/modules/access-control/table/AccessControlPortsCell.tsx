@@ -6,9 +6,9 @@ import {
   TooltipTrigger,
 } from "@components/Tooltip";
 import React, { useMemo } from "react";
+import { useLocale } from "@/i18n/locale";
 import { Policy } from "@/interfaces/Policy";
 import { parsePortsToStrings } from "@/modules/access-control/useAccessControl";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policy: Policy;

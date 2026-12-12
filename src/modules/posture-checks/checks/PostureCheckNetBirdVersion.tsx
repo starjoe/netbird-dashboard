@@ -11,9 +11,9 @@ import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import NetBirdIcon from "@/assets/icons/NetBirdIcon";
+import { useLocale } from "@/i18n/locale";
 import { NetBirdVersionCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: NetBirdVersionCheck;

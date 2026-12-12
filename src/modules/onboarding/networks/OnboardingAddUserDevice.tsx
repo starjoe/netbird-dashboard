@@ -5,6 +5,7 @@ import { DownloadIcon } from "lucide-react";
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Group, GroupPeer } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
@@ -32,6 +33,8 @@ export const OnboardingAddUserDevice = ({ device, policy, onNext }: Props) => {
   /**
    * Detect the device and add it to the "Users" group
    */
+  const updateGroup = useEventCallback(groupRequest.put);
+  const advance = useEventCallback(() => onNext?.());
   useEffect(() => {
     if (!hasDeviceUsersGroup && usersGroup && device) {
       let peersOfGroup = (usersGroup.peers as GroupPeer[]) || [];
@@ -39,8 +42,7 @@ export const OnboardingAddUserDevice = ({ device, policy, onNext }: Props) => {
         .map((p) => p.id)
         .filter((x) => x !== undefined);
       if (device?.id) newPeers.push(device.id);
-      groupRequest
-        .put(
+      updateGroup(
           {
             ...usersGroup,
             peers: newPeers,
@@ -52,16 +54,16 @@ export const OnboardingAddUserDevice = ({ device, policy, onNext }: Props) => {
           mutate("/groups");
         });
     }
-  }, [usersGroup, device, hasDeviceUsersGroup]);
+  }, [usersGroup, device, hasDeviceUsersGroup, updateGroup, mutate]);
 
   /**
    * Continue to next step once device is recognized
    */
   useEffect(() => {
     if (device && hasDeviceUsersGroup) {
-      onNext?.();
+      advance();
     }
-  }, [device, hasDeviceUsersGroup]);
+  }, [device, hasDeviceUsersGroup, advance]);
 
   return (
     <div className={"relative flex flex-col h-full gap-4"}>

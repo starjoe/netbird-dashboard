@@ -36,6 +36,7 @@ import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useLocale } from "@/i18n/locale";
 import {
   REVERSE_PROXY_DOCS_LINK,
   ReverseProxyDomain,
@@ -44,7 +45,6 @@ import {
 import CustomDomainClusterCell from "@/modules/reverse-proxy/domain/CustomDomainClusterCell";
 import { CustomDomainModal } from "./CustomDomainModal";
 import { CustomDomainVerificationModal } from "./CustomDomainVerificationModal";
-import { useLocale } from "@/i18n/locale";
 
 const CustomDomainsColumns: ColumnDef<ReverseProxyDomain>[] = [
   {

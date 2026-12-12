@@ -7,8 +7,8 @@ import { IconCirclePlus } from "@tabler/icons-react";
 import { cn } from "@utils/helpers";
 import { orderBy } from "lodash";
 import { ArrowRightIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useMemo } from "react";
 import { useTenants } from "@/cloud/msp/contexts/TenantsProvider";
 import {
   Tenant,
@@ -172,7 +172,7 @@ const GroupWithUserItem = ({ group }: { group: TenantGroup }) => {
 };
 
 const GroupSuffix = () => {
-  const oneOrTwo = Math.random() > 0.5 ? 1 : 2;
+  const [oneOrTwo] = useState(() => Math.random() > 0.5 ? 1 : 2);
   const selectedRole = UserRoles[oneOrTwo];
   return (
     <div

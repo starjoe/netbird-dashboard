@@ -1,4 +1,4 @@
-name: Build Dashboard Docker image
+name: Build NetStar Dashboard
 
 on:
   push:
@@ -22,28 +22,48 @@ jobs:
     env:
       IMAGE: netbird-dashboard:selfhost-events-i18n-zh-cn-v2
       ARCHIVE: netbird-dashboard-linux-amd64.tar.gz
+      UPSTREAM_REPOSITORY: netbirdio/dashboard
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Identify upstream version and archive the exact source
+        run: bash .github/scripts/netstar-build.sh
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - name: Build static Dashboard
-        run: NEXT_PUBLIC_DASHBOARD_VERSION="selfhost-$(git rev-parse --short HEAD)" npm run build
+        run: NEXT_PUBLIC_DASHBOARD_VERSION="$NETSTAR_VERSION" npm run build
       - name: Package Docker image
         run: |
           set -o pipefail
-          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
-            -f docker/Dockerfile -t "$IMAGE" .
-          docker image save "$IMAGE" | gzip -1 > "$RUNNER_TEMP/$ARCHIVE"
+          image="netstar-dashboard:$NETSTAR_TAG"
+          docker buildx build --load --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=$NETSTAR_REVISION" \
+            --label "org.opencontainers.image.version=$NETSTAR_TAG" \
+            --metadata-file "$RUNNER_TEMP/dashboard.json" \
+            -f docker/Dockerfile -t "$image" -t "$IMAGE" .
+          cd "$RUNNER_TEMP/netstar"
+          docker image save "$image" "$IMAGE" | gzip -1 > "$ARCHIVE"
+          digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/dashboard.json")
+          echo "$image $digest" >> BUILD.txt
+          sha256sum "$ARCHIVE" source.tar.gz BUILD.txt NETSTAR-NOTICE.md > SHA256SUMS
+          sed 's/^/    /' BUILD.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: netbird-dashboard-linux-amd64-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/${{ env.ARCHIVE }}
+          name: netstar-dashboard-linux-amd64-${{ env.NETSTAR_TAG }}
+          path: ${{ runner.temp }}/netstar/
           if-no-files-found: error
           compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: netstar-manifest-${{ env.NETSTAR_REVISION }}
+          path: ${{ runner.temp }}/netstar/BUILD.txt
+          if-no-files-found: error
+          overwrite: true
           retention-days: 30

@@ -1,19 +1,19 @@
-import { getAvatarStyle } from "@utils/avatar";
-import { cn, generateColorFromUser } from "@utils/helpers";
-import useFetchApi from "@utils/api";
-import { Ban, Clock, Cog } from "lucide-react";
-import React, { useMemo } from "react";
-import { User } from "@/interfaces/User";
-import { SSOIdentityProvider } from "@/interfaces/IdentityProvider";
-import { useAccount } from "@/modules/account/useAccount";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@components/Tooltip";
+import useFetchApi from "@utils/api";
+import { getAvatarStyle } from "@utils/avatar";
+import { cn, generateColorFromUser } from "@utils/helpers";
+import { Ban, Clock, Cog } from "lucide-react";
+import React, { useMemo } from "react";
 import { idpIcon } from "@/assets/icons/IdentityProviderIcons";
 import { useLocale } from "@/i18n/locale";
+import { SSOIdentityProvider } from "@/interfaces/IdentityProvider";
+import { User } from "@/interfaces/User";
+import { useAccount } from "@/modules/account/useAccount";
 
 type Props = {
   user: User;

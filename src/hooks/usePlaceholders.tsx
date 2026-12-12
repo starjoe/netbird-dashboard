@@ -36,9 +36,7 @@ export function usePeerPlaceholders() {
   return useMemo(() => {
     const arr = [];
     for (let i = 0; i < 7; i++) {
-      const os = ["Linux", "Windows", "MacOS", "Android"][
-        Math.floor(Math.random() * 4)
-      ];
+      const os = ["Linux", "Windows", "MacOS", "Android"][i % 4];
       arr.push({
         id: randomString(),
         name: randomString(),

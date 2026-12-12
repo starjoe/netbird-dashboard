@@ -1,14 +1,14 @@
 import SidebarItem from "@components/SidebarItem";
+import { isNetBirdCloud } from "@utils/netbird";
 import * as React from "react";
 import { useEffect, useMemo } from "react";
 import MSPIcon from "@/assets/icons/MSPIcon";
+import PeerIcon from "@/assets/icons/PeerIcon";
 import TeamIcon from "@/assets/icons/TeamIcon";
 import { useDistributor } from "@/cloud/distributor/contexts/DistributorProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
-import { isNetBirdCloud } from "@utils/netbird";
 import { Role } from "@/interfaces/User";
-import PeerIcon from "@/assets/icons/PeerIcon";
 import { USERS_ACTIVE_ROUTES } from "@/modules/navigation/sections";
 
 export const DistributorNavigation = () => {
@@ -19,7 +19,7 @@ export const DistributorNavigation = () => {
 
   const show = useMemo(() => {
     return isActive && isNetBirdCloud();
-  }, [isActive, isOwnerOrAdmin]);
+  }, [isActive]);
 
   /**
    * Hide the entire navigation for billing admins because they only have

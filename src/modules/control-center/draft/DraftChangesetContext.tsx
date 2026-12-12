@@ -1,5 +1,6 @@
 "use client";
 
+import { e2eHooksEnabled } from "@utils/netbird";
 import React, {
   createContext,
   useCallback,
@@ -16,6 +17,13 @@ import type {
   ProviderUpdateInput,
 } from "@/modules/agent-network/AIProvidersProvider";
 import type { AgentPolicy } from "@/modules/agent-network/data/mockData";
+import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
+import {
+  agentPolicyEntityKey,
+  markAssistantChanges,
+  policyEntityKey,
+  presentAssistantChanges,
+} from "@/modules/control-center/utils/assistant-changes";
 import {
   deletedGroupRefs,
   detachChangesFromDraftNetwork,
@@ -32,14 +40,6 @@ import {
   draftUid,
   isDraftPeerId,
 } from "@/modules/control-center/utils/helpers";
-import { e2eHooksEnabled } from "@utils/netbird";
-import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
-import {
-  agentPolicyEntityKey,
-  markAssistantChanges,
-  policyEntityKey,
-  presentAssistantChanges,
-} from "@/modules/control-center/utils/assistant-changes";
 
 export {
   isEmptiedPolicy,

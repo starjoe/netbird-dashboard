@@ -7,8 +7,8 @@ import {
   PlanFeatureAvailability,
   useFeatureLockReason,
 } from "@/cloud/cloud-hooks/useIsFeatureLocked";
-import { PLAN_TEXT } from "@/modules/billing/locked-feature/LockedFeatureContent";
 import { useLocale } from "@/i18n/locale";
+import { PLAN_TEXT } from "@/modules/billing/locked-feature/LockedFeatureContent";
 import {
   LockedFeatureInfoCard,
   LockedFeatureInfoCardProps,

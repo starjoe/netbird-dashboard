@@ -9,8 +9,8 @@ import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandInput, CommandList } from "cmdk";
 import { orderBy, trim } from "lodash";
 import { ChevronsUpDown, SearchIcon, XIcon } from "lucide-react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
 import { PortRange } from "@/interfaces/Policy";
 
@@ -66,6 +66,10 @@ export function PortSelector({
     return orderBy([...p, ...pr], [(x) => Number(x.split("-")[0])], ["asc"]);
   });
 
+  const publishPorts = useEffectEvent((ports: number[], ranges: PortRange[]) => {
+    onPortsChange(ports);
+    onPortRangesChange?.(ranges);
+  });
   useEffect(() => {
     const parsed = portsInput.map(parsePortInput).filter(Boolean);
     const newPorts: number[] = [];
@@ -74,8 +78,7 @@ export function PortSelector({
       if (typeof entry === "number") newPorts.push(entry);
       else if (entry !== undefined) newRanges.push(entry);
     });
-    onPortsChange(newPorts);
-    onPortRangesChange?.(newRanges);
+    publishPorts(newPorts, newRanges);
   }, [portsInput]);
 
   const toggle = (value: string) => {

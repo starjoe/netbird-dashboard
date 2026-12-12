@@ -5,6 +5,6 @@ import AppLayout from "@/layouts/AppLayout";
 export const metadata: Metadata = {
   title: `${globalMetaTitle}`,
   description:
-    "NetBird combines a configuration-free peer-to-peer private network and a centralized access control system in a single open-source platform",
+    "Manage peers, private networks, access policies and events with NetStar, an independent dashboard based on NetBird.",
 };
 export default AppLayout;

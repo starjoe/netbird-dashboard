@@ -1,9 +1,12 @@
-import * as React from "react";
-import { useRef, useState } from "react";
+import Badge from "@components/Badge";
 import Breadcrumbs from "@components/Breadcrumbs";
-import { cn } from "@utils/helpers";
-import { Label } from "@components/Label";
+import Button from "@components/Button";
+import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
+import { Input } from "@components/Input";
+import { Label } from "@components/Label";
+import { notify } from "@components/Notification";
+import { cn } from "@utils/helpers";
 import {
   MailIcon,
   MessageSquareDot,
@@ -11,21 +14,18 @@ import {
   Power,
   XIcon,
 } from "lucide-react";
-import FancyToggleSwitch from "@components/FancyToggleSwitch";
-import { Input } from "@components/Input";
-import Button from "@components/Button";
-import Badge from "@components/Badge";
-import { notify } from "@components/Notification";
-import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
+import * as React from "react";
+import { useRef, useState } from "react";
 import { NotificationEventTypes } from "@/cloud/notifications/NotificationEventTypes";
+import { useNotifications } from "@/cloud/notifications/NotificationProvider";
+import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useUsers } from "@/contexts/UsersProvider";
 import {
   NotificationChannel,
   NotificationEmailChannel as EmailTarget,
   NotificationEventType,
 } from "@/interfaces/NotificationChannel";
-import { useNotifications } from "@/cloud/notifications/NotificationProvider";
-import { useUsers } from "@/contexts/UsersProvider";
-import { usePermissions } from "@/contexts/PermissionsProvider";
+import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
 
 type Props = {
   channel: NotificationChannel;

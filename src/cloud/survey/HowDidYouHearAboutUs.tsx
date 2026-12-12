@@ -8,8 +8,9 @@ import { useLocalStorage } from "@hooks/useLocalStorage";
 import loadConfig from "@utils/config";
 import { cn } from "@utils/helpers";
 import dayjs from "dayjs";
+import { shuffle } from "lodash";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { submitHubspotForm } from "@/cloud/analytics/Hubspot";
 import { HubspotFormField } from "@/contexts/AnalyticsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
@@ -23,7 +24,7 @@ export default function HowDidYouHearAboutUs() {
   const hsId = params?.get("hs_id") ?? "";
   const gaId = params?.get("ga_id") ?? "";
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [isPending, setIsPending] = useLocalStorage(
     "netbird-survey-pending",
     true,
@@ -59,8 +60,8 @@ export default function HowDidYouHearAboutUs() {
     }
   };
 
-  useEffect(() => {
-    if (!account) return;
+  const eligible = useMemo(() => {
+    if (!account) return false;
 
     const createdAt = dayjs(account.created_at);
     const cutoffDate = dayjs("2025-07-04T18:00:00"); // Only accounts created before this date will see the modal
@@ -69,19 +70,15 @@ export default function HowDidYouHearAboutUs() {
     const isCreatedBeforeToday = createdAt.isBefore(cutoffDate);
     const isBeforeExpiryDate = dayjs().isBefore(expiryDate);
 
-    if (isCreatedBeforeToday && isBeforeExpiryDate && isPending && isOwner) {
-      setOpen(true);
-    }
+    return isCreatedBeforeToday && isBeforeExpiryDate && isPending && isOwner;
   }, [account, isOwner, isPending]);
 
-  const randomizedOptions = useMemo(() => {
-    return referralSourceOptions.sort(() => Math.random() - 0.5);
-  }, []);
+  const [randomizedOptions] = useState(() => shuffle(referralSourceOptions));
 
   return (
     process.env.APP_ENV !== "test" && (
       <Modal
-        open={open}
+        open={open && eligible}
         onOpenChange={(v) => {
           setOpen(v);
           if (!v) {

@@ -2,8 +2,8 @@ import Button from "@components/Button";
 import { DeviceCard } from "@components/DeviceCard";
 import { Modal, ModalContent } from "@components/modal/Modal";
 import { ArrowRightIcon, CheckCircle2Icon, DownloadIcon } from "lucide-react";
+import { useState } from "react";
 import * as React from "react";
-import { useEffect, useState } from "react";
 import type { Peer } from "@/interfaces/Peer";
 import { WaitingForDevice } from "@/modules/onboarding/OnboardingDevices";
 import { SetupModalContent } from "@/modules/setup-netbird-modal/SetupModal";
@@ -26,9 +26,7 @@ export const OnboardingAgentDevice = ({ onBack, onNext, device }: Props) => {
 
   // Close the install modal automatically once the device shows up so the
   // operator lands back on the connected state without an extra click.
-  useEffect(() => {
-    if (device) setOpen(false);
-  }, [device]);
+  if (device && open) setOpen(false);
 
   return (
     <div className={"relative flex flex-col h-full gap-4"}>

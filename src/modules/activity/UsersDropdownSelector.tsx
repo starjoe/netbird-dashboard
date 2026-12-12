@@ -13,8 +13,8 @@ import { ChevronsUpDown, Cog, UserCircle2 } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
-import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
 import { useLocale } from "@/i18n/locale";
+import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
 
 interface Props {
   value?: string;

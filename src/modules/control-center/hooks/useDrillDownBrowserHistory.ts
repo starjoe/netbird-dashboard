@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   useCanvasState,
   useControlCenterUI,
@@ -33,7 +33,7 @@ export function useDrillDownBrowserHistory() {
 
   // Latest closures for the popstate listener (subscribed once).
   const levelsRef = useRef(levels);
-  levelsRef.current = levels;
+  useLayoutEffect(() => { levelsRef.current = levels; });
 
   const prevActiveRef = useRef<Record<string, boolean>>({});
   const ownedStackRef = useRef<string[]>([]);
@@ -77,7 +77,6 @@ export function useDrillDownBrowserHistory() {
         }, 150);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSignature]);
 
   useEffect(() => {

@@ -25,15 +25,15 @@ import {
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
+import { useBypass, useBypassedPeers } from "@/cloud/edr/useBypass";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePeers } from "@/contexts/PeersProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { useBypass, useBypassedPeers } from "@/cloud/edr/useBypass";
+import { useLocale } from "@/i18n/locale";
 import { Group, GroupPeer } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   selectedPeers?: RowSelectionState;
@@ -69,7 +69,6 @@ const PeerGroupMassAssignmentContent = ({
   const peerCall = useApiCall<Peer>("/peers", true);
 
   const [showGroupAssignment, setShowGroupAssignment] = useState(false);
-  const groupAssignmentRef = React.useRef<HTMLDivElement>(null);
 
   const [selectedGroups, setSelectedGroups, { getAllGroupCalls }] =
     useGroupHelper({
@@ -325,18 +324,17 @@ const PeerGroupMassAssignmentContent = ({
       <motion.div
         exit={{
           y: showGroupAssignment
-            ? (groupAssignmentRef?.current?.clientHeight ?? 0) + 55 || 370
+            ? "calc(100% + 55px)"
             : 100,
         }}
       >
         <AnimatePresence>
           {showGroupAssignment && (
             <motion.div
-              ref={groupAssignmentRef}
               animate={{ y: 0 }}
               initial={{ y: 100 }}
               exit={{
-                y: (groupAssignmentRef?.current?.clientHeight ?? 0) + 55 || 370,
+                y: "calc(100% + 55px)",
               }}
               transition={{
                 type: "spring",

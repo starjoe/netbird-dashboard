@@ -1,6 +1,8 @@
 "use client";
 
 import HelpText from "@components/HelpText";
+import { HelpTooltip } from "@components/HelpTooltip";
+import InlineLink, { InlineButtonLink } from "@components/InlineLink";
 import { Label } from "@components/Label";
 import { Modal } from "@components/modal/Modal";
 import {
@@ -8,19 +10,17 @@ import {
   PeerGroupSelector,
 } from "@components/PeerGroupSelector";
 import React, { useMemo, useState } from "react";
+import {
+  isResourceTargetType,
+  useReverseProxies,
+} from "@/contexts/ReverseProxiesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Network } from "@/interfaces/Network";
 import {
   ReverseProxyDomainType,
   ReverseProxyTargetType,
 } from "@/interfaces/ReverseProxy";
-import {
-  isResourceTargetType,
-  useReverseProxies,
-} from "@/contexts/ReverseProxiesProvider";
-import { HelpTooltip } from "@components/HelpTooltip";
-import InlineLink, { InlineButtonLink } from "@components/InlineLink";
 import SetupModal from "@/modules/setup-netbird-modal/SetupModal";
-import { useLocale } from "@/i18n/locale";
 
 export type Target = {
   type: ReverseProxyTargetType;

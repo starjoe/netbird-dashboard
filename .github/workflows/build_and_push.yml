@@ -21,9 +21,9 @@ jobs:
   build_n_push:
     runs-on: ubuntu-latest
     env:
-      # Pull requests from forks and from Dependabot run without the registry secrets,
-      # so they build the images without logging in or pushing.
-      PUSH_IMAGES: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
+      # The registry destinations below belong to the upstream project.
+      # NetStar builds all variants here and packages its own images separately.
+      PUSH_IMAGES: ${{ github.repository == 'netbirdio/dashboard' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')) }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -1,8 +1,8 @@
 import FullTooltip from "@components/FullTooltip";
 import { PowerOffIcon } from "lucide-react";
 import * as React from "react";
-import { SetupKey } from "@/interfaces/SetupKey";
 import { useLocale } from "@/i18n/locale";
+import { SetupKey } from "@/interfaces/SetupKey";
 
 type Props = {
   setupKey: SetupKey;

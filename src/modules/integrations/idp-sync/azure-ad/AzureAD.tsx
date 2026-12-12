@@ -6,11 +6,13 @@ import useFetchApi, { useApiCall } from "@utils/api";
 import dayjs from "dayjs";
 import { isEmpty } from "lodash";
 import { RefreshCw, Settings } from "lucide-react";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/entra-id.png";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useSyncedState } from "@/hooks/useSyncedState";
+import { useLocale } from "@/i18n/locale";
 import {
   AzureADIntegration,
   IdentityProviderLog,
@@ -19,7 +21,6 @@ import AzureADConfiguration from "@/modules/integrations/idp-sync/azure-ad/Azure
 import AzureADSetup from "@/modules/integrations/idp-sync/azure-ad/AzureADSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { useLocale } from "@/i18n/locale";
 
 export const AzureAD = () => {
   const { t } = useLocale();
@@ -37,13 +38,7 @@ export const AzureAD = () => {
     "/integrations/azure-idp",
   );
 
-  const [enabled, setEnabled] = useState(
-    integration ? integration.enabled : false,
-  );
-
-  useEffect(() => {
-    setEnabled(integration?.enabled ?? false);
-  }, [integration]);
+  const [enabled, setEnabled] = useSyncedState(!!integration?.enabled);
 
   const toggleSwitch = async (state: boolean) => {
     if (!integration) return setSetupModal(true);

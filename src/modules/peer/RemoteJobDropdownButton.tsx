@@ -12,8 +12,8 @@ import { BugPlay, ChevronDown } from "lucide-react";
 import React, { useState } from "react";
 import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { CreateDebugJobModalContent } from "../jobs/CreateDebugJobModal";
 import { useLocale } from "@/i18n/locale";
+import { CreateDebugJobModalContent } from "../jobs/CreateDebugJobModal";
 
 export const RemoteJobDropdownButton = () => {
   const { t } = useLocale();

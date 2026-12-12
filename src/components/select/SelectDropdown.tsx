@@ -1,5 +1,6 @@
 import Button, { ButtonVariants } from "@components/Button";
 import { CommandItem } from "@components/Command";
+import { DropdownInfoText } from "@components/DropdownInfoText";
 import Paragraph from "@components/Paragraph";
 import { Popover, PopoverContent, PopoverTrigger } from "@components/Popover";
 import { ScrollArea } from "@components/ScrollArea";
@@ -10,11 +11,10 @@ import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandList } from "cmdk";
 import { isEmpty } from "lodash";
 import { ChevronsUpDown } from "lucide-react";
+import { useRef, useState } from "react";
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useElementSize } from "@/hooks/useElementSize";
-import { DropdownInfoText } from "@components/DropdownInfoText";
 
 export interface SelectOption {
   label: string | React.ReactNode;
@@ -147,7 +147,7 @@ export function SelectDropdown({
     return order.map((group) => ({ group, items: byGroup.get(group) ?? [] }));
   }, [filteredItems]);
 
-  const Loading = () => {
+  const renderLoading = () => {
     return (
       <div className={"flex items-center gap-2"}>
         <Skeleton width={20} />
@@ -156,7 +156,7 @@ export function SelectDropdown({
     );
   };
 
-  const SelectedItem = () => {
+  const renderSelectedItem = () => {
     return (
       <div className={cn("flex items-center gap-2.5", truncate && "min-w-0")}>
         {selected?.icon && <selected.icon size={iconSize} width={iconSize} />}
@@ -175,7 +175,7 @@ export function SelectDropdown({
     );
   };
 
-  const PlaceholderItem = () => {
+  const renderPlaceholderItem = () => {
     return (
       <div className={"flex items-center gap-2.5"}>
         <div
@@ -218,9 +218,9 @@ export function SelectDropdown({
             data-testid={dataTestId}
           >
             <div className={"w-full flex justify-between items-center gap-2"}>
-              {isLoading && <Loading />}
-              {!isLoading && selected && <SelectedItem />}
-              {!isLoading && !selected && <PlaceholderItem />}
+              {isLoading && renderLoading()}
+              {!isLoading && selected && renderSelectedItem()}
+              {!isLoading && !selected && renderPlaceholderItem()}
               <div className={"pl-2"}>
                 <ChevronsUpDown size={16} className={"shrink-0"} />
               </div>
@@ -359,11 +359,7 @@ const SelectDropdownItem = ({
 
   const [visible, setVisible] = useState(isVisible);
 
-  useEffect(() => {
-    if (isVisible && !visible) {
-      setVisible(true);
-    }
-  }, [isVisible]);
+  if (isVisible && !visible) setVisible(true);
 
   return (
     <div ref={elementRef} className={"transition-all w-full"}>

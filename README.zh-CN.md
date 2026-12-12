@@ -41,13 +41,17 @@ Compose 覆盖文件适用于包含 `netbird-server` 和 `dashboard` 的单组�
 
 GitHub Actions 每小时检查一次 Dashboard 上游正式版。发现新版时为 `selfhost-traffic` 创建 PR，单元测试和静态构建通过后自动合并。遇到冲突或检查失败，PR 会保留供维护者处理。解决冲突后将草稿标为待审核，再在 **Actions → Sync official releases → Run workflow** 输入 PR 编号重新检查。其他 PR 也可以用同样的方法触发合并前的兼容性检查。[上游同步记录](https://github.com/starjoe/netstar-dashboard/actions/workflows/selfhost-upstream.yml)
 
-`selfhost-traffic` 更新后会构建静态 Dashboard 和 Linux amd64 Docker 镜像。上游自动合并后的镜像在相应的 **Sync official releases** 运行中生成。其他更新会触发 **Build Dashboard Docker image**，也可手动运行。[Dashboard 镜像构建记录](https://github.com/starjoe/netstar-dashboard/actions/workflows/selfhost-build.yml)
+`selfhost-traffic` 更新后会构建静态 Dashboard 和 Linux amd64 Docker 镜像。上游自动合并后的镜像在相应的 **Sync official releases** 运行中生成。其他更新会触发 **Build NetStar Dashboard**，也可手动运行。[Dashboard 镜像构建记录](https://github.com/starjoe/netstar-dashboard/actions/workflows/selfhost-build.yml)
 
 在成功运行的 **Artifacts** 中下载并解压归档，再运行 `docker load -i netbird-dashboard-linux-amd64.tar.gz`。镜像标签是覆盖文件使用的 `netbird-dashboard:selfhost-events-i18n-zh-cn-v2`。构建产物保留 30 天。[Server 镜像构建记录](https://github.com/starjoe/netstar-server/actions/workflows/selfhost-build.yml)
 
 翻译目录位于 `src/i18n/`，新增语言的文案按需加载。修改时保留 `{name}` 等占位符，并运行 `npm run test:unit` 验证。[翻译源码](src/i18n/)
 
+本仓库的浏览器测试默认使用临时的公开社区版 Server。具备上游私有测试镜像权限的维护者可配置 `CI_DOCKER_PULL_GITHUB_TOKEN`，并将仓库变量 `NETSTAR_E2E_CLOUD` 设为 `true`，运行云端套件。
+
 ### 许可与源码
+
+顶部的 **源码与许可** 打开 `/licenses/index.html`。NetStar 构建包附带控制台源码、第三方条款、修改声明、构建记录和 SHA-256 校验值。请将 `NETSTAR_SERVER_REVISION` 设置为实际部署后端的完整提交号。本地构建可在 `npm run build` 前将 `NETSTAR_SOURCE_ARCHIVE` 和 `NETSTAR_SERVER_SOURCE_ARCHIVE` 分别指向对应的控制台和后端源码包。[修改和许可说明](NETSTAR-NOTICE.md)
 
 控制台采用 [AGPLv3](LICENSE)。[浏览器密钥生成代码](src/utils/wireguard.ts) 单独声明 [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0.html)，由 [NetBird Dashboard PR #490](https://github.com/netbirdio/dashboard/pull/490) 从 WireGuard Tools 示例移植。组合分发 JavaScript 前需确认额外授权覆盖下游，或替换该实现。保留版权、许可与注明日期的修改记录。分发二进制时附上对应源码和构建脚本，向所有远程用户显著提供运行版本的免费源码入口。
 

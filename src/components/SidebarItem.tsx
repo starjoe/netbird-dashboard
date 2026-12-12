@@ -6,7 +6,7 @@ import { useGuardedRouter } from "@utils/navigation-guard";
 import classNames from "classnames";
 import { ChevronDownIcon, ChevronUpIcon, DotIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { useLocale } from "@/i18n/locale";
 import { useToggleAnimation } from "@/modules/navigation/useToggleAnimation";
@@ -87,11 +87,11 @@ export default function SidebarItem({
   const toggleAnimation = useToggleAnimation(open);
 
   // Open the collapsible if a child route becomes active
-  useEffect(() => {
-    if (hasActiveChild && !open) {
-      setOpen(true);
-    }
-  }, [hasActiveChild]);
+  const [previouslyActive, setPreviouslyActive] = useState(hasActiveChild);
+  if (previouslyActive !== hasActiveChild) {
+    setPreviouslyActive(hasActiveChild);
+    if (hasActiveChild) setOpen(true);
+  }
   const router = useGuardedRouter();
   const { mobileNavOpen, toggleMobileNav, isNavigationCollapsed } =
     useApplicationContext();

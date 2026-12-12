@@ -51,6 +51,11 @@ test("translates networks, the empty state, and the new network form", async ({
     page.getByRole("heading", { name: "Networks", exact: true }),
   ).toBeVisible();
 
+  await expect(page.locator("[data-header]")).toContainText("NetStar");
+  await expect(
+    page.getByRole("link", { name: "Source & licenses", exact: true }),
+  ).toHaveAttribute("href", "/licenses/index.html");
+
   const account = page.getByTestId("user-dropdown");
   await account.click();
   await page.getByRole("menuitem", { name: "Language", exact: true }).hover();
@@ -58,6 +63,9 @@ test("translates networks, the empty state, and the new network form", async ({
   await expect(
     page.getByRole("heading", { name: "网络资源", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "源码与许可", exact: true }),
+  ).toHaveAttribute("href", "/licenses/index.html");
   await expect(
     page.getByText(
       "访问局域网和 VPC 中的内部资源，无需在每台设备上安装 NetBird。",
@@ -99,6 +107,10 @@ test("translates networks, the empty state, and the new network form", async ({
 test("switches Dashboard language and keeps the selection on reload", async ({
   dashboardAsOwner: page,
 }) => {
+  // This test covers the event edition's labels even on a Community test server.
+  await page.route("**/api/selfhost/capabilities*", (route) =>
+    route.fulfill({ json: { peer_approval: true, traffic_events: true } }),
+  );
   await navigateTo(page, "/peers");
   await page.evaluate(() => localStorage.removeItem("netbird-locale"));
   await page.reload();

@@ -7,10 +7,10 @@ import { cn } from "@utils/helpers";
 import { AlertCircleIcon, VenetianMask } from "lucide-react";
 import * as React from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useLocale } from "@/i18n/locale";
 import { GroupPeer } from "@/interfaces/Group";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value: boolean;
@@ -106,7 +106,7 @@ const RoutingPeerGroupNonLinuxWarning = ({
     } catch (e) {
       return false;
     }
-  }, [group?.peers, peers]);
+  }, [group, peers]);
 
   return (
     hasNonLinuxPeer && (

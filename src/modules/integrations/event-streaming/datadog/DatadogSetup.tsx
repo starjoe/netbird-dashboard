@@ -98,7 +98,7 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
   const connect = async () => {
     notify({
       title: "Datadog Integration",
-      description: `Datadog was successfully connected to NetBird.`,
+      description: `Datadog was successfully connected to NetStar.`,
       promise: integrationRequest
         .post({
           platform: "datadog",
@@ -128,9 +128,9 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
 
       <IntegrationModalHeader
         image={datadogLogo}
-        title={"Connect NetBird with Datadog"}
+        title={"Connect NetStar with Datadog"}
         description={
-          "Start streaming your NetBird audit & traffic events to Datadog. Follow the steps below to get started."
+          "Start streaming your NetStar audit and traffic events to Datadog."
         }
       />
 

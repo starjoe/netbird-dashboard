@@ -27,6 +27,7 @@ import { mutate } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { usePolicies } from "@/contexts/PoliciesProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Group, GroupIssued } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -371,7 +372,7 @@ export const NodeContextMenu = ({
     [isDraft, setDrillDownNetworkNodeId, onNetworkSelect],
   );
 
-  const handleLiveTogglePolicy = useCallback(async () => {
+  const handleLiveTogglePolicy = useEventCallback(async () => {
     if (!livePolicy?.id) return;
     const enabled = !(livePolicy.enabled ?? true);
     const choice = await confirm({
@@ -398,7 +399,7 @@ export const NodeContextMenu = ({
         ? "The policy was successfully enabled"
         : "The policy was successfully disabled",
     );
-  }, [livePolicy, confirm, updatePolicy, serializeRules, refreshLiveViewRef]);
+  });
 
   const liveResourceOf = useCallback((n: Node) => {
     const resource = (n.data as { resource?: NetworkResource })?.resource;
@@ -1263,6 +1264,8 @@ export const NodeContextMenu = ({
     toggleResourceEnabled,
     deleteResource,
     addResourceGroupToFrame,
+    isAgentNode,
+    policyClientId,
   ]);
 
   useEffect(() => {

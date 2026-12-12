@@ -2,6 +2,7 @@
 
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { VerticalTabs } from "@components/VerticalTabs";
+import { isNetBirdCloud } from "@utils/netbird";
 import {
   FileText,
   FingerprintIcon,
@@ -11,14 +12,13 @@ import {
 import { useSearchParams } from "next/navigation";
 import React, { useState } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import PageContainer from "@/layouts/PageContainer";
 import { useAccount } from "@/modules/account/useAccount";
 import EDRTab from "@/modules/integrations/edr/EDRTab";
 import EventStreamingTab from "@/modules/integrations/event-streaming/EventStreamingTab";
 import IdentityProviderTab from "@/modules/integrations/idp-sync/IdentityProviderTab";
 import SSOTab from "@/modules/integrations/sso/SSOTab";
-import { isNetBirdCloud } from "@utils/netbird";
-import { useLocale } from "@/i18n/locale";
 
 export default function Integrations() {
   const { t } = useLocale();

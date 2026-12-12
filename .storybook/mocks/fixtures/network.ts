@@ -1,5 +1,5 @@
-import type { Group } from "@/interfaces/Group";
 import type { DNSZone } from "@/interfaces/DNS";
+import type { Group } from "@/interfaces/Group";
 import type { NameserverGroup } from "@/interfaces/Nameserver";
 import type {
   Network,

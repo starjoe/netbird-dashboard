@@ -1,5 +1,5 @@
-import { IconCircleX } from "@tabler/icons-react";
 import { notify } from "@components/Notification";
+import { IconCircleX } from "@tabler/icons-react";
 
 /**
  * sendErrorNotification shows a remote-access failure as a toast. Shared by the

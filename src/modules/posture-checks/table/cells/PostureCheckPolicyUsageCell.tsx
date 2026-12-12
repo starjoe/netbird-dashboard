@@ -8,9 +8,9 @@ import * as React from "react";
 import { useState } from "react";
 import CircleIcon from "@/assets/icons/CircleIcon";
 import { usePolicies } from "@/contexts/PoliciesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Policy } from "@/interfaces/Policy";
 import { PostureCheck } from "@/interfaces/PostureCheck";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   check: PostureCheck;

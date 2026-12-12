@@ -1,6 +1,7 @@
 import { useLocalStorage } from "@hooks/useLocalStorage";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect,useMemo } from "react";
+import { readStoredQuery } from "../readStoredQuery";
 
 interface RDPQueryParams {
   peerId: string | null;
@@ -10,57 +11,27 @@ interface RDPQueryParams {
 export function useRDPQueryParams() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [params, setParams] = useState<RDPQueryParams>({
-    peerId: null,
-    ipVersion: null,
-  });
   const [, setLocalQueryParams] = useLocalStorage("netbird-query-params", "");
+  const peerId = searchParams.get("id");
+  const ipVersion = searchParams.get("ip_version");
+  const hasParams = !!(peerId);
 
   useEffect(() => {
-    const peerId = searchParams.get("id");
-    const ipVersion = searchParams.get("ip_version");
-
-    // If all params are present in URL, use them
-    if (peerId) {
-      setParams({ peerId, ipVersion });
-      return;
+    if (hasParams) return;
+    const params = readStoredQuery("/peer/rdp");
+    if (!params?.get("id")) return;
+    const restored = new URLSearchParams();
+    for (const key of ["id", "ip_version"]) {
+      const value = params.get(key);
+      if (value) restored.set(key, value);
     }
+    router.replace(`/peer/rdp?${restored}`);
+    setLocalQueryParams("");
+  }, [hasParams, router, setLocalQueryParams]);
 
-    // Otherwise, try to restore from localStorage
-    const storedParams = localStorage.getItem("netbird-query-params");
-    if (!storedParams) return;
-
-    // Handle JSON encoded strings from localStorage
-    let paramsString = storedParams;
-    if (storedParams.startsWith('"') && storedParams.endsWith('"')) {
-      try {
-        paramsString = JSON.parse(storedParams);
-      } catch (e) {
-        return;
-      }
-    }
-
-    const urlParams = new URLSearchParams(paramsString);
-    const storedPeerId = urlParams.get("id");
-    const storedIpVersion = urlParams.get("ip_version");
-
-    if (storedPeerId) {
-      const newSearchParams = new URLSearchParams();
-      newSearchParams.set("id", storedPeerId);
-      if (storedIpVersion) {
-        newSearchParams.set("ip_version", storedIpVersion);
-      }
-
-      router.replace(`/peer/rdp?${newSearchParams.toString()}`);
-      setParams({
-        peerId: storedPeerId,
-        ipVersion: storedIpVersion,
-      });
-
-      // Clear stored params after restoring
-      setLocalQueryParams("");
-    }
-  }, [searchParams, router]);
-
-  return params;
+  return useMemo<RDPQueryParams>(() => hasParams
+    ? { peerId, ipVersion }
+    : { peerId: null, ipVersion: null },
+    [hasParams, peerId, ipVersion],
+  );
 }

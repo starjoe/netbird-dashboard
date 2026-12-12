@@ -7,7 +7,7 @@ import HelpAndSupportButton from "@components/ui/HelpAndSupportButton";
 import UserDropdown from "@components/ui/UserDropdown";
 import { cn } from "@utils/helpers";
 import { useGuardedRouter } from "@utils/navigation-guard";
-import { MenuIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
+import { CodeXml, MenuIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import React from "react";
 import { DistributorTransferAccountModal } from "@/cloud/distributor/DistributorTransferAccountModal";
 import { MSPTenantsSwitcher } from "@/cloud/msp/MSPTenantsSwitcher";
@@ -15,6 +15,7 @@ import { MSPTransferAccountModal } from "@/cloud/msp/MSPTransferAccountModal";
 import { useAnnouncement } from "@/contexts/AnnouncementProvider";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { PANEL_ON_LEFT } from "@/interfaces/Assistant";
 import AssistantButton from "@/modules/assistant/AssistantButton";
 
@@ -25,6 +26,7 @@ export default function NavbarWithDropdown() {
   const { toggleMobileNav } = useApplicationContext();
   const { bannerHeight } = useAnnouncement();
   const { isRestricted } = usePermissions();
+  const { t } = useLocale();
 
   return (
     <div
@@ -75,6 +77,16 @@ export default function NavbarWithDropdown() {
           <DistributorTransferAccountModal />
           <MSPTenantsSwitcher />
           <div className={"flex items-center gap-2"}>
+            <a
+              href="/licenses/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-nb-gray-300 hover:text-netbird focus-visible:outline-netbird"
+              title={t("Source & licenses")}
+            >
+              <CodeXml size={17} aria-hidden />
+              <span className="sr-only lg:not-sr-only">{t("Source & licenses")}</span>
+            </a>
             <HelpAndSupportButton />
             {!PANEL_ON_LEFT && !isRestricted && <AssistantButton />}
           </div>

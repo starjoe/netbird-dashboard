@@ -1,5 +1,5 @@
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useAnalytics } from "@/contexts/AnalyticsProvider";
 
 export const NavigationEvents = () => {
@@ -7,10 +7,10 @@ export const NavigationEvents = () => {
   const searchParams = useSearchParams();
   const analytics = useAnalytics();
 
+  const recordPage = useEffectEvent(() => analytics.trackPageView());
   useEffect(() => {
-    //const url = `${pathname}?${searchParams}`;
-    if (analytics && analytics.initialized) analytics.trackPageView();
-  }, [pathname, searchParams]);
+    if (analytics?.initialized) recordPage();
+  }, [pathname, searchParams, analytics?.initialized]);
 
   return null;
 };

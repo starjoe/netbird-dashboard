@@ -1,10 +1,10 @@
-import * as React from "react";
-import { Label } from "@components/Label";
-import PeerIcon from "@/assets/icons/PeerIcon";
 import Card from "@components/Card";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
-import TeamIcon from "@/assets/icons/TeamIcon";
+import { Label } from "@components/Label";
+import * as React from "react";
 import IntegrationIcon from "@/assets/icons/IntegrationIcon";
+import PeerIcon from "@/assets/icons/PeerIcon";
+import TeamIcon from "@/assets/icons/TeamIcon";
 import { NotificationEventType } from "@/interfaces/NotificationChannel";
 
 type EventTypeMeta = {

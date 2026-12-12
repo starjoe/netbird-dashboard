@@ -1,6 +1,6 @@
+import { useOverflowTooltip } from "@hooks/useOverflowTooltip";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useOverflowTooltip } from "@hooks/useOverflowTooltip";
 
 // jsdom has no layout, so the element's sizes are set by hand.
 const element = (scrollWidth: number, clientWidth: number) => {

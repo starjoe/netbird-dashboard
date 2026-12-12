@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
 
+import { useEffect, useState } from "react";
 const STORAGE_KEY = "netbird-experiments";
 
 interface ExperimentStorage {
@@ -38,37 +38,21 @@ export function useExperiment<T extends Record<string, any>>(
   experimentId: string,
   variants: T,
 ): [T[keyof T], string] {
-  const [selectedVariant, setSelectedVariant] = useState<T[keyof T] | null>(null);
-  const [selectedKey, setSelectedKey] = useState<string>("");
-
-  const variantKeys = Object.keys(variants);
-  const variantKeysString = variantKeys.join(",");
-
+  const keys = Object.keys(variants);
+  const [choice, setChoice] = useState(() => chooseVariant(experimentId, keys));
+  const key = choice.key;
+  if (choice.id !== experimentId || (experimentId && (key ? !keys.includes(key) : keys.length > 0))) {
+    setChoice(chooseVariant(experimentId, keys));
+  }
   useEffect(() => {
-    if (!experimentId || variantKeys.length === 0) {
-      setSelectedVariant(null);
-      setSelectedKey("");
-      return;
-    }
+    if (experimentId && key) storeExperiment(experimentId, key);
+  }, [experimentId, key]);
+  const selected = key || keys[0] || "";
+  return [selected ? variants[selected] : null, selected];
+}
 
-    const storedExperiments = getStoredExperiments();
-    const existingVariant = storedExperiments[experimentId];
-
-    if (existingVariant && existingVariant in variants) {
-      setSelectedVariant(variants[existingVariant]);
-      setSelectedKey(existingVariant);
-      return;
-    }
-
-    const randomKey = selectRandomVariant(variantKeys);
-    storeExperiment(experimentId, randomKey);
-    setSelectedVariant(variants[randomKey]);
-    setSelectedKey(randomKey);
-  }, [experimentId, variantKeysString]);
-
-  const defaultKey = variantKeys[0] || "";
-  return [
-    selectedVariant || (defaultKey ? variants[defaultKey] : null),
-    selectedKey || defaultKey,
-  ];
+function chooseVariant(id: string, keys: string[]) {
+  if (!id || keys.length === 0) return { id, key: "" };
+  const stored = getStoredExperiments()[id];
+  return { id, key: keys.includes(stored) ? stored : selectRandomVariant(keys) };
 }

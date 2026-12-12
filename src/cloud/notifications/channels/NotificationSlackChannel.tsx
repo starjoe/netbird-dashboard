@@ -1,16 +1,6 @@
-import * as React from "react";
-import { useState } from "react";
 import Breadcrumbs from "@components/Breadcrumbs";
 import Button from "@components/Button";
 import Card from "@components/Card";
-import TruncatedText from "@components/ui/TruncatedText";
-import { cn } from "@utils/helpers";
-import {
-  MessageSquareDot,
-  Link2Off,
-  MoreVertical,
-  Repeat,
-} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,17 +8,27 @@ import {
   DropdownMenuTrigger,
 } from "@components/DropdownMenu";
 import { notify } from "@components/Notification";
+import TruncatedText from "@components/ui/TruncatedText";
+import { cn } from "@utils/helpers";
+import {
+  Link2Off,
+  MessageSquareDot,
+  MoreVertical,
+  Repeat,
+} from "lucide-react";
+import * as React from "react";
+import { useState } from "react";
 import SlackIcon from "@/assets/icons/SlackIcon";
+import NotificationSlackModal from "@/cloud/notifications/channels/NotificationSlackModal";
 import { NotificationEventTypes } from "@/cloud/notifications/NotificationEventTypes";
+import { useNotifications } from "@/cloud/notifications/NotificationProvider";
+import { useDialog } from "@/contexts/DialogProvider";
+import { usePermissions } from "@/contexts/PermissionsProvider";
 import {
   NotificationChannel,
   NotificationEventType,
   NotificationWebhookChannel as SlackTarget,
 } from "@/interfaces/NotificationChannel";
-import { useNotifications } from "@/cloud/notifications/NotificationProvider";
-import { useDialog } from "@/contexts/DialogProvider";
-import { usePermissions } from "@/contexts/PermissionsProvider";
-import NotificationSlackModal from "@/cloud/notifications/channels/NotificationSlackModal";
 
 type Props = {
   channel: NotificationChannel;

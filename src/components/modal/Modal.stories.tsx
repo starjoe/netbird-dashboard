@@ -42,7 +42,7 @@ import {
 import * as React from "react";
 import { useEffect } from "react";
 import DialogProvider, { useDialog } from "@/contexts/DialogProvider";
-import { waitForOverlay } from "@/storybook/components";
+import { clickOpen, waitForOverlay } from "@/storybook/components";
 
 /* Modals render open from the start (controlled `open`), so no play
    function is needed; the overlay covers the whole viewport. */
@@ -124,6 +124,7 @@ export const Default: StoryObj = {
 
 export const BesideAssistantPanel: StoryObj = {
   render: () => <BesideAssistant />,
+  play: clickOpen(/^Open modal$/, "[role=dialog]"),
 };
 
 function BesideAssistant() {
@@ -139,7 +140,7 @@ function BesideAssistant() {
     <>
       <aside
         data-assistant-panel="open"
-        aria-label="NetBird Assistant"
+        aria-label="NetStar Assistant"
         className="fixed right-0 top-0 flex h-screen w-[360px] flex-col gap-3 overflow-y-auto border-l border-nb-gray-800 bg-nb-gray-950 p-4 text-sm text-nb-gray-200"
       >
         {Array.from({ length: 30 }, (_, i) => (

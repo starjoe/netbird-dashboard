@@ -8,9 +8,10 @@ import {
 import FullScreenLoading from "@components/ui/FullScreenLoading";
 import loadConfig, { buildExtras } from "@utils/config";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { OIDCError } from "@/auth/OIDCError";
 import { SecureProvider } from "@/auth/SecureProvider";
+import { useHydrated } from "@/hooks/useHydrated";
 
 type Props = {
   children: React.ReactNode;
@@ -38,8 +39,7 @@ const onEvent = (configurationName: any, eventName: any, data: any) => {
 };
 
 export default function OIDCProvider({ children }: Props) {
-  const [providerConfig, setProviderConfig] = useState<OidcConfiguration>();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const router = useRouter();
   const path = usePathname();
 
@@ -51,8 +51,9 @@ export default function OIDCProvider({ children }: Props) {
     };
   };
 
-  useEffect(() => {
-    setProviderConfig({
+  const [providerConfig] = useState<OidcConfiguration | undefined>(() => {
+    if (typeof window === "undefined") return;
+    return {
       authority: config.authority,
       client_id: config.clientId,
       redirect_uri: window.location.origin + config.redirectURI,
@@ -69,9 +70,8 @@ export default function OIDCProvider({ children }: Props) {
       ...(config.clientSecret
         ? { token_request_extras: { client_secret: config.clientSecret } }
         : null),
-    });
-    setMounted(true);
-  }, []);
+    };
+  });
 
   // We bypass authentication for pages that do not require auth.
   // E.g., when we just want to show installation steps for public.

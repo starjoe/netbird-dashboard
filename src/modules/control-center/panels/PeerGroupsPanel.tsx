@@ -34,6 +34,7 @@ import {
   setEquals,
   usePanelCloseGuard,
   usePanelPlacement,
+  usePanelSelection,
   usePanelWidth,
 } from "@/modules/control-center/panels/DestinationGroupPanel";
 import {
@@ -105,15 +106,7 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
     }
     return assigned;
   }, [peer, changes, isDraft, peerId]);
-  const assignedKey = useMemo(
-    () => [...assignedRefs].sort().join(","),
-    [assignedRefs],
-  );
-
-  const [selectedRefs, setSelectedRefs] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    setSelectedRefs(new Set(assignedKey ? assignedKey.split(",") : []));
-  }, [peerId, assignedKey]);
+  const [selectedRefs, setSelectedRefs] = usePanelSelection(peerId, assignedRefs);
 
   const dirty = !setEquals(selectedRefs, assignedRefs);
 
@@ -227,9 +220,10 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
   };
 
   const [search, setSearch] = useState("");
+  const [previousPanel, setPreviousPanel] = useState(peerId);
   const searchInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    setSearch("");
+
     searchInputRef.current?.focus();
   }, [peerId]);
   const query = search.trim().toLowerCase();
@@ -244,14 +238,14 @@ export const PeerGroupsPanel = ({ peerId, onClose }: PeerGroupsPanelProps) => {
 
   // Row order frozen per open: the post-save mutate can return the groups reordered.
   const [rowOrder, setRowOrder] = useState<string[] | null>(null);
-  useEffect(() => {
+  if (previousPanel !== peerId) {
+    setPreviousPanel(peerId);
+    setSearch("");
     setRowOrder(null);
-  }, [peerId]);
-  useEffect(() => {
-    if (rowOrder || !peerId || !groups) return;
-    setRowOrder(groupCandidates.map((g) => groupRef(g)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- groupCandidates is snapshotted once, not tracked
-  }, [rowOrder, peerId, groups]);
+  }
+  else if (!rowOrder && peerId && groups) {
+    setRowOrder(groupCandidates.map(groupRef));
+  }
 
   const groupRows = useMemo(() => {
     const pinned = rowOrder

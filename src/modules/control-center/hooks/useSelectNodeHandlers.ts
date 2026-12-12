@@ -1,6 +1,7 @@
 import { Node, Rect, useReactFlow } from "@xyflow/react";
 import React, { useCallback, useEffect } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Policy } from "@/interfaces/Policy";
 import { useCanvasState } from "@/modules/control-center/contexts/ControlCenterContext";
 import { useDestinationGroup } from "@/modules/control-center/contexts/ControlCenterContext";
@@ -114,7 +115,7 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
   const firstFitRef = React.useRef(true);
   const instantFitRef = React.useRef(false);
 
-  const fitView = (newNodes?: Node[]) => {
+  const fitView = useEventCallback((newNodes?: Node[]) => {
     // A running canvas transition owns the camera; its reveal does the fit.
     if (isCanvasTransitionActive()) return;
     const target = newNodes ?? nodes;
@@ -195,7 +196,7 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
       });
     };
     window.requestAnimationFrame(() => attempt(30));
-  };
+  });
 
   const knownSelectionRef = React.useRef("");
 
@@ -248,32 +249,32 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
     );
   };
 
-  const handleGroupChange = (id: string) =>
+  const handleGroupChange = useEventCallback((id: string) =>
     handleEntityChange(id, {
       selectNodeId: "select-group-node",
       dataKey: "currentGroup",
       selectedValue: selectedGroup,
       setSelected: setSelectedGroup,
       applyView: applySingleGroupView,
-    });
+    }));
 
-  const handlePeerChange = (newPeerId: string) =>
+  const handlePeerChange = useEventCallback((newPeerId: string) =>
     handleEntityChange(newPeerId, {
       selectNodeId: "select-peer-node",
       dataKey: "currentPeer",
       selectedValue: selectedPeer,
       setSelected: setSelectedPeer,
       applyView: applyPeerView,
-    });
+    }));
 
-  const handleUserChange = (newUserId: string) =>
+  const handleUserChange = useEventCallback((newUserId: string) =>
     handleEntityChange(newUserId, {
       selectNodeId: "select-user-node",
       dataKey: "currentUser",
       selectedValue: selectedUser,
       setSelected: setSelectedUser,
       applyView: applyUserView,
-    });
+    }));
 
   // Rebuilds the current live view from a policy PUT response, since the SWR
   // cache still holds the pre-save list. Positions and the camera stay put.
@@ -357,9 +358,9 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
       applyView: applySingleGroupView,
     });
 
-  const resetView = () => {
+  const resetView = useCallback(() => {
     setLayoutInitialized(false);
-  };
+  }, [setLayoutInitialized]);
 
   // The view rebuild happens in the transition's invisible swap window, and
   // its reveal owns the camera (the init effect's fitView is suppressed).
@@ -548,6 +549,8 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
       setSelectedPeerPanel,
       setLiveResourceEditor,
       confirm,
+      reactFlow,
+      setSelectedDestinationGroup,
     ],
   );
 
@@ -679,6 +682,22 @@ export function useSelectNodeHandlers(params: UseSelectNodeHandlersParams) {
     isLoading,
     layoutInitialized,
     isDraft,
+    peers,
+    users,
+    networks,
+    setEdges,
+    setNodes,
+    setLayoutInitialized,
+    fitView,
+    handlePeerChange,
+    loggedInUser?.id,
+    resetView,
+    handleUserChange,
+    groups,
+    policies,
+    handleGroupChange,
+    applySingleNetworkView,
+    applyNetworksView,
   ]);
 
   return {

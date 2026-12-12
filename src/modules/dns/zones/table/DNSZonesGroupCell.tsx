@@ -2,12 +2,12 @@ import * as React from "react";
 import { useMemo, useState } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { DNSZone } from "@/interfaces/DNS";
 import { Group } from "@/interfaces/Group";
 import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 import GroupsRow from "@/modules/common-table-rows/GroupsRow";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   zone: DNSZone;

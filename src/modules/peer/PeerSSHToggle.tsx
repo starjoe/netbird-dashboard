@@ -1,5 +1,16 @@
+import Badge from "@components/Badge";
+import Button from "@components/Button";
+import { Callout } from "@components/Callout";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import FullTooltip from "@components/FullTooltip";
+import HelpText from "@components/HelpText";
+import InlineLink from "@components/InlineLink";
+import { Label } from "@components/Label";
+import { Modal } from "@components/modal/Modal";
+import useFetchApi from "@utils/api";
+import { cn, singularize } from "@utils/helpers";
+import { isNetbirdSSHProtocolSupported } from "@utils/version";
+import { orderBy } from "lodash";
 import {
   AlertCircleIcon,
   ArrowUpRightIcon,
@@ -12,28 +23,17 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
+import CircleIcon from "@/assets/icons/CircleIcon";
+import { useDialog } from "@/contexts/DialogProvider";
 import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { PeerSSHPolicyInfo } from "@/modules/peer/PeerSSHPolicyInfo";
-import { Label } from "@components/Label";
-import HelpText from "@components/HelpText";
-import Button from "@components/Button";
-import useFetchApi from "@utils/api";
-import { Policy } from "@/interfaces/Policy";
-import { Group } from "@/interfaces/Group";
-import { orderBy } from "lodash";
-import CircleIcon from "@/assets/icons/CircleIcon";
-import Badge from "@components/Badge";
-import { cn, singularize } from "@utils/helpers";
-import { Modal } from "@components/modal/Modal";
-import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
 import PoliciesProvider from "@/contexts/PoliciesProvider";
-import { PeerSSHPolicyModal } from "@/modules/peer/PeerSSHPolicyModal";
-import { Callout } from "@components/Callout";
-import { useDialog } from "@/contexts/DialogProvider";
-import InlineLink from "@components/InlineLink";
-import { isNetbirdSSHProtocolSupported } from "@utils/version";
 import { useLocale } from "@/i18n/locale";
+import { Group } from "@/interfaces/Group";
+import { Policy } from "@/interfaces/Policy";
+import { AccessControlModalContent } from "@/modules/access-control/AccessControlModal";
+import { PeerSSHPolicyInfo } from "@/modules/peer/PeerSSHPolicyInfo";
+import { PeerSSHPolicyModal } from "@/modules/peer/PeerSSHPolicyModal";
 
 export const PeerSSHToggle = () => {
   const { t: translate } = useLocale();

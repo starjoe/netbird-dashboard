@@ -108,6 +108,18 @@ export const canEditGroupMembers = (
 
 const PANEL_MARGIN = 24;
 
+// Preserve unsaved changes across canvas updates that rebuild identical sets.
+export function usePanelSelection(panel: string | null | undefined, ids: Set<string>) {
+  const key = useMemo(() => JSON.stringify([panel, [...ids].sort()]), [panel, ids]);
+  const [previousKey, setPreviousKey] = useState(key);
+  const [selection, setSelection] = useState(() => new Set(ids));
+  if (previousKey !== key) {
+    setPreviousKey(key);
+    setSelection(new Set(ids));
+  }
+  return [selection, setSelection] as const;
+}
+
 export type PanelPlacement = { left: number; top: number; height: number };
 
 // Anchored to the canvas' right edge, inset to clear the header row and the toolbar.
@@ -124,23 +136,18 @@ export function usePanelPlacement({
   bottom: number;
   onPlaced?: (container: DOMRect, placement: PanelPlacement) => void;
 }) {
-  const [placement, setPlacement] = useState<PanelPlacement | null>(null);
+  const [bounds, setBounds] = useState<DOMRect | null>(null);
   const onPlacedRef = useRef(onPlaced);
   useEffect(() => {
     onPlacedRef.current = onPlaced;
   });
 
-  // Reposition in place on a width change; the open effect below replays the slide-in.
-  useEffect(() => {
-    setPlacement((p) => {
-      if (!p) return p;
-      const container = document
-        .querySelector(".react-flow")
-        ?.getBoundingClientRect();
-      if (!container) return p;
-      return { ...p, left: container.width - panelWidth - PANEL_MARGIN };
-    });
-  }, [panelWidth]);
+  if (!openKey && bounds) setBounds(null);
+  const placement = useMemo(() => bounds && ({
+    left: bounds.width - panelWidth - PANEL_MARGIN,
+    top,
+    height: bounds.height - top - bottom,
+  }), [bounds, panelWidth, top, bottom]);
 
   // Read via a ref so a width shift doesn't re-run the open sequence on an open panel.
   const panelWidthRef = useRef(panelWidth);
@@ -148,31 +155,18 @@ export function usePanelPlacement({
     panelWidthRef.current = panelWidth;
   });
 
-  // The open effect only runs on open, so resizes must re-measure here.
   useEffect(() => {
+    if (!openKey) return;
     const onResize = () => {
-      setPlacement((p) => {
-        if (!p) return p;
-        const container = document
-          .querySelector(".react-flow")
-          ?.getBoundingClientRect();
-        if (!container) return p;
-        return {
-          left: container.width - panelWidthRef.current - PANEL_MARGIN,
-          top,
-          height: container.height - top - bottom,
-        };
-      });
+      const next = document.querySelector(".react-flow")?.getBoundingClientRect();
+      if (next) setBounds((previous) => previous && next);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [top, bottom]);
+  }, [openKey]);
 
   useEffect(() => {
-    if (!openKey) {
-      setPlacement(null);
-      return;
-    }
+    if (!openKey) return;
     // The panel width settles via ResizeObserver a frame after mount.
     const timer = window.setTimeout(() => {
       const container = document
@@ -184,7 +178,7 @@ export function usePanelPlacement({
         top,
         height: container.height - top - bottom,
       };
-      setPlacement(next);
+      setBounds(container);
       onPlacedRef.current?.(container, next);
     }, 60);
     return () => window.clearTimeout(timer);
@@ -586,43 +580,9 @@ export const DestinationGroupPanel = ({
     [resources],
   );
 
-  const [selectedPeerIds, setSelectedPeerIds] = useState<Set<string>>(
-    new Set(),
-  );
-  const [selectedResourceIds, setSelectedResourceIds] = useState<Set<string>>(
-    new Set(),
-  );
-  const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
-    new Set(),
-  );
-  // Keyed by CONTENT: node updates rebuild the sets, so identity deps wiped the selection.
-  const memberPeersKey = useMemo(
-    () => [...memberPeerIds].sort().join(","),
-    [memberPeerIds],
-  );
-  const memberResourcesKey = useMemo(
-    () => [...memberResourceIds].sort().join(","),
-    [memberResourceIds],
-  );
-  const memberUsersKey = useMemo(
-    () => [...memberUserIds].sort().join(","),
-    [memberUserIds],
-  );
-  useEffect(() => {
-    setSelectedPeerIds(
-      new Set(memberPeersKey ? memberPeersKey.split(",") : []),
-    );
-  }, [groupId, memberPeersKey]);
-  useEffect(() => {
-    setSelectedResourceIds(
-      new Set(memberResourcesKey ? memberResourcesKey.split(",") : []),
-    );
-  }, [groupId, memberResourcesKey]);
-  useEffect(() => {
-    setSelectedUserIds(
-      new Set(memberUsersKey ? memberUsersKey.split(",") : []),
-    );
-  }, [groupId, memberUsersKey]);
+  const [selectedPeerIds, setSelectedPeerIds] = usePanelSelection(groupId, memberPeerIds);
+  const [selectedResourceIds, setSelectedResourceIds] = usePanelSelection(groupId, memberResourceIds);
+  const [selectedUserIds, setSelectedUserIds] = usePanelSelection(groupId, memberUserIds);
 
   const canSave = canEditMembers || canEditUsers;
   const membersDirty =
@@ -1046,10 +1006,11 @@ export const DestinationGroupPanel = ({
   };
 
   const [search, setSearch] = useState("");
+  const [previousPanel, setPreviousPanel] = useState(groupId);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setSearch("");
+
     // autoFocus only fires on mount, so refocus when switching groups too.
     searchInputRef.current?.focus();
   }, [groupId]);
@@ -1097,24 +1058,42 @@ export const DestinationGroupPanel = ({
     addedMembers,
   ]);
 
+  const sortedUsers = useMemo(
+    () =>
+      [...(users ?? [])].sort((a, b) => {
+        if (!!a.is_current !== !!b.is_current) return a.is_current ? -1 : 1;
+        const key = (u: User) => `${u.name ?? ""} ${u.email ?? ""}`.trim();
+        return key(b).localeCompare(key(a));
+      }),
+    [users],
+  );
+
+  const userCandidates = useMemo(() => {
+    if (!canEditUsers) return groupUsers;
+    return [
+      ...sortedUsers.filter((u) => u.id && memberUserIds.has(u.id)),
+      ...sortedUsers.filter((u) => u.id && !memberUserIds.has(u.id)),
+    ];
+  }, [canEditUsers, groupUsers, sortedUsers, memberUserIds]);
+
   // Row order frozen per open, so toggling and the post-save mutate don't reorder rows.
   const [rowOrder, setRowOrder] = useState<{
     peers: string[];
     resources: string[];
     users: string[];
   } | null>(null);
-  useEffect(() => {
+  if (previousPanel !== groupId) {
+    setPreviousPanel(groupId);
+    setSearch("");
     setRowOrder(null);
-  }, [groupId]);
-  useEffect(() => {
-    if (rowOrder || !groupId || !peers || !networkResources || !users) return;
+  }
+  else if (!rowOrder && groupId && peers && networkResources && users) {
     setRowOrder({
       peers: peerCandidates.map((p) => p.id ?? "").filter(Boolean),
       resources: resourceCandidates.map((r) => r.id),
       users: userCandidates.map((u) => u.id ?? "").filter(Boolean),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- candidate lists are snapshotted, not tracked
-  }, [rowOrder, groupId, peers, networkResources, users]);
+  }
 
   const peerRows = useMemo(() => {
     const pinned = rowOrder
@@ -1140,24 +1119,6 @@ export const DestinationGroupPanel = ({
         r.address?.toLowerCase().includes(query),
     );
   }, [resourceCandidates, rowOrder, query]);
-
-  const sortedUsers = useMemo(
-    () =>
-      [...(users ?? [])].sort((a, b) => {
-        if (!!a.is_current !== !!b.is_current) return a.is_current ? -1 : 1;
-        const key = (u: User) => `${u.name ?? ""} ${u.email ?? ""}`.trim();
-        return key(b).localeCompare(key(a));
-      }),
-    [users],
-  );
-
-  const userCandidates = useMemo(() => {
-    if (!canEditUsers) return groupUsers;
-    return [
-      ...sortedUsers.filter((u) => u.id && memberUserIds.has(u.id)),
-      ...sortedUsers.filter((u) => u.id && !memberUserIds.has(u.id)),
-    ];
-  }, [canEditUsers, groupUsers, sortedUsers, memberUserIds]);
 
   const userRows = useMemo(() => {
     const pinned = rowOrder
@@ -1234,11 +1195,9 @@ export const DestinationGroupPanel = ({
   const requestClose = usePanelCloseGuard(groupId, confirmDiscard, onClose);
 
   const [entered, setEntered] = useState(false);
+  if (entered && (!groupId || !placement)) setEntered(false);
   useEffect(() => {
-    if (!groupId || !placement) {
-      setEntered(false);
-      return;
-    }
+    if (!groupId || !placement) return;
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(() => setEntered(true));

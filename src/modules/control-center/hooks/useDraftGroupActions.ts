@@ -434,7 +434,7 @@ export function useDraftGroupActions() {
   );
 
   const removeNodeWithEdges = useCallback(
-    (nodeId: string) => {
+    function removeNodeWithEdges(nodeId: string) {
       // Removing a peer or resource also clears it from policies referencing it alone.
       const node = reactFlow.getNodes().find((n) => n.id === nodeId);
       const data = node?.data as

@@ -2,13 +2,13 @@ import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
 import React, { createContext, useContext, useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import { DNSRecord, DNSZone } from "@/interfaces/DNS";
 import { DNSRecordActionCell } from "@/modules/dns/zones/records/DNSRecordActionCell";
 import { DNSRecordContentCell } from "@/modules/dns/zones/records/DNSRecordContentCell";
 import { DNSRecordNameCell } from "@/modules/dns/zones/records/DNSRecordNameCell";
 import { DNSRecordTimeToLiveCell } from "@/modules/dns/zones/records/DNSRecordTimeToLiveCell";
 import { DNSRecordTypeCell } from "@/modules/dns/zones/records/DNSRecordTypeCell";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   zone: DNSZone;

@@ -14,8 +14,8 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePeer } from "@/contexts/PeerProvider";
-import { Route } from "@/interfaces/Route";
 import { useLocale } from "@/i18n/locale";
+import { Route } from "@/interfaces/Route";
 
 type Props = {
   route: Route;

@@ -13,6 +13,7 @@ import { useDomainCategory } from "@/cloud/cloud-hooks/useDomainCategory";
 import HowDidYouHearAboutUs from "@/cloud/survey/HowDidYouHearAboutUs";
 import { useAnalytics } from "@/contexts/AnalyticsProvider";
 import { useBilling } from "@/contexts/BillingProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import {
   AGENT_NETWORK_SIGNUP_SOURCE,
   SIGNUP_SOURCE_LOCAL_STORAGE_KEY,
@@ -37,12 +38,14 @@ export const NetBirdCloudProvider = () => {
   const account = useAccount();
   const accountRequest = useApiCall<Account>("/accounts", true).put;
   const signupSourceApplied = useRef(false);
+  const enrichAccount = useEventCallback(awsRequest);
+  const saveSignupSource = useEventCallback(accountRequest);
 
   useEffect(() => {
     try {
       const id = localStorage.getItem(AWS_MARKETPLACE_LOCAL_STORAGE_KEY);
       if (id) {
-        awsRequest({
+        enrichAccount({
           aws_user_id: id,
         }).then(() => {
           mutate("/integrations/billing/subscription");
@@ -51,7 +54,7 @@ export const NetBirdCloudProvider = () => {
         });
       }
     } catch (e) {}
-  }, []);
+  }, [enrichAccount, mutate]);
 
   // Apply the netbird.ai signup source once the account is available. New
   // accounts (signup form still pending) get the focused view
@@ -94,7 +97,7 @@ export const NetBirdCloudProvider = () => {
         description: isNewAccount
           ? "Agent Network focused view enabled for your account."
           : "Agent Network enabled for your account.",
-        promise: accountRequest(
+        promise: saveSignupSource(
           { id: account.id, settings },
           "/" + account.id,
         ).then(async () => {
@@ -112,7 +115,7 @@ export const NetBirdCloudProvider = () => {
           : "Enabling Agent Network...",
       });
     } catch (e) {}
-  }, [account]);
+  }, [account, saveSignupSource, mutate]);
 
   const hasFreeOrTrialAWSPlan =
     subscription?.plan_tier === PlanTier.FREE ||

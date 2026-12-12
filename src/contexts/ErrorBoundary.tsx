@@ -1,5 +1,4 @@
 import { notify } from "@components/Notification";
-import { useDebounce } from "@hooks/useDebounce";
 import { IconCircleX } from "@tabler/icons-react";
 import { ErrorResponse } from "@utils/api";
 import React, { useEffect, useState } from "react";
@@ -17,23 +16,23 @@ const ErrorBoundaryContext = React.createContext(
 
 export default function ErrorBoundaryProvider({ children }: Props) {
   const [error, setError] = useState<ErrorResponse>();
-  const errorDebounced = useDebounce(error, 300);
-
   useEffect(() => {
-    if (errorDebounced) {
-      const firstCharUpper = errorDebounced.message.charAt(0).toUpperCase();
-      const message = firstCharUpper + errorDebounced.message.slice(1);
+    if (!error) return;
+    const timer = setTimeout(() => {
+      const firstCharUpper = error.message.charAt(0).toUpperCase();
+      const message = firstCharUpper + error.message.slice(1);
       notify({
-        title: `Request failed with status code ${errorDebounced.code}`,
+        title: `Request failed with status code ${error.code}`,
         description: "Error: " + message,
         icon: <IconCircleX size={24} />,
         backgroundColor: "bg-red-500",
         duration: 10000,
-        requestId: errorDebounced.requestId,
+        requestId: error.requestId,
       });
       setError(undefined);
-    }
-  }, [errorDebounced]);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [error]);
 
   return (
     <ErrorBoundaryContext.Provider value={{ setError, error }}>

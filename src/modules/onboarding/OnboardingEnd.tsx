@@ -30,9 +30,8 @@ export const OnboardingEnd = ({ onFinish }: Props) => {
             "text-sm text-nb-gray-300 font-light mt-2 block text-center sm:px-4"
           }
         >
-          What’s next? Check out these guides to get the most out of NetBird. To
-          learn more, explore the dashboard, visit our documentation, or browse
-          our YouTube channel.
+          Explore your NetStar dashboard or learn more about the underlying
+          network in these guides from NetBird.
         </div>
 
         <div className={"mt-8 flex flex-col gap-8"}>

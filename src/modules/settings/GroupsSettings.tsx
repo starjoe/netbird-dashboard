@@ -27,8 +27,8 @@ import Badge from "@/components/Badge";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useHasChanges } from "@/hooks/useHasChanges";
-import { Account } from "@/interfaces/Account";
 import { useLocale } from "@/i18n/locale";
+import { Account } from "@/interfaces/Account";
 
 type Props = {
   account: Account;

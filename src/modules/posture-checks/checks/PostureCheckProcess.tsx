@@ -18,9 +18,9 @@ import * as React from "react";
 import { useMemo, useState } from "react";
 import AppleIcon from "@/assets/icons/AppleIcon";
 import WindowsIcon from "@/assets/icons/WindowsIcon";
+import { useLocale } from "@/i18n/locale";
 import { Process, ProcessCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: ProcessCheck;

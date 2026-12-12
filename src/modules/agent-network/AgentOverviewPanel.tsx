@@ -8,6 +8,8 @@ import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
 import GetStartedTest from "@components/ui/GetStartedTest";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
+import useFetchApi from "@utils/api";
+import { cn } from "@utils/helpers";
 import {
   BarElement,
   CategoryScale,
@@ -16,8 +18,6 @@ import {
   LinearScale,
   Tooltip,
 } from "chart.js";
-import useFetchApi from "@utils/api";
-import { cn } from "@utils/helpers";
 import dayjs from "dayjs";
 import { ActivityIcon, ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
@@ -27,6 +27,7 @@ import AgentNetworkIcon from "@/assets/icons/AgentNetworkIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { useTheme } from "@/contexts/ThemeProvider";
 import { useUsers } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import {
   AccessLogFilterId,
   useAccessLogFilters,
@@ -36,7 +37,6 @@ import {
   buildUsageOverviewQuery,
 } from "@/modules/agent-network/agentAccessLogApi";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
-import { useLocale } from "@/i18n/locale";
 
 // Register the chart.js building blocks we use. Idempotent, so it's safe
 // even when another agent-network chart already registered them.

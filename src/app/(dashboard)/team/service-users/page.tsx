@@ -9,10 +9,10 @@ import useFetchApi from "@utils/api";
 import { ExternalLinkIcon } from "lucide-react";
 import React, { lazy, Suspense } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { User } from "@/interfaces/User";
 import PageContainer from "@/layouts/PageContainer";
 import UsersTabs from "@/modules/users/UsersTabs";
-import { useLocale } from "@/i18n/locale";
 
 const ServiceUsersTable = lazy(
   () => import("@/modules/users/ServiceUsersTable"),

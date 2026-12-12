@@ -3,9 +3,9 @@ import * as React from "react";
 import Button from "@/components/Button";
 import { useGroupContext } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Peer } from "@/interfaces/Peer";
 import { User } from "@/interfaces/User";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   onRemove: () => void;

@@ -8,10 +8,10 @@ import {
 } from "@components/Tooltip";
 import { Share2 } from "lucide-react";
 import React, { useMemo } from "react";
-import { Policy } from "@/interfaces/Policy";
-import EmptyRow from "@/modules/common-table-rows/EmptyRow";
-import { parsePortsToStrings } from "@/modules/access-control/useAccessControl";
 import { useLocale } from "@/i18n/locale";
+import { Policy } from "@/interfaces/Policy";
+import { parsePortsToStrings } from "@/modules/access-control/useAccessControl";
+import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 
 // AccessControlProtoPortsCell — single column combining the protocol
 // and ports indicators. Protocol is always shown. Ports rendering:

@@ -16,10 +16,10 @@ import {
   PlusIcon,
   UserIcon,
 } from "lucide-react";
-import React, { useMemo, useReducer, useRef } from "react";
+import React, { useMemo, useReducer, useState } from "react";
 import { useHasChanges } from "@/hooks/useHasChanges";
-import type { HeaderAuthConfig } from "@/interfaces/ReverseProxy";
 import { useLocale } from "@/i18n/locale";
+import type { HeaderAuthConfig } from "@/interfaces/ReverseProxy";
 
 type HeaderType = "basic" | "bearer" | "custom";
 
@@ -340,7 +340,7 @@ function HeaderItemRow({
 }: Readonly<HeaderItemRowProps>) {
   const { t } = useLocale();
 
-  const isMaskedRef = useRef(item.existingSecret);
+  const [isMasked, setIsMasked] = useState(item.existingSecret);
 
   const handleHeaderTypeChange = (value: string) => {
     const type = value as HeaderType;
@@ -375,13 +375,13 @@ function HeaderItemRow({
             <Input
               customPrefix={<span className="min-w-[38px]">Value</span>}
               type="password"
-              showPasswordToggle={!isMaskedRef.current}
-              value={isMaskedRef.current ? MASKED_VALUE : item.value}
+              showPasswordToggle={!isMasked}
+              value={isMasked ? MASKED_VALUE : item.value}
               placeholder="e.g., AIiaSyDaGmWKa4JsXZ-HjGw7ISLn_3namBGewQe"
               {...INPUT_PROPS}
               onChange={(e) => {
-                if (isMaskedRef.current) {
-                  isMaskedRef.current = false;
+                if (isMasked) {
+                  setIsMasked(false);
                   const nativeEvent = e.nativeEvent as InputEvent;
                   onChange({ value: nativeEvent.data ?? "" });
                   return;

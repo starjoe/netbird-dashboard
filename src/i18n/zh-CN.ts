@@ -7,6 +7,7 @@ export const simplifiedChinese: Readonly<Record<string, string>> = {
   ...networksChinese,
   ...adminChinese,
   Language: "界面语言",
+  "Source & licenses": "源码与许可",
   "Control Center": "控制中心",
   Peers: "设备",
   Users: "用户",
@@ -237,7 +238,7 @@ export const simplifiedChinese: Readonly<Record<string, string>> = {
   "{count} types": "{count} 种事件",
   "{count} Event(s)": "{count} 种事件",
   "All Event Types": "所有事件类型",
-  "Get Started with NetBird": "开始使用 NetBird",
+  "Get Started with NetStar": "开始使用 NetStar",
   "Getting Started Guide": "入门指南",
   "Learn more in our": "阅读我们的",
   "It looks like you don't have any connected machines.":

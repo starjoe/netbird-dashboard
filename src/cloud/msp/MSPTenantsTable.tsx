@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { Fragment } from "react";
 import { useSWRConfig } from "swr";
 import MSPIcon from "@/assets/icons/MSPIcon";
+import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
 import { useTenants } from "@/cloud/msp/contexts/TenantsProvider";
 import { Tenant } from "@/cloud/msp/interfaces/Tenant";
 import { MSPTenantDocsLink } from "@/cloud/msp/MSPTenantDocsLink";
@@ -26,7 +27,6 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
-import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
 
 const TenantsTableColumns: ColumnDef<Tenant>[] = [
   {

@@ -19,8 +19,8 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useMemo } from "react";
 import Skeleton from "react-loading-skeleton";
-import { Network, NetworkResource } from "@/interfaces/Network";
 import { useLocale } from "@/i18n/locale";
+import { Network, NetworkResource } from "@/interfaces/Network";
 
 type Props = {
   open: boolean;
@@ -89,11 +89,11 @@ const GlobalSearchModalContent = ({ open, setOpen }: Props) => {
     key: "global-search-resources",
   });
 
-  const findNetworkByResourceId = (resourceId: string) => {
+  const findNetworkByResourceId = React.useCallback((resourceId: string) => {
     return networks?.find(
       (network) => network.resources?.some((res) => res === resourceId),
     );
-  };
+  }, [networks]);
 
   const items: AnySearchResult[] = useMemo(() => {
     if (isNetworksLoading || isResourcesLoading) return [];
@@ -120,7 +120,7 @@ const GlobalSearchModalContent = ({ open, setOpen }: Props) => {
     );
 
     return [...networkResults, ...resourceResults];
-  }, [isNetworksLoading, isResourcesLoading, networks, resources]);
+  }, [findNetworkByResourceId, isNetworksLoading, isResourcesLoading, networks, resources, router]);
 
   const [filteredItems, search, setSearch, setQuery, isSearching] = useSearch(
     items,

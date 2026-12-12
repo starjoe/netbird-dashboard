@@ -3,19 +3,20 @@ import { notify } from "@components/Notification";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import { useApiCall } from "@utils/api";
 import { Settings } from "lucide-react";
+import { useState } from "react";
 import * as React from "react";
-import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/intune.png";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useSyncedState } from "@/hooks/useSyncedState";
 import { Account } from "@/interfaces/Account";
 import { IntuneIntegration } from "@/interfaces/EDR";
+import { Group } from "@/interfaces/Group";
 import IntuneConfiguration from "@/modules/integrations/edr/intune/IntuneConfiguration";
 import IntuneSetup from "@/modules/integrations/edr/intune/IntuneSetup";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { Group } from "@/interfaces/Group";
 
 type Props = {
   account: Account;
@@ -36,11 +37,7 @@ export const Intune = ({ account }: Props) => {
     "/integrations/edr/intune",
   );
 
-  const [enabled, setEnabled] = useState(!!integration?.enabled);
-
-  useEffect(() => {
-    setEnabled(!!integration?.enabled);
-  }, [integration]);
+  const [enabled, setEnabled] = useSyncedState(!!integration?.enabled);
 
   const toggleSwitch = async () => {
     if (!integration?.tenant_id) return setSetupModal(true);

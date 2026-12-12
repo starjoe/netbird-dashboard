@@ -8,10 +8,10 @@ import integrationImage from "@/assets/integrations/s3.svg";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useIsLicensed } from "@/hooks/useIsLicensed";
+import { useLocale } from "@/i18n/locale";
 import { EventStream } from "@/interfaces/EventStream";
 import S3Setup from "@/modules/integrations/event-streaming/amazon/s3/S3Setup";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { useLocale } from "@/i18n/locale";
 
 export default function S3() {
   const { t } = useLocale();

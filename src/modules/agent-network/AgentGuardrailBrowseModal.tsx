@@ -12,9 +12,9 @@ import ModalHeader from "@components/modal/ModalHeader";
 import { cn } from "@utils/helpers";
 import { ShieldHalf } from "lucide-react";
 import React, { useState } from "react";
-import { AgentGuardrail } from "@/modules/agent-network/data/mockData";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { useLocale } from "@/i18n/locale";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import { AgentGuardrail } from "@/modules/agent-network/data/mockData";
 
 type Props = {
   open: boolean;
@@ -34,9 +34,7 @@ export default function AgentGuardrailBrowseModal({
   const { guardrails } = useAIProviders();
   const [selected, setSelected] = useState<string[]>([]);
 
-  React.useEffect(() => {
-    if (open) setSelected([]);
-  }, [open]);
+  if (!open && selected.length) setSelected([]);
 
   const toggle = (id: string) =>
     setSelected((prev) =>

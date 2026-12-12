@@ -1,14 +1,14 @@
+import { Callout } from "@components/Callout";
+import GroupBadge from "@components/ui/GroupBadge";
+import { cn } from "@utils/helpers";
 import { InfoIcon } from "lucide-react";
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useEffectEvent, useMemo } from "react";
+import { useUsers } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { AuthorizedGroups } from "@/interfaces/Policy";
-import GroupBadge from "@components/ui/GroupBadge";
-import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
-import { useUsers } from "@/contexts/UsersProvider";
-import { cn } from "@utils/helpers";
-import { Callout } from "@components/Callout";
 import { SSHUsernameSelector } from "@/modules/access-control/ssh/SSHUsernameSelector";
-import { useLocale } from "@/i18n/locale";
+import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
 
 type Props = {
   sourceGroups?: Group[];
@@ -28,7 +28,7 @@ export function SSHAuthorizedGroups({
   const isEmpty =
     !authorizedGroups || Object.keys(authorizedGroups).length === 0;
 
-  useEffect(() => {
+  const syncGroups = useEffectEvent(() => {
     if (sourceGroups) {
       let groupsMap: AuthorizedGroups = {};
       sourceGroups.forEach((sourceGroup) => {
@@ -43,7 +43,8 @@ export function SSHAuthorizedGroups({
       });
       setAuthorizedGroups?.(groupsMap);
     }
-  }, [sourceGroups]);
+  });
+  useEffect(() => { syncGroups(); }, [sourceGroups]);
 
   const handleUserNamesChange = useCallback(
     (groupName: string, values: string[]) => {

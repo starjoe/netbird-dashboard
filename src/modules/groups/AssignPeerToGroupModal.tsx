@@ -10,19 +10,19 @@ import { ColumnDef, RowSelectionState } from "@tanstack/react-table";
 import useFetchApi, { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
 import { FolderGit2, PencilLineIcon } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import * as React from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import PeerIcon from "@/assets/icons/PeerIcon";
 import { DataTable } from "@/components/table/DataTable";
 import { useUsers } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group, GroupPeer } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import { EditGroupNameModal } from "@/modules/groups/EditGroupNameModal";
 import PeerAddressCell from "@/modules/peers/PeerAddressCell";
 import PeerNameCell from "@/modules/peers/PeerNameCell";
 import { PeerOSCell } from "@/modules/peers/PeerOSCell";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   group: Group;
@@ -196,13 +196,13 @@ export const AssignGroupToPeerModalContent = ({
     });
   };
 
-  useEffect(() => {
-    if (initialPeersSet) return;
+  if (!initialPeersSet) {
     const initialSelectedPeers = getInitialSelectedPeers();
-    if (initialSelectedPeers === undefined) return;
-    setSelectedRows(initialSelectedPeers);
-    setInitialPeersSet(true);
-  }, [getInitialSelectedPeers, initialPeersSet]);
+    if (initialSelectedPeers !== undefined) {
+      setSelectedRows(initialSelectedPeers);
+      setInitialPeersSet(true);
+    }
+  }
 
   const data = useMemo(() => {
     if (!initialPeersSet) return;

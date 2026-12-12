@@ -2,12 +2,12 @@ import { notify } from "@components/Notification";
 import { useApiCall } from "@utils/api";
 import { useReducer } from "react";
 import { useSWRConfig } from "swr";
+import { useLocale } from "@/i18n/locale";
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import {
   validateLocationCheck,
   validateOSCheck,
 } from "@/modules/posture-checks/helper/PostureCheckHelper";
-import { useLocale } from "@/i18n/locale";
 
 // Posture Check Reducer Type
 type PostureCheckReducerType = {

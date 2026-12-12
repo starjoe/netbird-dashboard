@@ -2,9 +2,10 @@ import { notify } from "@components/Notification";
 import { Direction } from "@components/ui/PolicyDirection";
 import useFetchApi, { useApiCall } from "@utils/api";
 import { merge, orderBy, uniqBy } from "lodash";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePolicies } from "@/contexts/PoliciesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import {
   AuthorizedGroups,
@@ -17,7 +18,6 @@ import {
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { usePostureCheck } from "@/modules/posture-checks/usePostureCheck";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   policy?: Policy;
@@ -54,7 +54,7 @@ export const useAccessControl = ({
     useFetchApi<PostureCheck[]>("/posture-checks");
 
   const [postureChecks, setPostureChecks] = useState<PostureCheck[]>([]);
-  const postureChecksLoaded = useRef(false);
+  const [postureChecksLoaded, setPostureChecksLoaded] = useState(false);
 
   const initialPostureChecks = useMemo(() => {
     const foundChecks =
@@ -80,14 +80,10 @@ export const useAccessControl = ({
     return merge(foundChecks, templates);
   }, [policy, allPostureChecks, postureCheckTemplates]);
 
-  useEffect(() => {
-    if (postureChecksLoaded.current) return;
-
-    if (initialPostureChecks.length > 0) {
-      postureChecksLoaded.current = true;
-      setPostureChecks(initialPostureChecks);
-    }
-  }, [initialPostureChecks]);
+  if (!postureChecksLoaded && initialPostureChecks.length > 0) {
+    setPostureChecksLoaded(true);
+    setPostureChecks(initialPostureChecks);
+  }
 
   const { updatePolicy } = usePolicies();
   const firstRule = policy?.rules ? policy.rules[0] : undefined;
@@ -387,11 +383,9 @@ export const useAccessControl = ({
     );
   }, [destinationGroups, destinationResource, isDestinationPeer]);
 
-  useEffect(() => {
-    if (destinationOnlyResources && direction !== "in" && !isDestinationPeer) {
-      setDirection("in");
-    }
-  }, [destinationOnlyResources, direction, setDirection, isDestinationPeer]);
+  if (destinationOnlyResources && direction !== "in" && !isDestinationPeer) {
+    setDirection("in");
+  }
 
   return {
     protocol,

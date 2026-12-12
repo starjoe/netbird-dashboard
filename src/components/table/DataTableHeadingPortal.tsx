@@ -1,6 +1,6 @@
 import { Table } from "@tanstack/react-table";
+import { useLayoutEffect, useState } from "react";
 import * as React from "react";
-import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 type Props<TData> = {
@@ -18,20 +18,15 @@ export const DataTableHeadingPortal = function <TData>({
   manualPagination,
   hasActiveFilters,
 }: Props<TData>) {
-  const hasMounted = useRef(false);
   // One container for the component's lifetime: a new one per render would
   // make React delete and recreate the count text on every table update.
   const [portalContainer] = useState(() =>
     typeof document === "undefined" ? null : document.createElement("span"),
   );
-  const initialTotalRecords = useRef<number | undefined>(undefined);
-
-  if (
-    manualPagination &&
-    totalRecords !== undefined &&
-    initialTotalRecords.current === undefined
-  ) {
-    initialTotalRecords.current = totalRecords;
+  const [highestTotal, setHighestTotal] = useState<number>();
+  if (manualPagination && totalRecords !== undefined &&
+      (highestTotal === undefined || totalRecords > highestTotal)) {
+    setHighestTotal(totalRecords);
   }
 
   useLayoutEffect(() => {
@@ -41,28 +36,19 @@ export const DataTableHeadingPortal = function <TData>({
   }, [headingTarget, portalContainer]);
 
   if (!headingTarget || !portalContainer) return;
-  if (!hasMounted.current) hasMounted.current = true;
 
   const filteredItems = manualPagination
     ? totalRecords
     : table?.getFilteredRowModel().rows.length;
 
-  const getTotalRecords = () => {
-    if (Number(initialTotalRecords.current) < Number(filteredItems)) {
-      initialTotalRecords.current = filteredItems;
-      return filteredItems;
-    }
-    return initialTotalRecords.current;
-  };
-
   const totalItems = manualPagination
-    ? getTotalRecords()
+    ? highestTotal
     : table?.getPreFilteredRowModel().rows.length;
 
   if (!totalItems || totalItems == 1) return;
 
   const hasAnyFiltersActive = manualPagination
-    ? hasActiveFilters ?? totalRecords !== initialTotalRecords.current
+    ? hasActiveFilters ?? totalRecords !== highestTotal
     : table &&
       !(
         table?.getState().columnFilters.length <= 0 &&

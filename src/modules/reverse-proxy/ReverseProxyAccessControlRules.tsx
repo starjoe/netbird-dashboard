@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { Label } from "@components/Label";
-import HelpText from "@components/HelpText";
 import Button from "@components/Button";
+import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
+import { Label } from "@components/Label";
+import {
+  SelectDropdown,
+  SelectOption,
+} from "@components/select/SelectDropdown";
 import { hostSuffixFor, isIPv6, isValidIP } from "@utils/ip";
 import {
   FlagIcon,
@@ -13,14 +16,12 @@ import {
   ShieldXIcon,
   WorkflowIcon,
 } from "lucide-react";
-import {
-  SelectDropdown,
-  SelectOption,
-} from "@components/select/SelectDropdown";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { CountrySelector } from "@/components/ui/CountrySelector";
+import { useEventCallback } from "@/hooks/useEventCallback";
+import { useLocale } from "@/i18n/locale";
 import { AccessRestrictions, CrowdSecMode } from "@/interfaces/ReverseProxy";
 import { ReverseProxyCrowdSecIPReputation } from "@/modules/reverse-proxy/ReverseProxyCrowdSecIPReputation";
-import { useLocale } from "@/i18n/locale";
 
 type AccessAction = "allow" | "block";
 type AccessRuleType = "country" | "ip" | "cidr";
@@ -216,25 +217,19 @@ export const ReverseProxyAccessControlRules = ({
     [errors],
   );
 
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
-
-  const onValidationChangeRef = useRef(onValidationChange);
-  onValidationChangeRef.current = onValidationChange;
-
-  useEffect(() => {
-    if (!supportsCrowdSec) {
-      setCrowdsecMode(CrowdSecMode.OFF);
-    }
-  }, [supportsCrowdSec]);
+  const publishChange = useEventCallback(onChange);
+  const publishValidation = useEventCallback((invalid: boolean) => onValidationChange?.(invalid));
+  if (!supportsCrowdSec && crowdsecMode !== CrowdSecMode.OFF) {
+    setCrowdsecMode(CrowdSecMode.OFF);
+  }
 
   useEffect(() => {
-    onChangeRef.current(rulesToRestrictions(rules, crowdsecMode));
-  }, [rules, crowdsecMode]);
+    publishChange(rulesToRestrictions(rules, crowdsecMode));
+  }, [rules, crowdsecMode, publishChange]);
 
   useEffect(() => {
-    onValidationChangeRef.current?.(hasErrors);
-  }, [hasErrors]);
+    publishValidation(hasErrors);
+  }, [hasErrors, publishValidation]);
 
   return (
     <div className={"flex-col flex"}>

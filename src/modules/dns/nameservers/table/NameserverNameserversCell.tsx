@@ -7,8 +7,8 @@ import {
 } from "@components/Tooltip";
 import { Server } from "lucide-react";
 import React from "react";
-import { NameserverGroup } from "@/interfaces/Nameserver";
 import { useLocale } from "@/i18n/locale";
+import { NameserverGroup } from "@/interfaces/Nameserver";
 
 type Props = {
   ns: NameserverGroup;

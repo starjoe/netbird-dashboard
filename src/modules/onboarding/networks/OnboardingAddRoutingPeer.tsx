@@ -7,6 +7,7 @@ import { CopyIcon, DownloadIcon, KeyRoundIcon } from "lucide-react";
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkRouter } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -69,6 +70,8 @@ export const OnboardingAddRoutingPeer = ({
   /**
    * Detect routing peer based on group and add it to the network
    */
+  const createRouter = useEventCallback(routerRequest.post);
+  const notifyAdded = useEventCallback(onRoutingPeerAdded);
   useEffect(() => {
     const routingPeer = peers?.find(
       (p) => p.groups?.some((g) => g.name === "Routing Peers"),
@@ -76,8 +79,7 @@ export const OnboardingAddRoutingPeer = ({
     const hasNetworkRoutingPeer =
       network?.routers?.find((r) => r === routingPeer?.id) !== undefined;
     if (routingPeer && network && !hasNetworkRoutingPeer) {
-      routerRequest
-        .post(
+      createRouter(
           {
             peer: routingPeer.id,
             metric: 9999,
@@ -87,10 +89,10 @@ export const OnboardingAddRoutingPeer = ({
           `/${network.id}/routers`,
         )
         .then(() => {
-          onRoutingPeerAdded(routingPeer);
+          notifyAdded(routingPeer);
         });
     }
-  }, [network, peers]);
+  }, [network, peers, createRouter, notifyAdded]);
 
   /**
    * Copy the setup key to clipboard

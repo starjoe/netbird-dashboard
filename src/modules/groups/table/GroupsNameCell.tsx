@@ -3,8 +3,8 @@ import TextWithTooltip from "@components/ui/TextWithTooltip";
 import { useRouter } from "next/navigation";
 import React from "react";
 import CircleIcon from "@/assets/icons/CircleIcon";
-import { Group } from "@/interfaces/Group";
 import { useLocale } from "@/i18n/locale";
+import { Group } from "@/interfaces/Group";
 
 type Props = {
   active: boolean;

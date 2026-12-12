@@ -41,12 +41,12 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import {
   PolicyBudgetLimit,
   PolicyLimits,
   PolicyTokenLimit,
 } from "@/modules/agent-network/data/mockData";
-import { useLocale } from "@/i18n/locale";
 
 type LimitKind = "token" | "budget";
 

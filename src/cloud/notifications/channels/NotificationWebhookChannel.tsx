@@ -1,8 +1,13 @@
-import * as React from "react";
-import { useState } from "react";
 import Breadcrumbs from "@components/Breadcrumbs";
 import Button from "@components/Button";
 import Card from "@components/Card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@components/DropdownMenu";
+import { notify } from "@components/Notification";
 import TruncatedText from "@components/ui/TruncatedText";
 import { cn } from "@utils/helpers";
 import {
@@ -13,23 +18,18 @@ import {
   SquarePen,
   Trash2,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@components/DropdownMenu";
-import { notify } from "@components/Notification";
+import * as React from "react";
+import { useState } from "react";
+import NotificationWebhookModal from "@/cloud/notifications/channels/NotificationWebhookModal";
 import { NotificationEventTypes } from "@/cloud/notifications/NotificationEventTypes";
+import { useNotifications } from "@/cloud/notifications/NotificationProvider";
+import { useDialog } from "@/contexts/DialogProvider";
+import { usePermissions } from "@/contexts/PermissionsProvider";
 import {
   NotificationChannel,
   NotificationEventType,
   NotificationWebhookChannel as WebhookTarget,
 } from "@/interfaces/NotificationChannel";
-import { useNotifications } from "@/cloud/notifications/NotificationProvider";
-import { useDialog } from "@/contexts/DialogProvider";
-import { usePermissions } from "@/contexts/PermissionsProvider";
-import NotificationWebhookModal from "@/cloud/notifications/channels/NotificationWebhookModal";
 
 type Props = {
   channel: NotificationChannel;

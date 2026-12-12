@@ -222,13 +222,12 @@ export const DraftInstallPeerModal = () => {
 
   // Undo can restore a node whose key was revoked on removal, and SetupModal hides
   // its generator whenever a key is passed. Clear a dead key on open so it returns.
-  const [keyRevoked, setKeyRevoked] = React.useState(false);
+  const [revokedNode, setRevokedNode] = React.useState<string>();
+  const keyRevoked = !!revokedNode && revokedNode === installModal?.nodeId;
+  if (revokedNode && (!keyRevoked || !installModal?.setupKey)) setRevokedNode(undefined);
   React.useEffect(() => {
     const nodeId = installModal?.nodeId;
-    if (!nodeId || !installModal?.setupKey) {
-      setKeyRevoked(false);
-      return;
-    }
+    if (!nodeId || !installModal?.setupKey) return;
     const draftId = nodeId.replace("peer-", "");
     const setupKeyId = readPlaceholder(draftId).setupKeyId;
     if (!setupKeyId) return;
@@ -238,7 +237,7 @@ export const DraftInstallPeerModal = () => {
       if (cancelled) return;
       // Absent counts as dead too: teardown may already have deleted it.
       if (key && !key.revoked) return;
-      setKeyRevoked(true);
+      setRevokedNode(nodeId);
       writeToPlaceholder(draftId, { setupKey: undefined, setupKeyId: undefined });
       clearInstallPeerKey(draftId);
     })();

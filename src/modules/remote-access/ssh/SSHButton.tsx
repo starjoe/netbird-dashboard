@@ -5,9 +5,9 @@ import * as React from "react";
 import { useState } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Peer } from "@/interfaces/Peer";
+import { isSSHSupportedOnOS } from "@/modules/remote-access/osSupport";
 import { SSHCredentialsModal } from "@/modules/remote-access/ssh/SSHCredentialsModal";
 import { SSHTooltip } from "@/modules/remote-access/ssh/SSHTooltip";
-import { isSSHSupportedOnOS } from "@/modules/remote-access/osSupport";
 
 type Props = {
   peer: Peer;

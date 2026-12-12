@@ -17,9 +17,9 @@ import {
   RocketIcon,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import { isClusterConnected } from "@/interfaces/ReverseProxy";
 import { useProxyCluster } from "@/modules/reverse-proxy/clusters/useProxyCluster";
-import { useLocale } from "@/i18n/locale";
 
 // Synced from templates/reverse-proxy/netbird-proxy-cfn.yaml by the
 // sync-deploy-templates workflow.
@@ -380,25 +380,26 @@ const HetznerDeploy = ({
   // don't call the API on every keystroke.
   useEffect(() => {
     const apiToken = hetznerToken.trim();
-    if (apiToken.length < 32) {
-      setCatalog(null);
-      setCatalogError("");
-      return;
-    }
+    if (apiToken.length < 32) return;
+    let cancelled = false;
     const timer = setTimeout(() => {
       setIsLoadingCatalog(true);
       setCatalogError("");
       fetchHetznerCatalog(apiToken)
-        .then(setCatalog)
+        .then((result) => { if (!cancelled) setCatalog(result); })
         .catch((err) => {
+          if (cancelled) return;
           setCatalog(null);
           setCatalogError(
             err instanceof Error ? err.message : "request failed",
           );
         })
-        .finally(() => setIsLoadingCatalog(false));
+        .finally(() => { if (!cancelled) setIsLoadingCatalog(false); });
     }, 600);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [hetznerToken]);
 
   const locationOptions = useMemo(
@@ -420,29 +421,21 @@ const HetznerDeploy = ({
       }));
   }, [catalog, location]);
 
-  useEffect(() => {
-    if (!catalog) return;
-    if (!catalog.locations.some((l) => l.name === location)) {
-      const preferred =
-        catalog.locations.find((l) => l.name === "nbg1") ??
-        catalog.locations[0];
-      setLocation(preferred?.name ?? "");
+  if (catalog) {
+    const preferred = catalog.locations.find((l) => l.name === "nbg1") ?? catalog.locations[0];
+    const nextLocation = preferred?.name ?? "";
+    if (location !== nextLocation && !catalog.locations.some((l) => l.name === location)) {
+      setLocation(nextLocation);
     }
-  }, [catalog, location]);
-
-  useEffect(() => {
-    if (!catalog || !location) return;
-    if (!serverTypeOptions.some((o) => o.value === serverType)) {
-      setServerType(serverTypeOptions[0]?.value ?? "");
+    const firstType = serverTypeOptions[0]?.value ?? "";
+    if (location && serverType !== firstType && !serverTypeOptions.some((o) => o.value === serverType)) {
+      setServerType(firstType);
     }
-  }, [catalog, location, serverTypeOptions, serverType]);
-
-  useEffect(() => {
-    if (!catalog) return;
-    if (!catalog.sshKeys.some((k) => String(k.id) === sshKeyId)) {
-      setSshKeyId(catalog.sshKeys[0] ? String(catalog.sshKeys[0].id) : "");
+    const firstKey = catalog.sshKeys[0] ? String(catalog.sshKeys[0].id) : "";
+    if (sshKeyId !== firstKey && !catalog.sshKeys.some((k) => String(k.id) === sshKeyId)) {
+      setSshKeyId(firstKey);
     }
-  }, [catalog, sshKeyId]);
+  }
 
   const deploy = async () => {
     setIsDeploying(true);
@@ -549,9 +542,12 @@ const HetznerDeploy = ({
           type={"password"}
           placeholder={"Paste your Hetzner Cloud API token here"}
           value={hetznerToken}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setHetznerToken(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            setHetznerToken(e.target.value);
+            setCatalog(null);
+            setCatalogError("");
+            setIsLoadingCatalog(false);
+          }}
         />
       </div>
       {catalogError && (

@@ -19,13 +19,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import { useLocale } from "@/i18n/locale";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import {
   ManagementUrlStep,
   NetBirdUpCommand,
   RoutingPeerSetupKeyInfo,
 } from "@/modules/setup-netbird-modal/SetupModal";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey?: string;

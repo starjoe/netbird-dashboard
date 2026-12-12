@@ -8,8 +8,8 @@ import React from "react";
 import { useAuthService } from "@/cloud/cloud-hooks/useAuthService";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
-import { Account } from "@/interfaces/Account";
 import { useLocale } from "@/i18n/locale";
+import { Account } from "@/interfaces/Account";
 
 type Props = {
   account: Account;
@@ -45,8 +45,8 @@ export default function DangerZoneTab({ account }: Props) {
     });
 
     notify({
-      title: t("Delete NetBird account"),
-      description: t("NetBird account was successfully deleted."),
+      title: t("Delete NetStar account"),
+      description: t("NetStar account was successfully deleted."),
       promise: deletePromise,
       loadingMessage: t("Deleting the account..."),
     });
@@ -54,9 +54,9 @@ export default function DangerZoneTab({ account }: Props) {
 
   const handleConfirm = async () => {
     const choice = await confirm({
-      title: t("Delete NetBird account"),
+      title: t("Delete NetStar account"),
       description: t(
-        "Are you sure you want to delete your NetBird account? This action cannot be undone.",
+        "Are you sure you want to delete your NetStar account? This action cannot be undone.",
       ),
       confirmText: t("Delete"),
       cancelText: t("Cancel"),
@@ -82,7 +82,7 @@ export default function DangerZoneTab({ account }: Props) {
                   "text-xl font-medium mb-2 !text-red-900 dark:!text-red-50"
                 }
               >
-                {t("Delete NetBird account")}
+                {t("Delete NetStar account")}
               </p>
               <p className={"!text-red-900/80 dark:!text-red-50/80"}>
                 {t(

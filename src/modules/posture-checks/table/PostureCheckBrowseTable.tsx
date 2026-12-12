@@ -11,10 +11,10 @@ import {
 import useFetchApi from "@utils/api";
 import React, { useState } from "react";
 import { useSWRConfig } from "swr";
+import { useLocale } from "@/i18n/locale";
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckChecksCell } from "@/modules/posture-checks/table/cells/PostureCheckChecksCell";
 import { PostureCheckNameCell } from "@/modules/posture-checks/table/cells/PostureCheckNameCell";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   onAdd: (checks: PostureCheck[]) => void;

@@ -3,8 +3,8 @@ import { notify } from "@components/Notification";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import { useApiCall } from "@utils/api";
 import { Settings } from "lucide-react";
+import { useState } from "react";
 import * as React from "react";
-import { useEffect, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/crowdstrike.png";
 import { useDialog } from "@/contexts/DialogProvider";
@@ -35,11 +35,7 @@ export const CrowdStrike = ({ account }: Props) => {
     "/integrations/edr/falcon",
   );
 
-  const [enabled, setEnabled] = useState(!!integration?.enabled);
-
-  useEffect(() => {
-    setEnabled(!!integration?.enabled);
-  }, [integration]);
+  const enabled = !!integration?.enabled;
 
   const { confirm } = useDialog();
 

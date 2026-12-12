@@ -6,9 +6,9 @@ import { cn, generateColorFromString } from "@utils/helpers";
 import { orderBy } from "lodash";
 import * as React from "react";
 import { useMemo } from "react";
+import { useLocale } from "@/i18n/locale";
 import { User } from "@/interfaces/User";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   users: User[];

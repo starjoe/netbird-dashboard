@@ -6,12 +6,12 @@ import SkeletonTable, {
 import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { Suspense } from "react";
+import { useLocale } from "@/i18n/locale";
 import {
   REVERSE_PROXY_DOCS_LINK,
   ReverseProxyFlatTarget,
 } from "@/interfaces/ReverseProxy";
 import { ReverseProxyFlatTargetsTable } from "@/modules/reverse-proxy/targets/flat/ReverseProxyFlatTargetsTable";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   targets: ReverseProxyFlatTarget[];

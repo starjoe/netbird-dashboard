@@ -6,8 +6,8 @@ import { cn } from "@utils/helpers";
 import { FolderSearch } from "lucide-react";
 import * as React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { PostureCheck } from "@/interfaces/PostureCheck";
 import { useLocale } from "@/i18n/locale";
+import { PostureCheck } from "@/interfaces/PostureCheck";
 
 export function PostureCheckNoChecksInfo({
   onAddClick,

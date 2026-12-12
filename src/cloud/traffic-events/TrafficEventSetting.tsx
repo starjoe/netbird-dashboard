@@ -1,4 +1,3 @@
-import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import HelpText from "@components/HelpText";
@@ -22,8 +21,9 @@ import { useFeatureLockReason } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { Account } from "@/interfaces/Account";
 import { useSelfhostCapabilities } from "@/hooks/useSelfhostCapabilities";
+import { useLocale } from "@/i18n/locale";
+import { Account } from "@/interfaces/Account";
 import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
 import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
