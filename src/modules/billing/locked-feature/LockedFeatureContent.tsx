@@ -67,7 +67,7 @@ export const LockedFeatureContent = ({
                 { feature: t(featureText) },
               )}{" "}
               <InlineLink
-                href="https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md"
+                href="https://github.com/starjoe/netstar-server/blob/selfhost-traffic/SELFHOST.md"
                 target="_blank"
               >
                 {t("Self-hosted setup")}
