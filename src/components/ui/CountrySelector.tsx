@@ -34,7 +34,7 @@ export const CountrySelector = ({ value, onChange, iconSize = 20, popoverWidth, 
         icon: flag,
       } as SelectOption;
     }) as SelectOption[];
-  }, [countries]);
+  }, [countries, iconSize]);
 
   return (
     <div className={"block w-full"}>

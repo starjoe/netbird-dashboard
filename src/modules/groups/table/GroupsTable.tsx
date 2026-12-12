@@ -21,7 +21,7 @@ import {
 import { removeAllSpaces } from "@utils/helpers";
 import { Layers3Icon } from "lucide-react";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import DNSIcon from "@/assets/icons/DNSIcon";
 import DNSZoneIcon from "@/assets/icons/DNSZoneIcon";
@@ -33,6 +33,7 @@ import { AddGroupButton } from "@/components/ui/AddGroupButton";
 import { GroupProvider } from "@/contexts/GroupProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useLocale } from "@/i18n/locale";
 import { GroupsMultiSelect } from "@/modules/groups/GroupsMultiSelect";
 import GroupsActionCell from "@/modules/groups/table/GroupsActionCell";
 import GroupsCountCell from "@/modules/groups/table/GroupsCountCell";
@@ -43,7 +44,6 @@ import useGroupsUsage, {
   GroupUsage,
   isGroupInUse,
 } from "@/modules/groups/useGroupsUsage";
-import { useLocale } from "@/i18n/locale";
 
 export const GroupsTableColumns: ColumnDef<GroupUsage>[] = [
   {
@@ -334,22 +334,15 @@ export default function GroupsTable({ headingTarget }: Readonly<Props>) {
     [groups, selectedRows],
   );
 
-  // Drop selections whose group has been deleted or has picked up a dependency
-  // since it was checked, so a group can never silently re-enter the batch when
-  // it becomes deletable again. Returning `prev` untouched matters: `groups` is
-  // recomputed from seven endpoints, so this runs on every revalidation.
-  useEffect(() => {
-    setSelectedRows((prev) => {
-      const selectedIds = Object.keys(prev);
-      if (selectedIds.length === 0) return prev;
-      const deletableIds = new Set(
-        groups?.filter(canDeleteGroup).map((group) => group.id),
-      );
-      const remaining = selectedIds.filter((id) => deletableIds.has(id));
-      if (remaining.length === selectedIds.length) return prev;
-      return Object.fromEntries(remaining.map((id) => [id, prev[id]]));
-    });
-  }, [groups]);
+  // Once a group becomes ineligible, keep it out of future batch actions.
+  const selectedIds = Object.keys(selectedRows);
+  if (selectedIds.length > 0) {
+    const deletableIds = new Set(groups?.filter(canDeleteGroup).map((group) => group.id));
+    const remaining = selectedIds.filter((id) => deletableIds.has(id));
+    if (remaining.length !== selectedIds.length) {
+      setSelectedRows(Object.fromEntries(remaining.map((id) => [id, selectedRows[id]])));
+    }
+  }
 
   // Default sorting state of the table
   const [sorting, setSorting] = useLocalStorage<SortingState>(

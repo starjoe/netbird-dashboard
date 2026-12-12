@@ -3,10 +3,10 @@ import { useApiCall } from "@utils/api";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { SetupKey } from "@/interfaces/SetupKey";
 import GroupsRow from "@/modules/common-table-rows/GroupsRow";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   setupKey: SetupKey;

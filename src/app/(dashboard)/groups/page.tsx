@@ -9,8 +9,8 @@ import React, { lazy, Suspense } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import InlineLink from "@/components/InlineLink";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import PageContainer from "@/layouts/PageContainer";
 import { useLocale } from "@/i18n/locale";
+import PageContainer from "@/layouts/PageContainer";
 
 const GroupsTable = lazy(() => import("@/modules/groups/table/GroupsTable"));
 

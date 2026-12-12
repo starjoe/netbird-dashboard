@@ -25,9 +25,9 @@ import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useLocale } from "@/i18n/locale";
 import { Role, User } from "@/interfaces/User";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
-import { useLocale } from "@/i18n/locale";
 
 interface MultiSelectProps {
   value?: Role;

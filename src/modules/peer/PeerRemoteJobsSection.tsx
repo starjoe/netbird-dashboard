@@ -5,9 +5,9 @@ import Paragraph from "@/components/Paragraph";
 import SkeletonTable, {
   SkeletonTableHeader,
 } from "@/components/skeletons/SkeletonTable";
+import { useLocale } from "@/i18n/locale";
 import { Job } from "@/interfaces/Job";
 import useFetchApi from "@/utils/api";
-import { useLocale } from "@/i18n/locale";
 
 const PeerRemoteJobsTable = lazy(
   () => import("@/modules/jobs/table/PeerRemoteJobsTable"),

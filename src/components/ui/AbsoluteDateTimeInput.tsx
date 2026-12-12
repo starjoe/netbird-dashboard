@@ -62,7 +62,7 @@ const Time = ({
     if (options.date?.getTime() !== value?.getTime()) {
       update({ ...options, date: value });
     }
-  }, [value]);
+  }, [value, options, update]);
 
   const { ref, ...rootProps } = getRootProps();
 

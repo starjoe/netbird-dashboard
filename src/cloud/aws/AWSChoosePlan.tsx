@@ -13,6 +13,7 @@ import Skeleton from "react-loading-skeleton";
 import AWSMarketplaceLogo from "@/assets/integrations/aws-marketplace.svg";
 import { useBilling } from "@/contexts/BillingProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Currency, Plan } from "@/interfaces/Plan";
 import { PlanTier } from "@/interfaces/Subscription";
 import { PlanCard, PlanLoadingSkeleton } from "@/modules/billing/PlanCard";
@@ -54,12 +55,10 @@ export const AWSChoosePlan = ({ onSuccess }: Props) => {
   const hasActiveAWSPlan = hasPlan && subscription?.provider === "aws";
 
   // If there is an active AWS plan, skip the plan selection
+  const notifySuccess = useEventCallback(() => onSuccess?.());
   useEffect(() => {
-    if (hasActiveAWSPlan) {
-      onSuccess?.();
-      setOpen(false);
-    }
-  }, [hasActiveAWSPlan]);
+    if (hasActiveAWSPlan) notifySuccess();
+  }, [hasActiveAWSPlan, notifySuccess]);
 
   const subscribeToPlan = async (plan: Plan) => {
     let name = plan?.name?.toLowerCase() || "";
@@ -85,7 +84,7 @@ export const AWSChoosePlan = ({ onSuccess }: Props) => {
   };
 
   return (
-    <Modal open={open}>
+    <Modal open={open && !hasActiveAWSPlan}>
       <ModalPortal>
         <DialogContent
           className={

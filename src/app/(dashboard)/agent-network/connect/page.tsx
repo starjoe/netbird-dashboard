@@ -3,6 +3,7 @@
 import Paragraph from "@components/Paragraph";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import React from "react";
+import { useLocale } from "@/i18n/locale";
 import PageContainer from "@/layouts/PageContainer";
 import {
   AgentConnectTabs,
@@ -11,7 +12,6 @@ import {
 import EndpointBadge from "@/modules/agent-network/EndpointBadge";
 import ConnectProvidersTable from "@/modules/agent-network/table/ConnectProvidersTable";
 import { useMyAgentNetworkSetup } from "@/modules/agent-network/useMyAgentNetworkSetup";
-import { useLocale } from "@/i18n/locale";
 
 // ConnectAgentPage is the caller-scoped self-service view: the endpoint to
 // configure tools with and the per-tool config that goes with it — the one

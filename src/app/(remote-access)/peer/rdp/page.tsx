@@ -1,13 +1,14 @@
 "use client";
 
-import { sendErrorNotification } from "@/modules/remote-access/errorNotification";
 import FullScreenLoading from "@components/ui/FullScreenLoading";
+import { getOperatingSystem } from "@hooks/useOperatingSystem";
 import useFetchApi from "@utils/api";
+import { cn } from "@utils/helpers";
 import { Loader2Icon } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import type { Peer } from "@/interfaces/Peer";
-import { getOperatingSystem } from "@hooks/useOperatingSystem";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
+import type { Peer } from "@/interfaces/Peer";
+import { sendErrorNotification } from "@/modules/remote-access/errorNotification";
 import { RDPCertificateModal } from "@/modules/remote-access/rdp/RDPCertificateModal";
 import { RDPCredentialsModal } from "@/modules/remote-access/rdp/RDPCredentialsModal";
 import { useRDPQueryParams } from "@/modules/remote-access/rdp/useRDPQueryParams";
@@ -20,7 +21,6 @@ import {
   NetBirdStatus,
   useNetBirdClient,
 } from "@/modules/remote-access/useNetBirdClient";
-import { cn } from "@utils/helpers";
 
 export default function RDPPage() {
   const { peerId, ipVersion } = useRDPQueryParams();
@@ -51,6 +51,7 @@ function RDPSession({ peer, ipVersion }: Props) {
   const client = useNetBirdClient();
   const [isNetBirdConnecting, setIsNetBirdConnecting] = useState(false);
   const rdp = useRemoteDesktop(client);
+  const { canvasRef } = rdp;
   const [credentialsModal, setCredentialsModal] = useState(true);
   const [credentials, setCredentials] = useState<RDPCredentials | null>(null);
   const connected = useRef(false);
@@ -98,7 +99,7 @@ function RDPSession({ peer, ipVersion }: Props) {
         status = NetBirdStatus.DISCONNECTED;
       } catch (error) {
         sendErrorNotification(
-          "NetBird Connection Error",
+          "NetStar Connection Error",
           (error as Error).message,
         );
         return;
@@ -115,7 +116,7 @@ function RDPSession({ peer, ipVersion }: Props) {
         setIsNetBirdConnecting(false);
       } catch (error) {
         sendErrorNotification(
-          "NetBird Connection Error",
+          "NetStar Connection Error",
           (error as Error).message,
         );
         setIsNetBirdConnecting(false);
@@ -139,14 +140,13 @@ function RDPSession({ peer, ipVersion }: Props) {
       });
       if (result === RDPStatus.CONNECTED) {
         connected.current = true;
-      } else {
       }
     } catch (error) {
       sendErrorNotification("RDP Connection Error", (error as Error).message);
       setCredentialsModal(true);
       await reset();
     }
-  }, [credentials, rdpHost, rdp, reset]);
+  }, [credentials, rdp, rdpHost, peer, reset]);
 
   /**
    * Establish RDP session when NetBird connection is ready
@@ -180,7 +180,6 @@ function RDPSession({ peer, ipVersion }: Props) {
     if (client.error) {
       sendErrorNotification("NetBird Client Error", client.error);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rdp.error, client.error]);
 
   /**
@@ -196,11 +195,7 @@ function RDPSession({ peer, ipVersion }: Props) {
   /**
    * Close credentials modal when RDP is connected
    */
-  useEffect(() => {
-    if (rdp.status === RDPStatus.CONNECTED) {
-      setCredentialsModal(false);
-    }
-  }, [rdp.status]);
+  if (credentialsModal && rdp.status === RDPStatus.CONNECTED) setCredentialsModal(false);
 
   const isLoading =
     client.status === NetBirdStatus.CONNECTING ||
@@ -242,7 +237,7 @@ function RDPSession({ peer, ipVersion }: Props) {
 
       {/* RDP Canvas  */}
       <canvas
-        ref={rdp.canvasRef}
+        ref={canvasRef}
         className={cn(
           rdp.status === RDPStatus.CONNECTED ? "block" : "hidden",
           "w-full h-full select-none bg-nb-gray-950",

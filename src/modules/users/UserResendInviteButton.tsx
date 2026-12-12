@@ -6,8 +6,8 @@ import { Loader2, MailIcon } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { User } from "@/interfaces/User";
 import { useLocale } from "@/i18n/locale";
+import { User } from "@/interfaces/User";
 
 type Props = {
   user: User;

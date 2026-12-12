@@ -50,7 +50,7 @@ export const TrialOrUpgradeButton = ({
     startTrial(foundPlan, feature).finally(() => setIsLoading(false));
   };
 
-  const RegularUserContent = () => {
+  const renderRegularUserContent = () => {
     return (
       <div>
         <div>
@@ -62,7 +62,7 @@ export const TrialOrUpgradeButton = ({
     );
   };
 
-  const PlansAndBillingButton = () => {
+  const renderPlansAndBillingButton = () => {
     return (
       <div className={"relative top-1 min-w-[160px]"}>
         <Button
@@ -78,7 +78,7 @@ export const TrialOrUpgradeButton = ({
     );
   };
 
-  const TrialButton = () => {
+  const renderTrialButton = () => {
     return (
       <div
         className={cn(
@@ -137,11 +137,11 @@ export const TrialOrUpgradeButton = ({
 
   if (!isNetBirdCloud())
     return <SelfHostedUpgradeButton variant={variant} feature={feature} />;
-  if (!isOwnerOrAdmin) return <RegularUserContent />;
-  if (!isTrialAvailable) return <PlansAndBillingButton />;
-  if (!offerTrial) return <PlansAndBillingButton />;
-  if (!canUpgrade && isTooltip) return <PlansAndBillingButton />;
-  return <TrialButton />;
+  if (!isOwnerOrAdmin) return renderRegularUserContent();
+  if (!isTrialAvailable) return renderPlansAndBillingButton();
+  if (!offerTrial) return renderPlansAndBillingButton();
+  if (!canUpgrade && isTooltip) return renderPlansAndBillingButton();
+  return renderTrialButton();
 };
 
 export const SelfHostedUpgradeButton = ({

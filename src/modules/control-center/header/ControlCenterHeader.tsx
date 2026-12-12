@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { useDestinationGroup } from "@/modules/control-center/contexts/ControlCenterContext";
 import {
   useCanvasState,
@@ -53,7 +54,6 @@ import {
   isFrameNode,
   useStructuralNodes,
 } from "@/modules/control-center/utils/helpers";
-import { useLocale } from "@/i18n/locale";
 
 // Sized to the longest option label (~6.5px/char at text-xs), clamped to 256px.
 const networkSelectorWidth = (labels: unknown[]) => {

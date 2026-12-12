@@ -1,8 +1,8 @@
 import Button from "@components/Button";
 import { Modal, ModalContent } from "@components/modal/Modal";
 import { DownloadIcon } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
 import * as React from "react";
-import { useEffect, useState } from "react";
 import { Peer } from "@/interfaces/Peer";
 import { SetupModalContent } from "@/modules/setup-netbird-modal/SetupModal";
 
@@ -22,8 +22,9 @@ export const OnboardingFirstDevice = ({
   /**
    * Continue to next step once first device is recognized
    */
+  const finish = useEffectEvent(() => onFinish?.());
   useEffect(() => {
-    firstDevice && onFinish?.();
+    firstDevice && finish();
   }, [firstDevice]);
 
   return (

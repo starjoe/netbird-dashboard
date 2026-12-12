@@ -14,9 +14,9 @@ import InlineLink from "@components/InlineLink";
 import SquareIcon from "@components/SquareIcon";
 import { DataTable } from "@components/table/DataTable";
 import DataTableHeader from "@components/table/DataTableHeader";
+import { ToggleSwitch } from "@components/ToggleSwitch";
 import GetStartedTest from "@components/ui/GetStartedTest";
 import MultipleGroups from "@components/ui/MultipleGroups";
-import { ToggleSwitch } from "@components/ToggleSwitch";
 import { IconCirclePlus } from "@tabler/icons-react";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
 import { cn } from "@utils/helpers";
@@ -40,17 +40,17 @@ import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
-import ActiveInactiveRow from "@/modules/common-table-rows/ActiveInactiveRow";
-import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 import AgentBudgetRuleModal from "@/modules/agent-network/AgentBudgetRuleModal";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import {
   AgentBudgetRule,
   PolicyBudgetLimit,
   PolicyTokenLimit,
 } from "@/modules/agent-network/data/mockData";
-import { useLocale } from "@/i18n/locale";
+import ActiveInactiveRow from "@/modules/common-table-rows/ActiveInactiveRow";
+import EmptyRow from "@/modules/common-table-rows/EmptyRow";
 
 function NameCell({ rule }: { rule: AgentBudgetRule }) {
   return (

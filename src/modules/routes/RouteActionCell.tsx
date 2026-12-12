@@ -15,9 +15,9 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useRoutes } from "@/contexts/RoutesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Route } from "@/interfaces/Route";
 import RouteUpdateModal from "@/modules/routes/RouteUpdateModal";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   route: Route;

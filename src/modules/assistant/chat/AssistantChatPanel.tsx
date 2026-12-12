@@ -14,8 +14,6 @@ import {
   PANEL_ON_LEFT,
   PANEL_WIDTH,
 } from "@/interfaces/Assistant";
-import { AssistantProvider } from "@/modules/assistant/contexts/AssistantContext";
-import { useAssistant } from "@/modules/assistant/hooks/useAssistant";
 import {
   useActivePageContext,
   usePageContextString,
@@ -23,6 +21,8 @@ import {
 import { useAssistantSidebar } from "@/modules/assistant/AssistantSidebarProvider";
 import { useContextChip } from "@/modules/assistant/chat/AssistantContextChip";
 import { AssistantThread } from "@/modules/assistant/chat/AssistantThread";
+import { AssistantProvider } from "@/modules/assistant/contexts/AssistantContext";
+import { useAssistant } from "@/modules/assistant/hooks/useAssistant";
 import { pageRedirect } from "@/modules/assistant/lib/page-redirect";
 import { useAssistantHeaders } from "@/modules/assistant/useAssistantHeaders";
 import { useAssistantManagementFetch } from "@/modules/assistant/useAssistantManagementFetch";
@@ -167,7 +167,7 @@ export function AssistantChatPanel() {
       ref={panelRef}
       // Read by the dashboard's modals.
       data-assistant-panel={open ? "open" : "closed"}
-      aria-label="NetBird Assistant"
+      aria-label="NetStar Assistant"
       aria-hidden={!open}
       // The panel stays mounted, so without inert it stays in the tab order while hidden.
       inert={open ? undefined : true}

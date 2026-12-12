@@ -53,7 +53,6 @@ export const AccountMFASettings = () => {
 
   useEffect(() => {
     if (isLoading) {
-      setShowLoader(true);
       const timer = setTimeout(() => setShowLoader(false), 2000);
       return () => clearTimeout(timer);
     }
@@ -72,7 +71,10 @@ export const AccountMFASettings = () => {
       return;
     }
 
-    const timer = setTimeout(() => setIsLoading(true), 800);
+    const timer = setTimeout(() => {
+      setIsLoading(true);
+      setShowLoader(true);
+    }, 800);
 
     const rememberBrowserDescription = `Option to remember browser is now ${
       rememberBrowser ? "enabled" : "disabled"
@@ -107,6 +109,7 @@ export const AccountMFASettings = () => {
         })
         .finally(() => {
           setIsLoading(false);
+          setShowLoader(false);
           clearTimeout(timer);
         }),
       loadingMessage: "Updating MFA settings...",

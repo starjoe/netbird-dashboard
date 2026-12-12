@@ -1,19 +1,19 @@
 import { expect } from "@playwright/test";
-import { test } from "../helpers/fixtures";
 import {
   createGroup,
   createPolicy,
   deleteGroupsByPrefix,
   deletePoliciesBySubstring,
 } from "../helpers/api";
-import { generateRandomName } from "../helpers/utils";
 import {
   canvasNode,
   dismissBlockingOverlays,
   openControlCenter,
   resetDraftState,
 } from "../helpers/control-center";
+import { test } from "../helpers/fixtures";
 import { routeMockPeer } from "../helpers/mock-peer";
+import { generateRandomName } from "../helpers/utils";
 
 /**
  * Live PEER view with a mocked registered peer (the test env has no peers

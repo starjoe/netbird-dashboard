@@ -1,7 +1,7 @@
 import CopyToClipboardText from "@components/CopyToClipboardText";
 import React from "react";
-import { NetworkResource } from "@/interfaces/Network";
 import { useLocale } from "@/i18n/locale";
+import { NetworkResource } from "@/interfaces/Network";
 
 type Props = {
   resource: NetworkResource;

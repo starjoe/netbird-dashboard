@@ -15,9 +15,10 @@ import SkeletonTable from "@components/skeletons/SkeletonTable";
 import { useHasChanges } from "@hooks/useHasChanges";
 import { cn } from "@utils/helpers";
 import { Clock, FileText, ScrollText } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
+import React from "react";
+import { useSyncedState } from "@/hooks/useSyncedState";
 import { useLocale } from "@/i18n/locale";
+import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 
 // Retention options for access-log rows. "0" keeps them indefinitely. Usage
 // records are retained independently and aren't affected by this.
@@ -36,22 +37,9 @@ export default function AgentAccountControlsCard() {
   const { settings, settingsLoading, updateAgentNetworkSettings } =
     useAIProviders();
 
-  const [enableLogCollection, setEnableLogCollection] = useState<boolean>(
-    settings?.enableLogCollection ?? false,
-  );
-  const [enablePromptCollection, setEnablePromptCollection] = useState<boolean>(
-    settings?.enablePromptCollection ?? false,
-  );
-  const [retentionDays, setRetentionDays] = useState<string>(
-    String(settings?.accessLogRetentionDays ?? 30),
-  );
-
-  useEffect(() => {
-    if (!settings) return;
-    setEnableLogCollection(settings.enableLogCollection);
-    setEnablePromptCollection(settings.enablePromptCollection);
-    setRetentionDays(String(settings.accessLogRetentionDays));
-  }, [settings]);
+  const [enableLogCollection, setEnableLogCollection] = useSyncedState(settings?.enableLogCollection ?? false);
+  const [enablePromptCollection, setEnablePromptCollection] = useSyncedState(settings?.enablePromptCollection ?? false);
+  const [retentionDays, setRetentionDays] = useSyncedState(String(settings?.accessLogRetentionDays ?? 30));
 
   const { hasChanges, updateRef } = useHasChanges([
     enableLogCollection,

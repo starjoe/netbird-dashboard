@@ -5,6 +5,7 @@ import { Input } from "@components/Input";
 import Paragraph from "@components/Paragraph";
 import FullScreenLoading from "@components/ui/FullScreenLoading";
 import { acceptInvite, fetchInviteInfo } from "@utils/unauthenticatedApi";
+import dayjs from "dayjs";
 import {
   AlertCircle,
   CheckCircle2,
@@ -13,7 +14,6 @@ import {
   Mail,
   User2,
 } from "lucide-react";
-import dayjs from "dayjs";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import NetBirdIcon from "@/assets/icons/NetBirdIcon";
@@ -29,12 +29,16 @@ export default function InviteAcceptPage() {
 
 function InviteAcceptContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const token = searchParams?.get("token");
+  return <InviteForm key={token} token={token} />;
+}
 
-  const [loading, setLoading] = useState(true);
+function InviteForm({ token }: { token?: string | null }) {
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(!!token);
   const [inviteInfo, setInviteInfo] = useState<UserInviteInfo | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(token ? null : "No invite token provided");
   const [isRateLimited, setIsRateLimited] = useState(false);
 
   const [password, setPassword] = useState("");
@@ -43,11 +47,7 @@ function InviteAcceptContent() {
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    if (!token) {
-      setError("No invite token provided");
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
 
     fetchInviteInfo(token)
       .then((info) => {
@@ -222,7 +222,7 @@ function InviteAcceptContent() {
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-neutral-900 mb-2">
-            Welcome to NetBird
+            Welcome to NetStar
           </h1>
           <p className="text-neutral-600 dark:text-nb-gray-400 text-base">
             You&apos;ve been invited by <span className="text-neutral-900 dark:text-white font-medium">{inviteInfo.invited_by}</span> to join the network. Set your password to complete your account setup.

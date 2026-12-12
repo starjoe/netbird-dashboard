@@ -25,7 +25,7 @@ export const NoPeersGettingStarted = ({
           size={"large"}
         />
       }
-      title={t("Get Started with NetBird")}
+      title={t("Get Started with NetStar")}
       description={
         t("It looks like you don't have any connected machines.") +
         "\n" +

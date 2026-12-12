@@ -11,6 +11,7 @@ import React, {
   useState,
 } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import {
   AgentBudgetRule,
   AgentGuardrail,
@@ -25,7 +26,6 @@ import {
 } from "@/modules/agent-network/data/mockData";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import { useMyAgentNetworkSetup } from "@/modules/agent-network/useMyAgentNetworkSetup";
-import { useLocale } from "@/i18n/locale";
 
 export type APIProviderModel = {
   id: string;

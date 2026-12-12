@@ -8,9 +8,10 @@
   "scripts": {
     "copy": "copyfiles -f ./node_modules/@axa-fr/react-oidc/dist/OidcServiceWorker.js ./public",
     "copytrusted": "copyfiles -f ./public/local/OidcTrustedDomains.js ./public",
+    "predev": "node scripts/package-licenses.mjs public",
     "dev": "next dev -p 3000",
     "build": "next build",
-    "postbuild": "node postbuild.js",
+    "postbuild": "node postbuild.js && node scripts/package-licenses.mjs out",
     "start": "next start",
     "lint": "eslint .",
     "test:setup": "cd ./e2e/environment && sh create-test-env.sh",

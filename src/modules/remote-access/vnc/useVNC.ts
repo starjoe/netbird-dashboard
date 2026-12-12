@@ -244,6 +244,8 @@ export const useVNC = (client: VNCClient) => {
   // credentialsRequired is true while a server has asked for a password and
   // none has been supplied yet. Only an external server ever asks: NetBird's
   // own authenticates before RFB begins.
+  const [viewOnly, setViewOnly] = useState(false);
+  const [showRemoteCursor, setShowRemoteCursorState] = useState(false);
   const [credentialsRequired, setCredentialsRequired] = useState(false);
   // passwordSentRef records that this connection answered a credentials
   // request, so a security failure afterwards can be attributed to the
@@ -642,8 +644,6 @@ export const useVNC = (client: VNCClient) => {
     rfbRef.current?.focus();
   }, []);
 
-  const [viewOnly, setViewOnly] = useState(false);
-
   // handlePasteShortcut takes Ctrl/Cmd+V before noVNC's keydown handler, which
   // calls preventDefault on everything it handles (stopEvent in
   // core/input/keyboard.js) and would otherwise swallow the shortcut. Reading the
@@ -676,7 +676,6 @@ export const useVNC = (client: VNCClient) => {
     [viewOnly, pasteFromHostClipboard],
   );
 
-  const [showRemoteCursor, setShowRemoteCursorState] = useState(false);
   const setShowRemoteCursor = useCallback((enable: boolean) => {
     // Same reasoning as typeTextOnRemote: message 251 is ours, so it is never
     // put on the wire to a server that would misread it.

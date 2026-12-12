@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from "react";
 import { useOidcAccessToken } from "@axa-fr/react-oidc";
+import { useCallback, useRef, useState } from "react";
 
 interface SSHConfig {
   hostname: string;
@@ -38,6 +38,11 @@ export const useSSH = (client: any) => {
   const [status, setStatus] = useState(SSHStatus.DISCONNECTED);
   const [config, setConfig] = useState<SSHConfig | null>(null);
   const session = useRef<SSHConnection | null>(null);
+  const [activeSession, setActiveSession] = useState<SSHConnection | null>(null);
+  const updateSession = useCallback((connection: SSHConnection | null) => {
+    session.current = connection;
+    setActiveSession(connection);
+  }, []);
   const [error, setError] = useState("");
   const { accessToken } = useOidcAccessToken();
 
@@ -91,42 +96,43 @@ export const useSSH = (client: any) => {
         );
 
         ssh.onclose = () => {
+          if (session.current !== ssh) return;
           setStatus(SSHStatus.DISCONNECTED);
           setConfig(null);
-          session.current = null;
+          updateSession(null);
         };
 
-        session.current = ssh;
+        updateSession(ssh);
 
         setStatus(SSHStatus.CONNECTED);
         return SSHStatus.CONNECTED;
       } catch (err) {
         console.error("Connection failed:", err);
-        session.current = null;
+        updateSession(null);
         setStatus(SSHStatus.DISCONNECTED);
         setError("SSH connection failed. Check the console for details.");
         setConfig(null);
         return SSHStatus.DISCONNECTED;
       }
     },
-    [client, status, accessToken],
+    [client, status, accessToken, updateSession],
   );
 
   const disconnect = useCallback(() => {
     if (session.current) {
       session.current.close();
-      session.current = null;
+      updateSession(null);
       setStatus(SSHStatus.DISCONNECTED);
       setConfig(null);
     }
-  }, []);
+  }, [updateSession]);
 
   return {
     connect,
     error,
     status,
     config,
-    session: session.current,
+    session: activeSession,
     disconnect,
   };
 };

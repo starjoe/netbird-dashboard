@@ -1,16 +1,16 @@
+import Badge from "@components/Badge";
+import FullTooltip from "@components/FullTooltip";
+import InlineLink from "@components/InlineLink";
+import useFetchApi from "@utils/api";
+import { CircleAlert, Loader2 } from "lucide-react";
+import { useState } from "react";
+import * as React from "react";
 import {
   REVERSE_PROXY_TROUBLESHOOTING_DOCS_LINK,
   ReverseProxy,
   ReverseProxyMeta,
   ReverseProxyStatus,
 } from "@/interfaces/ReverseProxy";
-import useFetchApi from "@utils/api";
-import Badge from "@components/Badge";
-import FullTooltip from "@components/FullTooltip";
-import InlineLink from "@components/InlineLink";
-import { CircleAlert, Loader2 } from "lucide-react";
-import * as React from "react";
-import { useRef } from "react";
 
 type Props = {
   serviceId: string;
@@ -34,23 +34,24 @@ export default function ReverseProxyStatusCell({
   compact,
   readyFallback,
 }: Readonly<Props>) {
-  const dataRef = useRef<ReverseProxy | undefined>(undefined);
+  const [lastPoll, setLastPoll] = useState<{ serviceId: string; data: ReverseProxy }>();
+  const polled = lastPoll?.serviceId === serviceId ? lastPoll.data : undefined;
 
   const isActive =
     meta?.status === ReverseProxyStatus.ACTIVE ||
-    dataRef.current?.meta?.status === ReverseProxyStatus.ACTIVE;
+    polled?.meta?.status === ReverseProxyStatus.ACTIVE;
 
   const hasError =
     meta?.status === ReverseProxyStatus.ERROR ||
-    dataRef.current?.meta?.status === ReverseProxyStatus.ERROR;
+    polled?.meta?.status === ReverseProxyStatus.ERROR;
 
   const isTunnelNotCreated =
     meta?.status === ReverseProxyStatus.TUNNEL_NOT_CREATED ||
-    dataRef.current?.meta?.status === ReverseProxyStatus.TUNNEL_NOT_CREATED;
+    polled?.meta?.status === ReverseProxyStatus.TUNNEL_NOT_CREATED;
 
   const certificateIssued =
     !!meta?.certificate_issued_at ||
-    !!dataRef.current?.meta?.certificate_issued_at;
+    !!polled?.meta?.certificate_issued_at;
 
   const shouldPoll = !!enabled && !(isActive && (isL4 || certificateIssued));
 
@@ -62,7 +63,7 @@ export default function ReverseProxyStatusCell({
     { refreshInterval: POLL_INTERVAL_MS },
   );
 
-  dataRef.current = data;
+  if (data && data !== polled) setLastPoll({ serviceId, data });
 
   if (!enabled) return <>{readyFallback ?? null}</>;
 

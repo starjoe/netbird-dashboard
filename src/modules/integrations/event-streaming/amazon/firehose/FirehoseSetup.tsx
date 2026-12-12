@@ -93,8 +93,8 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
 
   const [secretKey, setSecretKey] = useState("");
   const [accessKey, setAccessKey] = useState("");
-  const accessKeyPlaceholder = useMemo(exampleAwsAccessKeyId, []);
-  const secretKeyPlaceholder = useMemo(exampleAwsSecretAccessKey, []);
+  const accessKeyPlaceholder = useMemo(() => exampleAwsAccessKeyId(), []);
+  const secretKeyPlaceholder = useMemo(() => exampleAwsSecretAccessKey(), []);
   const [streamName, setStreamName] = useState("");
   const [region, setRegion] = useState(firehoseRegions[0].value);
   const [step, setStep] = useState(1);
@@ -110,7 +110,7 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
   const connect = async () => {
     notify({
       title: "Amazon Data Firehose Integration",
-      description: `Amazon Data Firehose was successfully connected to NetBird.`,
+      description: `Amazon Data Firehose was successfully connected to NetStar.`,
       promise: integrationRequest
         .post({
           platform: "firehose",
@@ -142,9 +142,9 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
 
       <IntegrationModalHeader
         image={firehoseLogo}
-        title={"Connect NetBird with Amazon Data Firehose"}
+        title={"Connect NetStar with Amazon Data Firehose"}
         description={
-          "Start streaming your NetBird audit & traffic events to Amazon Data Firehose. Follow the steps below to get started."
+          "Start streaming your NetStar audit and traffic events to Amazon Data Firehose."
         }
       />
 

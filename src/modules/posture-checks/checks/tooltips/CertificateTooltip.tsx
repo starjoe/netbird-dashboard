@@ -3,9 +3,9 @@ import FullTooltip from "@components/FullTooltip";
 import { ScrollArea } from "@components/ScrollArea";
 import { FileKey2Icon } from "lucide-react";
 import * as React from "react";
+import { useLocale } from "@/i18n/locale";
 import { CertificateCheck } from "@/interfaces/PostureCheck";
 import { useCertificateFingerprints } from "@/modules/posture-checks/helper/CertificateHelper";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   check?: CertificateCheck;

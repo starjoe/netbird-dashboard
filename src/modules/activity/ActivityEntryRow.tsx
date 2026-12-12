@@ -7,12 +7,12 @@ import dayjs from "dayjs";
 import { AlertCircle, ArrowUpRight, Cog, PlusIcon, XIcon } from "lucide-react";
 import React, { useMemo } from "react";
 import { useUsers } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { ActivityEvent } from "@/interfaces/ActivityEvent";
 import { User } from "@/interfaces/User";
 import ActivityDescription from "@/modules/activity/ActivityDescription";
 import ActivityTypeIcon from "@/modules/activity/ActivityTypeIcon";
 import { getColorFromCode } from "@/modules/activity/utils";
-import { useLocale } from "@/i18n/locale";
 
 export type ActionColor = "green" | "red" | "blue-darker" | "netbird";
 

@@ -10,6 +10,7 @@ import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
+import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
 import { isEmpty, trim } from "lodash";
 import {
   BoxIcon,
@@ -20,11 +21,12 @@ import {
   ShieldUser,
   UserCircle,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import React, { useEffect, useEffectEvent, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/jumpcloud.png";
+import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import { useLocale } from "@/i18n/locale";
 import {
   IdentityProvider,
   ScimIntegration,
@@ -34,8 +36,6 @@ import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefix
 import { GroupPrefixInput } from "@/modules/integrations/idp-sync/GroupPrefixInput";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { useSSOConnections } from "@/modules/integrations/sso/useSSOConnections";
-import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -123,45 +123,48 @@ export function SetupContent({ onSuccess, onClose }: ModalProps) {
     });
   };
 
-  useEffect(() => {
-    const getAuthToken = async () => {
-      if (!jumpCloudConnection && isAuth0()) return;
-      const integrationList = await integrations.get();
-      const jumpcloudIntegration = integrationList?.find(
-        (item) => item.provider === IdentityProvider.JUMPCLOUD,
-      );
+  const getAuthToken = useEffectEvent(async () => {
+    if (!jumpCloudConnection && isAuth0()) return;
+    const integrationList = await integrations.get();
+    const jumpcloudIntegration = integrationList?.find(
+      (item) => item.provider === IdentityProvider.JUMPCLOUD,
+    );
 
-      if (!isEmpty(jumpcloudIntegration)) {
-        const id = jumpcloudIntegration.id;
-        if (authToken != "") return authToken;
-        const res = await integrationRequest.post({}, `/${id}/token`);
-        if (!res) return "";
-        setIntegrationId(id);
-        return res.auth_token;
-      } else {
-        const res = await integrationRequest.post({
-          prefix: isAuth0()
-            ? `${jumpCloudConnection?.strategy}|${jumpCloudConnection?.name}`
-            : undefined,
-          provider: IdentityProvider.JUMPCLOUD,
-          group_prefixes: groupPrefixes
-            ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
-            : [],
-          user_group_prefixes: userGroupPrefixes
-            ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
-            : [],
-          ...(connectorId ? { connector_id: connectorId } : {}),
-        });
-        if (!res) return "";
-        setIntegrationId(res.id);
-        return res.auth_token;
-      }
-    };
-
-    if (step === 3 && authToken === "") {
-      getAuthToken().then((token) => {
-        if (token !== undefined && token !== "") setAuthToken(token);
+    if (!isEmpty(jumpcloudIntegration)) {
+      const id = jumpcloudIntegration.id;
+      const res = await integrationRequest.post({}, `/${id}/token`);
+      if (!res) return;
+      return { id, token: res.auth_token };
+    } else {
+      const res = await integrationRequest.post({
+        prefix: isAuth0()
+          ? `${jumpCloudConnection?.strategy}|${jumpCloudConnection?.name}`
+          : undefined,
+        provider: IdentityProvider.JUMPCLOUD,
+        group_prefixes: groupPrefixes
+          ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
+          : [],
+        user_group_prefixes: userGroupPrefixes
+          ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
+          : [],
+        ...(connectorId ? { connector_id: connectorId } : {}),
       });
+      if (!res) return;
+      return { id: res.id, token: res.auth_token };
+    }
+  });
+
+  useEffect(() => {
+    if (step === 3 && authToken === "") {
+      let cancelled = false;
+      getAuthToken().then((result) => {
+        if (cancelled || !result?.token) return;
+        setIntegrationId(result.id);
+        setAuthToken(result.token);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [step, authToken, jumpCloudConnection, groupPrefixes, userGroupPrefixes]);
 

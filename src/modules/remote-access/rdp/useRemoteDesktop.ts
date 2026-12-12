@@ -57,6 +57,8 @@ export const useRemoteDesktop = (client: any) => {
 
   const session = useRef<RDPConnection | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [activeConnection, setActiveConnection] = useState<RDPConnection | null>(null);
+  const [activeCanvas, setActiveCanvas] = useState<HTMLCanvasElement | null>(null);
   const [isResizing, setIsResizing] = useState(false);
   const resizeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastConnectedConfigRef = useRef<RDPConfig | null>(null);
@@ -75,7 +77,7 @@ export const useRemoteDesktop = (client: any) => {
   const { isActive, focusCanvas } = useIronRDPInputHandler({
     ironrdp: ironrdpModule,
     session: rdpSession,
-    canvas: canvasRef.current,
+    canvas: activeCanvas,
     isConnected: status === RDPStatus.CONNECTED,
   });
 
@@ -98,6 +100,8 @@ export const useRemoteDesktop = (client: any) => {
       } = {},
     ) => {
       session.current = null;
+      setActiveConnection(null);
+      setActiveCanvas(null);
       setStatus(RDPStatus.DISCONNECTED);
       setRdpSession(null);
       setIronrdpModule(null);
@@ -246,6 +250,8 @@ export const useRemoteDesktop = (client: any) => {
               }
             },
           };
+          setActiveConnection(session.current);
+          setActiveCanvas(canvas);
           setStatus(RDPStatus.CONNECTED);
           lastConnectedConfigRef.current = rdpConfig;
           canvasRef?.current?.focus();
@@ -407,7 +413,7 @@ export const useRemoteDesktop = (client: any) => {
     config,
     error,
     isResizing,
-    session: session.current,
+    session: activeConnection,
     canvasRef,
 
     // Input handler

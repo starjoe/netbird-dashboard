@@ -1,15 +1,15 @@
 import "../src/app/globals.css";
-import { setApiOverrides } from "./mocks/api";
-import type { Preview } from "@storybook/nextjs-vite";
 import { TooltipProvider } from "@components/Tooltip";
-import { MotionConfig } from "framer-motion";
+import type { Preview } from "@storybook/nextjs-vite";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { MotionConfig } from "framer-motion";
 import localFont from "next/font/local";
 import React from "react";
 import { SWRConfig } from "swr";
 import DialogProvider from "@/contexts/DialogProvider";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
+import { setApiOverrides } from "./mocks/api";
 
 dayjs.extend(relativeTime);
 

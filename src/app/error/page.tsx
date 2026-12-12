@@ -6,7 +6,7 @@ import Paragraph from "@components/Paragraph";
 import loadConfig from "@utils/config";
 import { ArrowRightIcon, RefreshCw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import NetBirdIcon from "@/assets/icons/NetBirdIcon";
 import { useMatomoVirtualPage } from "@/cloud/analytics/MatomoProvider";
 import { PendingApproval } from "@/modules/users/PendingApproval";
@@ -17,11 +17,11 @@ export default function ErrorPage() {
   const { logout, isAuthenticated } = useOidc();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [error, setError] = useState<{
-    code: number;
-    message: string;
-    type: string;
-  } | null>(null);
+  const code = searchParams.get("code");
+  const message = searchParams.get("message");
+  const error = code && message
+    ? { code: Number.parseInt(code, 10), message, type: searchParams.get("type") || "error" }
+    : null;
 
   const isPendingApproval =
     error?.code === 403 &&
@@ -30,19 +30,8 @@ export default function ErrorPage() {
   useMatomoVirtualPage(!!error && !isPendingApproval && "error");
 
   useEffect(() => {
-    // Get error details from URL params
-    const code = searchParams.get("code");
-    const message = searchParams.get("message");
-    const type = searchParams.get("type");
-
-    if (code && message) {
-      setError({
-        code: parseInt(code),
-        message: decodeURIComponent(message),
-        type: type || "error",
-      });
-    }
-  }, [searchParams]);
+    if (!isAuthenticated) router.push("/");
+  }, [isAuthenticated, router]);
 
   const handleLogout = () => {
     // Use the same logout pattern as OIDCError
@@ -53,11 +42,7 @@ export default function ErrorPage() {
     router.push("/");
   };
 
-  if (!isAuthenticated) {
-    // If not authenticated, redirect to home
-    router.push("/");
-    return null;
-  }
+  if (!isAuthenticated) return null;
 
   const isBlockedUser =
     error?.code === 403 && error?.message?.toLowerCase().includes("blocked");
@@ -81,7 +66,7 @@ export default function ErrorPage() {
 
   const getDescription = () => {
     if (isBlockedUser) {
-      return "Your access has been blocked by the NetBird account administrator, possibly due to new user approval requirements or security policies. Please contact your administrator to regain access.";
+      return "Your NetStar account administrator has blocked your access. Please contact your administrator to regain access.";
     }
     return "An error occurred while trying to access the dashboard. Please try again or contact your administrator.";
   };

@@ -203,6 +203,7 @@ const PanelContent = React.memo(
   }) => {
     const drilled = !!drillDownNetworkNodeId;
     const [search, setSearch] = useState("");
+    if (!open && search) setSearch("");
     const [category, setCategory] = useState<PanelCategory>("peers");
     const { enabled: agentNetworkEnabled } = useAgentNetworkMode();
     const categories = useMemo(
@@ -230,7 +231,7 @@ const PanelContent = React.memo(
         searchRef.current?.focus();
         return;
       }
-      setSearch("");
+
       if (panelRef.current?.contains(document.activeElement)) {
         (document.activeElement as HTMLElement).blur();
       }

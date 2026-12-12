@@ -11,8 +11,8 @@ import {
 import React from "react";
 import AgentNetworkIcon from "@/assets/icons/AgentNetworkIcon";
 import NetBirdIcon from "@/assets/icons/NetBirdIcon";
-import { Role, User } from "@/interfaces/User";
 import { useLocale } from "@/i18n/locale";
+import { Role, User } from "@/interfaces/User";
 
 type Props = {
   user: User;

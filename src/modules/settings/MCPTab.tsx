@@ -9,6 +9,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import useSWR from "swr";
+import { useLocale } from "@/i18n/locale";
 import {
   fetchMcpStatus,
   getMcpClients,
@@ -21,7 +22,6 @@ import {
 } from "@/modules/mcp/mcp";
 import McpClientIcon from "@/modules/mcp/McpClientIcon";
 import McpClientModal from "@/modules/mcp/McpClientModal";
-import { useLocale } from "@/i18n/locale";
 
 const config = loadConfig();
 // Height of a client tile, so the grid does not jump when the tiles replace the skeleton.
@@ -52,7 +52,7 @@ export default function MCPTab() {
       <div className={"p-default py-6 max-w-2xl"}>
         <h1 className={"mt-0"}>MCP</h1>
         <Paragraph className={"block"}>
-          {t("Connect an AI assistant to manage your NetBird account.")}{" "}
+          {t("Connect an AI assistant to manage your NetStar account.")}{" "}
           <InlineLink href={MCP_DOCS_URL} target={"_blank"}>
             {t("Learn more")}
             <ExternalLinkIcon size={12} />

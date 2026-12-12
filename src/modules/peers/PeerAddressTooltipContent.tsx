@@ -5,8 +5,8 @@ import * as React from "react";
 import { useMemo } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useCountries } from "@/contexts/CountryProvider";
-import { Peer } from "@/interfaces/Peer";
 import { useLocale } from "@/i18n/locale";
+import { Peer } from "@/interfaces/Peer";
 
 type Props = {
   peer: Peer;

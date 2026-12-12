@@ -80,11 +80,12 @@ export function AssistantSidebarProvider({
     [overlay, isNavigationCollapsed, toggleNavigation],
   );
 
-  // A restricted user has no panel and no toggle,
-  // so nothing else would give back the navigation the panel collapsed.
+  if (isRestricted && open) setOpen(false);
   useEffect(() => {
-    if (isRestricted && open) changeOpen(false);
-  }, [isRestricted, open, changeOpen]);
+    if (!isRestricted || !collapsedByPanel.current) return;
+    collapsedByPanel.current = false;
+    if (isNavigationCollapsed) toggleNavigation();
+  }, [isRestricted, isNavigationCollapsed, toggleNavigation]);
 
   const navigationRef = useRef({ isNavigationCollapsed, toggleNavigation });
   useEffect(() => {

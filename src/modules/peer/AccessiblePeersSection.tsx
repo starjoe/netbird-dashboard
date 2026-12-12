@@ -8,8 +8,8 @@ import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { lazy, Suspense } from "react";
 import { useUsers } from "@/contexts/UsersProvider";
-import type { Peer } from "@/interfaces/Peer";
 import { useLocale } from "@/i18n/locale";
+import type { Peer } from "@/interfaces/Peer";
 
 const AccessiblePeersTable = lazy(
   () => import("@/modules/peer/MinimalPeersTable"),

@@ -16,7 +16,7 @@ export function AssistantButton() {
       variant={"default"}
       onClick={toggle}
       aria-expanded={open}
-      aria-label={open ? "Close the assistant" : "Open the NetBird assistant"}
+      aria-label={open ? "Close the assistant" : "Open the NetStar assistant"}
       className={cn(
         "h-[38px] px-3 text-[0.95rem]",
         open &&

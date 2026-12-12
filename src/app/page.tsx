@@ -4,6 +4,7 @@ import FullScreenLoading from "@components/ui/FullScreenLoading";
 import { useLocalStorage } from "@hooks/useLocalStorage";
 import { useRedirect } from "@hooks/useRedirect";
 import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 
 type Props = {
   url: string;
@@ -11,22 +12,19 @@ type Props = {
 };
 
 export default function Home() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [tempQueryParams, setTempQueryParams] = useLocalStorage<{
     path: string;
     params: string;
   } | null>("netbird-query-params", null);
-  const [queryParams, setQueryParams] = useState("");
-
+  const [queryParams] = useState(() =>
+    typeof window !== "undefined" && tempQueryParams?.path === window.location.pathname
+      ? tempQueryParams.params
+      : "",
+  );
   useEffect(() => {
-    const currentPath = window.location.pathname || "/";
-    if (tempQueryParams?.path === currentPath && tempQueryParams?.params) {
-      setQueryParams(tempQueryParams.params);
-    }
     setTempQueryParams(null);
-    setMounted(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setTempQueryParams]);
 
   return mounted ? (
     <Redirect

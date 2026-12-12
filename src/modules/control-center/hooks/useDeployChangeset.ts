@@ -96,6 +96,7 @@ export function useDeployChangeset() {
   >({});
   // change id → the payload deployed under it, so a retry can spot an edit.
   const doneSignatures = useRef(new Map<string, string>());
+  const [completed, setCompleted] = useState(() => new Map<string, string>());
   // change id → what its create returned, so an edit retries as a PUT.
   const createdIds = useRef(
     new Map<string, { id: string; networkId?: string }>(),
@@ -104,6 +105,7 @@ export function useDeployChangeset() {
     if (changes.length === 0 && doneSignatures.current.size > 0) {
       doneSignatures.current.clear();
       createdIds.current.clear();
+      setCompleted(new Map());
       setDeployStatus({});
     }
   }, [changes.length]);
@@ -638,6 +640,7 @@ export function useDeployChangeset() {
           };
         }
         doneSignatures.current.set(change.id, changeSignature(change));
+        setCompleted(new Map(doneSignatures.current));
         setDeployStatus((p) => ({ ...p, [change.id]: "done" }));
       }
     };
@@ -699,14 +702,14 @@ export function useDeployChangeset() {
     for (const change of changes) {
       if (
         deployStatus[change.id] === "done" &&
-        doneSignatures.current.get(change.id) !== changeSignature(change)
+        completed.get(change.id) !== changeSignature(change)
       ) {
         out = out ?? { ...deployStatus };
         delete out[change.id];
       }
     }
     return out ?? deployStatus;
-  }, [changes, deployStatus]);
+  }, [changes, deployStatus, completed]);
 
   return { deploy, isDeploying, deployStatus: effectiveStatus };
 }

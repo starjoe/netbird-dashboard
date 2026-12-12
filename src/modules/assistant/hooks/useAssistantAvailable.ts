@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { ACCESS_PATH, type AccessResponse } from "../lib/contract";
 
 export const ACCESS_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 60_000];
@@ -8,14 +9,18 @@ export const ACCESS_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 60_000];
 export function useAssistantAvailable(host: string, headers: (() => Promise<Record<string, string>>) | undefined): boolean {
   const [available, setAvailable] = useState(false);
   const headersRef = useRef(headers);
-  headersRef.current = headers;
+  useIsomorphicLayoutEffect(() => {
+    headersRef.current = headers;
+  });
   const signedIn = headers !== undefined;
 
+  const [previousHost, setPreviousHost] = useState(host);
+  if (previousHost !== host || (!signedIn && available)) {
+    setPreviousHost(host);
+    setAvailable(false);
+  }
   useEffect(() => {
-    if (!host || !signedIn) {
-      setAvailable(false);
-      return;
-    }
+    if (!host || !signedIn) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = async (attempt: number) => {

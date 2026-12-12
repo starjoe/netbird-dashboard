@@ -17,8 +17,8 @@ import {
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
-import { PostureCheck } from "@/interfaces/PostureCheck";
 import { useLocale } from "@/i18n/locale";
+import { PostureCheck } from "@/interfaces/PostureCheck";
 
 interface MultiSelectProps {
   values?: string[];

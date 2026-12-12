@@ -5,12 +5,13 @@ import { useApiCall } from "@utils/api";
 import dayjs from "dayjs";
 import { isEmpty } from "lodash";
 import { HistoryIcon, Settings } from "lucide-react";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/huntress.png";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useSyncedState } from "@/hooks/useSyncedState";
 import { Account } from "@/interfaces/Account";
 import { HuntressIntegration, HuntressMatchAttributes } from "@/interfaces/EDR";
 import { Group } from "@/interfaces/Group";
@@ -44,11 +45,7 @@ export const Huntress = ({ account }: Props) => {
     "/integrations/edr/huntress",
   );
 
-  const [enabled, setEnabled] = useState(!!integration?.enabled);
-
-  useEffect(() => {
-    setEnabled(!!integration?.enabled);
-  }, [integration]);
+  const [enabled, setEnabled] = useSyncedState(!!integration?.enabled);
 
   const toggleSwitch = async () => {
     if (!integration?.last_synced_interval) return setSetupModal(true);

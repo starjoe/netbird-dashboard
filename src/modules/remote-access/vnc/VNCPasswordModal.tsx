@@ -88,7 +88,7 @@ export const VNCPasswordModal = ({
             <Label>Password</Label>
             <HelpText>
               The external VNC server is asking for a password. It is set on
-              the server, not your NetBird account.
+              the server, not your NetStar account.
             </HelpText>
             <Input
               value={password}

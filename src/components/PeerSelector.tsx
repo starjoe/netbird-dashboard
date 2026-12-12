@@ -10,8 +10,8 @@ import { cn } from "@utils/helpers";
 import { isRoutingPeerSupported } from "@utils/version";
 import { sortBy, unionBy } from "lodash";
 import { ArrowUpCircleIcon, ChevronsUpDown, MapPin } from "lucide-react";
+import { memo, useMemo, useState } from "react";
 import * as React from "react";
-import { memo, useEffect, useState } from "react";
 import { useElementSize } from "@/hooks/useElementSize";
 import { Peer } from "@/interfaces/Peer";
 import {
@@ -59,33 +59,17 @@ export function PeerSelector({
   const { data: peers } = useFetchApi<Peer[]>("/peers");
   const [inputRef, { width }] = useElementSize<HTMLButtonElement>();
 
-  const [unfilteredItems, setUnfilteredItems] = useState<Peer[]>([]);
+  const unfilteredItems = useMemo(() => {
+    const options = sortBy(peers ?? [], "name").filter(
+      (peer) => !excludedPeers || (!!peer.id && !excludedPeers.includes(peer.id)),
+    );
+    return unionBy([...(additionalPeers ?? []), ...options], "id");
+  }, [peers, excludedPeers, additionalPeers]);
   const [filteredItems, search, setSearch] = useSearch(
     unfilteredItems,
     searchPredicate,
     { filter: true, debounce: 150 },
   );
-
-  const additionalKey = (additionalPeers ?? [])
-    .map((p) => `${p.id}:${p.name}`)
-    .join("|");
-  useEffect(() => {
-    if (!peers && !additionalPeers?.length) return;
-
-    let options = sortBy([...(peers ?? [])], "name") as Peer[];
-
-    if (excludedPeers) {
-      options = options.filter((peer) => {
-        if (!peer.id) return false;
-        return !excludedPeers.includes(peer.id);
-      });
-    }
-
-    setUnfilteredItems(
-      unionBy([...(additionalPeers ?? []), ...options], unfilteredItems, "id"),
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [peers, additionalKey]);
 
   const togglePeer = (peer: Peer) => {
     const isSelected = value && value.id == peer.id;

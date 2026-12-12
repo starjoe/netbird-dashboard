@@ -9,7 +9,7 @@
  * GET /accounts is rewritten to drive the account's onboarding + settings
  * state (same interception approach as edition-gating.spec.ts).
  */
-import { test, expect, type Browser, type Page } from "@playwright/test";
+import { type Browser, expect, type Page,test } from "@playwright/test";
 import { loginToApp } from "../helpers/auth";
 
 const SIGNUP_SOURCE_KEY = "netbird-signup-source";
@@ -186,7 +186,7 @@ test.describe.serial("Onboarding form selection @onboarding @test-build", () => 
       await expect(
         page
           .getByTestId(REGULAR_FORM)
-          .getByRole("heading", { name: "Get started with NetBird" }),
+          .getByRole("heading", { name: "Get started with NetStar" }),
       ).toBeVisible();
     } finally {
       await close();

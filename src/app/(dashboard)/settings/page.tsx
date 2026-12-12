@@ -1,6 +1,5 @@
 "use client";
 
-import { useLocale } from "@/i18n/locale";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { VerticalTabs } from "@components/VerticalTabs";
 import {
@@ -16,26 +15,27 @@ import {
   ShieldIcon,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
+import {
+  CloudSettingsTabContent,
+  CloudSettingsTabTrigger,
+} from "@/cloud/settings/CloudSettings";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import PageContainer from "@/layouts/PageContainer";
 import { useAccount } from "@/modules/account/useAccount";
 import AuthenticationTab from "@/modules/settings/AuthenticationTab";
 import ClientSettingsTab from "@/modules/settings/ClientSettingsTab";
 import DangerZoneTab from "@/modules/settings/DangerZoneTab";
+import GroupsSettings from "@/modules/settings/GroupsSettings";
 import IdentityProvidersTab from "@/modules/settings/IdentityProvidersTab";
 import MCPTab from "@/modules/settings/MCPTab";
+import MetricsTab from "@/modules/settings/MetricsTab";
 import NetworkSettingsTab from "@/modules/settings/NetworkSettingsTab";
 import PermissionsTab from "@/modules/settings/PermissionsTab";
 import SetupKeysTab from "@/modules/settings/SetupKeysTab";
-import GroupsSettings from "@/modules/settings/GroupsSettings";
-import MetricsTab from "@/modules/settings/MetricsTab";
-import {
-  CloudSettingsTabContent,
-  CloudSettingsTabTrigger,
-} from "@/cloud/settings/CloudSettings";
 
 export default function NetBirdSettings() {
   const { t } = useLocale();
@@ -53,11 +53,11 @@ export default function NetBirdSettings() {
 
   const account = useAccount();
 
-  useEffect(() => {
-    if (queryTab) {
-      setTab(queryTab);
-    }
-  }, [queryTab]);
+  const [previousTab, setPreviousTab] = useState(queryTab);
+  if (previousTab !== queryTab) {
+    setPreviousTab(queryTab);
+    if (queryTab) setTab(queryTab);
+  }
 
   return (
     <PageContainer>

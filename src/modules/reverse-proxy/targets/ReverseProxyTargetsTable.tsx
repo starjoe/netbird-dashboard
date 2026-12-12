@@ -3,6 +3,7 @@ import DataTableHeader from "@components/table/DataTableHeader";
 import { ENABLED_COLUMN_CLASS } from "@components/table/enabledColumnClass";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
 import React, { useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import { ReverseProxy, ReverseProxyTarget } from "@/interfaces/ReverseProxy";
 import ReverseProxyArrowCell from "@/modules/reverse-proxy/table/ReverseProxyArrowCell";
 import ReverseProxyDestinationCell from "@/modules/reverse-proxy/table/ReverseProxyDestinationCell";
@@ -11,7 +12,6 @@ import ReverseProxyTargetActiveCell from "@/modules/reverse-proxy/targets/Revers
 import { ReverseProxyTargetProvider } from "@/modules/reverse-proxy/targets/ReverseProxyTargetContext";
 import { ReverseProxyTargetDevice } from "@/modules/reverse-proxy/targets/ReverseProxyTargetDevice";
 import { ReverseProxyTargetPath } from "@/modules/reverse-proxy/targets/ReverseProxyTargetPath";
-import { useLocale } from "@/i18n/locale";
 
 const ReverseProxyTargetColumns: ColumnDef<ReverseProxyTarget>[] = [
   {

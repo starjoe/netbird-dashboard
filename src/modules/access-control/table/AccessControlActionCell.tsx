@@ -13,8 +13,8 @@ import { mutate } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { usePolicies } from "@/contexts/PoliciesProvider";
-import { Policy } from "@/interfaces/Policy";
 import { useLocale } from "@/i18n/locale";
+import { Policy } from "@/interfaces/Policy";
 
 type Props = {
   policy: Policy;

@@ -22,10 +22,10 @@ import {
 } from "lucide-react";
 import React from "react";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Network } from "@/interfaces/Network";
 import { ReverseProxyTarget } from "@/interfaces/ReverseProxy";
 import ReverseProxyTargetAccessActionBadge from "@/modules/reverse-proxy/targets/ReverseProxyTargetAccessActionBadge";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   targets: ReverseProxyTarget[];

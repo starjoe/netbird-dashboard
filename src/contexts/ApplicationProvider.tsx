@@ -54,10 +54,10 @@ export default function ApplicationProvider({ children }: Props) {
   >("netbird-api-params", undefined);
 
   const populateCache = useCallback(
-    async (tries = 0) => {
+    async function populateCache(tries = 0): Promise<void> {
       if (tries >= maxTries) {
         setShow(true);
-        return Promise.reject();
+        return;
       }
       try {
         await userRequest.get().then(() => setShow(true));
@@ -71,7 +71,7 @@ export default function ApplicationProvider({ children }: Props) {
 
   const toggleNavigation = useCallback(() => {
     setIsNavigationCollapsed((prev) => !prev);
-  }, []);
+  }, [setIsNavigationCollapsed]);
 
   useEffect(() => {
     if (!requestCalled.current) {
@@ -81,12 +81,12 @@ export default function ApplicationProvider({ children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Hide mobile nav when windows gets resized
-  useEffect(() => {
-    if (isMd) {
-      setMobileNavOpen(false);
-    }
-  }, [isMd]);
+  // Close the drawer when the viewport crosses the desktop breakpoint.
+  const [wasMd, setWasMd] = useState(isMd);
+  if (isMd !== wasMd) {
+    setWasMd(isMd);
+    if (isMd) setMobileNavOpen(false);
+  }
 
   useEffect(() => {
     async function fetchLatestRelease() {
@@ -109,7 +109,7 @@ export default function ApplicationProvider({ children }: Props) {
   const latestUrl = useMemo(() => latestRelease?.url, [latestRelease]);
 
   const toggleMobileNav = () => {
-    setMobileNavOpen(!mobileNavOpen);
+    setMobileNavOpen((open) => !open);
   };
 
   return show ? (

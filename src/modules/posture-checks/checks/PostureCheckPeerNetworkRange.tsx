@@ -18,9 +18,9 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import { PeerNetworkRangeCheck } from "@/interfaces/PostureCheck";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   value?: PeerNetworkRangeCheck;

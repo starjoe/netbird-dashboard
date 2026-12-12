@@ -9,9 +9,9 @@ import { cn } from "@utils/helpers";
 import * as React from "react";
 import { useState } from "react";
 import { useUsers } from "@/contexts/UsersProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   trigger?: React.ReactNode;

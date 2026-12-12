@@ -24,6 +24,7 @@ import { validator } from "@utils/helpers";
 import { Address4, Address6 } from "ip-address";
 import { ClockIcon, ExternalLinkIcon, GlobeIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import {
   DNS_RECORDS_DOCS_LINK,
   DNSRecord,
@@ -31,7 +32,6 @@ import {
   DNSZone,
 } from "@/interfaces/DNS";
 import { useDNSZones } from "@/modules/dns/zones/DNSZonesProvider";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children?: React.ReactNode;

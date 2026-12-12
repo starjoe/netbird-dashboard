@@ -44,6 +44,7 @@ import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { useUsers } from "@/contexts/UsersProvider";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import AgentPolicyGuardrailsTab from "@/modules/agent-network/AgentPolicyGuardrailsTab";
 import AgentPolicyLimitsTab from "@/modules/agent-network/AgentPolicyLimitsTab";
@@ -56,7 +57,6 @@ import {
   PolicyLimits,
 } from "@/modules/agent-network/data/mockData";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;

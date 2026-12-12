@@ -5,8 +5,8 @@ import React, { useMemo } from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { User } from "@/interfaces/User";
 import { useLocale } from "@/i18n/locale";
+import { User } from "@/interfaces/User";
 
 type Props = {
   user: User;

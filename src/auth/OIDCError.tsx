@@ -5,7 +5,6 @@ import loadConfig from "@utils/config";
 import { ArrowRightIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
-import { useEffect, useState } from "react";
 import NetBirdIcon from "@/assets/icons/NetBirdIcon";
 import { useMatomoVirtualPage } from "@/cloud/analytics/MatomoProvider";
 
@@ -17,7 +16,6 @@ export const OIDCError = () => {
   const errorParam = params.get("error");
   const accessDenied = errorParam === "access_denied";
   const invalidRequest = errorParam === "invalid_request";
-  const [title, setTitle] = useState(params.get("error_description"));
   const errorDescription = params.get("error_description");
   useMatomoVirtualPage(
     !(accessDenied && errorDescription === "account linked successfully") &&
@@ -25,17 +23,11 @@ export const OIDCError = () => {
   );
   const { logout, login } = useOidc();
 
-  useEffect(() => {
-    if (accessDenied) {
-      if (title === "account linked successfully") {
-        setTitle(
-          "Your account has been linked successfully. Please log in again to complete the setup.",
-        );
-      }
-    } else {
-      setTitle("Oops, something went wrong");
-    }
-  }, [accessDenied, title]);
+  const title = !accessDenied
+    ? "Oops, something went wrong"
+    : errorDescription === "account linked successfully"
+      ? "Your account has been linked successfully. Please log in again to complete the setup."
+      : errorDescription;
 
   return (
     <div

@@ -3,8 +3,8 @@ import { IconCirclePlus } from "@tabler/icons-react";
 import { ShieldCheck } from "lucide-react";
 import React from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { Policy } from "@/interfaces/Policy";
 import { useLocale } from "@/i18n/locale";
+import { Policy } from "@/interfaces/Policy";
 
 type Props = {
   policy: Policy;

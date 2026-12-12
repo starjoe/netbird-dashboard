@@ -13,9 +13,9 @@ import * as React from "react";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { NetworkRouter } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   router: NetworkRouter;

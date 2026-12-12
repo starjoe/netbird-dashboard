@@ -41,13 +41,17 @@ Once a stable upstream version reaches the fork branch, the hourly sync prepares
 
 GitHub Actions checks for stable upstream Dashboard releases hourly. A new release opens a pull request against `selfhost-traffic`. The PR merges automatically after unit tests and the static build pass. Conflicts or failed checks leave the PR open for a maintainer. After resolving a conflict, mark the draft ready for review, then open **Actions → Sync official releases → Run workflow** and enter its PR number. The same input runs the required compatibility check for other PRs. [Upstream sync runs](https://github.com/starjoe/netstar-dashboard/actions/workflows/selfhost-upstream.yml)
 
-Updates to `selfhost-traffic` build the static Dashboard and a Linux amd64 Docker image. For automatic upstream merges, find the image in the corresponding **Sync official releases** run. Other updates trigger **Build Dashboard Docker image**, which can also be run manually. [Dashboard image builds](https://github.com/starjoe/netstar-dashboard/actions/workflows/selfhost-build.yml)
+Updates to `selfhost-traffic` build the static Dashboard and a Linux amd64 Docker image. For automatic upstream merges, find the image in the corresponding **Sync official releases** run. Other updates trigger **Build NetStar Dashboard**, which can also be run manually. [Dashboard image builds](https://github.com/starjoe/netstar-dashboard/actions/workflows/selfhost-build.yml)
 
 Download the archive from **Artifacts** on a successful run, extract it, and run `docker load -i netbird-dashboard-linux-amd64.tar.gz`. The image uses the tag `netbird-dashboard:selfhost-events-i18n-zh-cn-v2` referenced by the Compose overlay. Artifacts are retained for 30 days. [Server image builds](https://github.com/starjoe/netstar-server/actions/workflows/selfhost-build.yml)
 
 The translation catalogs live in `src/i18n/`. Additional catalogs load on demand. Keep placeholders such as `{name}` intact when editing translations, and verify changes with `npm run test:unit`. [Translation source](src/i18n/)
 
+The fork runs its browser tests against a temporary public Community Server. Maintainers with access to the upstream private test images can opt into the cloud suite by setting the repository variable `NETSTAR_E2E_CLOUD` to `true` and configuring `CI_DOCKER_PULL_GITHUB_TOKEN`.
+
 ### Licenses and source
+
+The Dashboard’s **Source & licenses** link opens `/licenses/index.html`. Each NetStar build includes the Dashboard source, third-party terms, modification notices, a build record and SHA-256 checksums. Set `NETSTAR_SERVER_REVISION` to the deployed Server’s full commit ID. For local builds, set `NETSTAR_SOURCE_ARCHIVE` and `NETSTAR_SERVER_SOURCE_ARCHIVE` to the corresponding source archives before running `npm run build`. [Notices](NETSTAR-NOTICE.md)
 
 The Dashboard uses [AGPLv3](LICENSE). The [browser key generator](src/utils/wireguard.ts) carries a separate [GPL-2.0-only notice](https://spdx.org/licenses/GPL-2.0.html). [NetBird Dashboard PR #490](https://github.com/netbirdio/dashboard/pull/490) introduced this adaptation of the WireGuard Tools example. Before distributing the combined JavaScript, verify additional permission covering redistribution or replace the implementation. Retain notices and dated changes. Provide matching source and build scripts with binaries and offer the running modified source to all remote users.
 

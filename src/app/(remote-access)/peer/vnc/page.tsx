@@ -137,6 +137,7 @@ function VNCSession({
 }: Props) {
   const client = useNetBirdClient();
   const vnc = useVNC(client);
+  const { containerRef, connect: connectVnc, focus: focusVnc } = vnc;
   const [isNetBirdConnecting, setIsNetBirdConnecting] = useState(false);
   const connected = useRef(false);
   const connectedOnce = useRef(false);
@@ -223,7 +224,7 @@ function VNCSession({
         } catch (error) {
           setConnectFailed(true);
           sendErrorNotification(
-            "NetBird Connection Error",
+            "NetStar Connection Error",
             (error as Error).message,
           );
           return;
@@ -238,8 +239,8 @@ function VNCSession({
       if (!result.connected) {
         setConnectFailed(true);
         sendErrorNotification(
-          "NetBird Connection Error",
-          "Could not connect to NetBird.",
+          "NetStar Connection Error",
+          "Could not connect to NetStar.",
         );
         return;
       }
@@ -251,7 +252,7 @@ function VNCSession({
         if (!result.targetPubKey || !result.keySessionId) {
           setConnectFailed(true);
           sendErrorNotification(
-            "NetBird Connection Error",
+            "NetStar Connection Error",
             "The VNC session keys could not be obtained. The NetBird client may not support VNC.",
           );
           return;
@@ -266,16 +267,15 @@ function VNCSession({
       // would spam the toast in a tight loop. User clears it via Reconnect.
       setConnectFailed(true);
       sendErrorNotification(
-        "NetBird Connection Error",
+        "NetStar Connection Error",
         (error as Error).message,
       );
     } finally {
       setIsNetBirdConnecting(false);
     }
   }, [
-    peer?.id,
+    peer.id,
     client,
-    sendErrorNotification,
     target,
     portNumber,
     scope,
@@ -329,8 +329,7 @@ function VNCSession({
       (isExternal || (targetPubKey && keySessionId))
     ) {
       connected.current = true;
-      vnc
-        .connect({
+      connectVnc({
           hostname: peer.dns_label || peer.ip,
           port: isExternal ? portNumber : 5900,
           target,
@@ -356,7 +355,7 @@ function VNCSession({
     }
   }, [
     client.status,
-    vnc.connect,
+    connectVnc,
     vnc.status,
     peer.dns_label,
     peer.ip,
@@ -383,10 +382,10 @@ function VNCSession({
   useEffect(() => {
     if (vnc.status === VNCStatus.CONNECTED) {
       connectedOnce.current = true;
-      const t = setTimeout(() => vnc.focus(), 0);
+      const t = setTimeout(() => focusVnc(), 0);
       return () => clearTimeout(t);
     }
-  }, [vnc.status, vnc.focus]);
+  }, [vnc.status, focusVnc]);
 
   /* eslint-disable react-hooks/set-state-in-effect -- the failure handling reacts
      to an error reported by the VNC hook, which has no callback to hang it on */
@@ -599,7 +598,7 @@ function VNCSession({
       )}
 
       <div
-        ref={vnc.containerRef}
+        ref={containerRef}
         tabIndex={-1}
         onKeyDownCapture={vnc.handlePasteShortcut}
         onContextMenu={(e) => e.preventDefault()}

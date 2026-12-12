@@ -13,6 +13,7 @@ import React, {
 } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { useEventCallback } from "@/hooks/useEventCallback";
 import { Group } from "@/interfaces/Group";
 import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import {
@@ -80,6 +81,10 @@ interface PolicyContextType {
     prefill: { sourceGroups: string[]; destinationProviderIds: string[] },
     position?: XYPosition,
   ) => void;
+}
+
+function newPolicyId() {
+  return `new-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`;
 }
 
 const PolicyContext = createContext<PolicyContextType | null>(null);
@@ -1042,11 +1047,7 @@ export function ControlCenterPolicyProvider({
     setPolicyDestinationScope(undefined);
 
     if (isDraft && !policy?.id) {
-      const clientId = `new-${
-        typeof crypto !== "undefined" && crypto.randomUUID
-          ? crypto.randomUUID()
-          : Date.now()
-      }`;
+      const clientId = newPolicyId();
       policy = { ...policy, id: clientId };
       ensureDraftGroupChanges(policy);
       // Blank or one-sided policies stay canvas-only.
@@ -1120,12 +1121,24 @@ export function ControlCenterPolicyProvider({
     }, 500);
   };
 
+  // Keep context callbacks stable across canvas updates while using the latest draft.
+  const setAgentSourceGroupEvent = useEventCallback(setAgentSourceGroup);
+  const updateDraftPolicyEvent = useEventCallback(updateDraftPolicy);
+  const drawPolicyOnCanvasEvent = useEventCallback(drawPolicyOnCanvas);
+  const openAgentPolicyEvent = useEventCallback(openAgentPolicy);
+  const updateDraftAgentPolicyEvent = useEventCallback(updateDraftAgentPolicy);
+  const drawAgentPolicyOnCanvasEvent = useEventCallback(drawAgentPolicyOnCanvas);
+  const openAgentPolicyWizardEvent = useEventCallback(openAgentPolicyWizard);
+  const openProviderEvent = useEventCallback(openProvider);
+  const openProviderWizardEvent = useEventCallback(openProviderWizard);
+  const requestProviderEvent = useEventCallback(requestProvider);
+
   const value = useMemo(
     () => ({
       setSelectedPolicy,
       setPolicyModalOpen,
-      updateDraftPolicy,
-      drawPolicyOnCanvas,
+      updateDraftPolicy: updateDraftPolicyEvent,
+      drawPolicyOnCanvas: drawPolicyOnCanvasEvent,
       setCreatePolicyModal,
       setPolicyInitialName,
       setPolicySourceResource,
@@ -1133,33 +1146,26 @@ export function ControlCenterPolicyProvider({
       setPolicySourceGroups,
       setPolicyDestinationGroups,
       setPolicyDestinationScope,
-      openAgentPolicy,
-      updateDraftAgentPolicy,
-      setAgentSourceGroup,
-      drawAgentPolicyOnCanvas,
-      openAgentPolicyWizard,
-      openProvider,
-      openProviderWizard,
-      requestProvider,
+      openAgentPolicy: openAgentPolicyEvent,
+      updateDraftAgentPolicy: updateDraftAgentPolicyEvent,
+      setAgentSourceGroup: setAgentSourceGroupEvent,
+      drawAgentPolicyOnCanvas: drawAgentPolicyOnCanvasEvent,
+      openAgentPolicyWizard: openAgentPolicyWizardEvent,
+      openProvider: openProviderEvent,
+      openProviderWizard: openProviderWizardEvent,
+      requestProvider: requestProviderEvent,
     }),
     [
-      selectedPolicy,
-      policyModalOpen,
-      currentPolicy,
-      createPolicyModal,
-      policyInitialName,
-      policySourceResource,
-      policyDestinationResource,
-      policySourceGroups,
-      policyDestinationGroups,
-      // The callbacks close over these, so consumers would see stale state.
-      changes,
-      isDraft,
-      peers,
-      networkResources,
-      networks,
-      agentProviders,
-      groups,
+      setAgentSourceGroupEvent,
+      updateDraftPolicyEvent,
+      drawPolicyOnCanvasEvent,
+      openAgentPolicyEvent,
+      updateDraftAgentPolicyEvent,
+      drawAgentPolicyOnCanvasEvent,
+      openAgentPolicyWizardEvent,
+      openProviderEvent,
+      openProviderWizardEvent,
+      requestProviderEvent,
     ],
   );
 

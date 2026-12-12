@@ -1,8 +1,8 @@
 import Badge from "@components/Badge";
 import { MonitorSmartphoneIcon } from "lucide-react";
 import * as React from "react";
-import { GroupedRoute } from "@/interfaces/Route";
 import { useLocale } from "@/i18n/locale";
+import { GroupedRoute } from "@/interfaces/Route";
 
 type Props = {
   groupedRoute: GroupedRoute;

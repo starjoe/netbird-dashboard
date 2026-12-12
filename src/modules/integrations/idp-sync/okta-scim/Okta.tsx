@@ -9,11 +9,13 @@ import dayjs from "dayjs";
 import { isEmpty } from "lodash";
 import { RefreshCw, Repeat, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/okta.png";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useSyncedState } from "@/hooks/useSyncedState";
+import { useLocale } from "@/i18n/locale";
 import {
   IdentityProviderLog,
   OktaIntegration,
@@ -23,7 +25,6 @@ import OktaSetup from "@/modules/integrations/idp-sync/okta-scim/OktaSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
 import { useEnterpriseConnections } from "@/modules/integrations/sso/useEnterpriseConnections";
-import { useLocale } from "@/i18n/locale";
 
 export const Okta = () => {
   const { t } = useLocale();
@@ -44,13 +45,7 @@ export const Okta = () => {
     "/integrations/okta-scim-idp",
   );
 
-  const [enabled, setEnabled] = useState(
-    integration ? integration.enabled : false,
-  );
-
-  useEffect(() => {
-    setEnabled(integration?.enabled ?? false);
-  }, [integration]);
+  const [enabled, setEnabled] = useSyncedState(!!integration?.enabled);
 
   const toggleSwitch = async (state: boolean) => {
     if (!integration) return setSetupModal(true);

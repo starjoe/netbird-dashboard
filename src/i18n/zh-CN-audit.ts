@@ -211,7 +211,7 @@ export const auditChinese = {
     "设备 {name}{connection} 已加入，NetBird IP 为 {ip}",
   "Peer {name} {connection} with NetBird IP {ip} was updated":
     "设备 {name}{connection} 已更新，NetBird IP 为 {ip}",
-  "User {username} joined NetBird": "用户 {username} 加入了 NetBird",
+  "User {username} joined NetStar": "用户 {username} 加入了 NetStar",
   "{username} {email} was invited.": "已邀请 {username} {email}",
   "{username} {email} was created by {initiator_name}":
     "{initiator_name} 创建了用户 {username} {email}",

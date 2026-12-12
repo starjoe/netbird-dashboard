@@ -19,7 +19,7 @@ import {
   ListTodoIcon,
   Loader2,
 } from "lucide-react";
-import React, { useCallback, useMemo, useRef } from "react";
+import React, { useCallback, useMemo } from "react";
 import { AssistantIcon } from "@/assets/icons/AssistantIcon";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import { useAgentBusy } from "@/modules/assistant/hooks/useAgentBusy";
@@ -95,17 +95,19 @@ export const ReviewDeployModal = ({
   // that runs as changes land would recompute each row's diff and flip its badge.
   // Released when the RUN ends, not when the changeset empties: the deploy's own
   // `finally` revalidation is what makes the snapshot stale. Derived in render on purpose.
-  const frozenLive = useRef<LiveData | null>(null);
-  if (!isDeploying) frozenLive.current = null;
-  else if (!frozenLive.current) frozenLive.current = live;
-  const renderLive = frozenLive.current ?? live;
+  const [frozenLive, setFrozenLive] = React.useState<LiveData | null>(null);
+  if (!isDeploying && frozenLive) setFrozenLive(null);
+  if (isDeploying && !frozenLive) setFrozenLive(live);
+  const renderLive = frozenLive ?? live;
 
   // Remount the accordion only when the modal OPENS; doing it on close flashes
   // the first accordion open during the fade-out.
-  const openKeyRef = useRef(0);
-  const wasOpenRef = useRef(false);
-  if (open && !wasOpenRef.current) openKeyRef.current += 1;
-  wasOpenRef.current = open;
+  const [openKey, setOpenKey] = React.useState(0);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setOpenKey(openKey + 1);
+  }
 
   // install-peer rows are user steps, not API calls.
   const deployableCount = changes.filter(
@@ -246,7 +248,7 @@ export const ReviewDeployModal = ({
                 </div>
               )}
               <Accordion
-                key={openKeyRef.current}
+                key={openKey}
                 type={"multiple"}
                 defaultValue={sortedChanges[0] ? [sortedChanges[0].id] : []}
                 className={"flex flex-col gap-3"}

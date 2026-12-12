@@ -1,7 +1,6 @@
 import TruncatedText from "@components/ui/TruncatedText";
 import { cn } from "@utils/helpers";
 import * as React from "react";
-import { useMemo } from "react";
 import RoundedFlag from "@/assets/countries/RoundedFlag";
 import { PeerOSIcon } from "@/assets/icons/PeerOSIcon";
 import { ResourceIcon } from "@/assets/icons/ResourceIcon";
@@ -25,11 +24,7 @@ export const DeviceCard = ({
 }: DeviceCardProps) => {
   if (!device && !resource) return null;
 
-  const descriptionText = useMemo(() => {
-    return description !== undefined
-      ? description
-      : address || device?.ip || resource?.address;
-  }, [description, address, device, resource]);
+  const descriptionText = description ?? (address || device?.ip || resource?.address);
 
   return (
     <div

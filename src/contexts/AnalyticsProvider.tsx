@@ -2,10 +2,11 @@ import loadConfig from "@utils/config";
 import { isProduction } from "@utils/netbird";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import ReactGA from "react-ga4";
 import { hotjar } from "react-hotjar";
 import { sendMatomoEvent } from "@/cloud/analytics/MatomoProvider";
+import { useHydrated } from "@/hooks/useHydrated";
 
 type Props = {
   children: React.ReactNode;
@@ -41,11 +42,13 @@ const AnalyticsContext = React.createContext(
 const config = loadConfig();
 
 export default function AnalyticsProvider({ children }: Readonly<Props>) {
-  const [initialized, setInitialized] = useState(false);
+  const initialized = useHydrated() && isProduction();
+  const started = React.useRef(false);
   const path = usePathname();
 
   useEffect(() => {
-    if (initialized || !isProduction()) return;
+    if (started.current || !isProduction()) return;
+    started.current = true;
     const gaid = config.googleAnalyticsID;
     const hjid = config.hotjarTrackID;
     if (gaid) {
@@ -59,7 +62,6 @@ export default function AnalyticsProvider({ children }: Readonly<Props>) {
     if (hjid && window._DATADOG_SYNTHETICS_BROWSER === undefined) {
       hotjar.initialize({ id: hjid, sv: 6 });
     }
-    setInitialized(true);
   }, []);
 
   const trackPageView = () => {

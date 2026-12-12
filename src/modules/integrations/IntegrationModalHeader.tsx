@@ -4,7 +4,7 @@ import { ArrowRightLeft } from "lucide-react";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import Image from "next/image";
 import * as React from "react";
-import netBirdLogo from "@/assets/netbird.svg";
+import netStarMark from "@/assets/netstar.png";
 
 // The logo is an image file, or an icon component for integrations that have none.
 type Logo =
@@ -30,8 +30,9 @@ export const IntegrationModalHeader = ({
           }
         >
           <Image
-            src={netBirdLogo}
-            alt={"NetBird"}
+            src={netStarMark}
+            width={32}
+            alt="NetStar"
             className={"rounded-[4px]"}
           />
         </div>

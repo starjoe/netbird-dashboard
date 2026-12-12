@@ -8,8 +8,8 @@ import { ChartNoAxesCombined, ExternalLinkIcon } from "lucide-react";
 import React, { useState } from "react";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { Account } from "@/interfaces/Account";
 import { useLocale } from "@/i18n/locale";
+import { Account } from "@/interfaces/Account";
 
 type Props = {
   account: Account;

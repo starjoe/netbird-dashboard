@@ -6,22 +6,23 @@ import dayjs from "dayjs";
 import { isEmpty } from "lodash";
 import { RefreshCw, Repeat, Settings } from "lucide-react";
 import { StaticImageData } from "next/image";
+import { useMemo, useState } from "react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/generic-scim.png";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useSyncedState } from "@/hooks/useSyncedState";
+import { useLocale } from "@/i18n/locale";
 import {
   IdentityProvider,
   IdentityProviderLog,
   ScimIntegration,
 } from "@/interfaces/IdentityProvider";
+import EntraSCIMSetup from "@/modules/integrations/idp-sync/entra-scim/EntraSCIMSetup";
 import GenericSCIMConfiguration from "@/modules/integrations/idp-sync/generic-scim/GenericSCIMConfiguration";
 import GenericSCIMSetup from "@/modules/integrations/idp-sync/generic-scim/GenericSCIMSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import EntraSCIMSetup from "@/modules/integrations/idp-sync/entra-scim/EntraSCIMSetup";
-import { useLocale } from "@/i18n/locale";
 
 export interface GenericSCIMProps {
   name?: string;
@@ -59,13 +60,7 @@ export const GenericSCIM = ({
   const integration = getScimIntegrationByProvider(provider);
   const scimRequest = useApiCall<ScimIntegration>("/integrations/scim-idp");
 
-  const [enabled, setEnabled] = useState(
-    integration ? integration.enabled : false,
-  );
-
-  useEffect(() => {
-    setEnabled(integration?.enabled ?? false);
-  }, [integration]);
+  const [enabled, setEnabled] = useSyncedState(!!integration?.enabled);
 
   const toggleSwitch = async (state: boolean) => {
     if (!integration) return setSetupModal(true);

@@ -31,19 +31,19 @@ import {
   Settings2,
   Text,
 } from "lucide-react";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import NetworkRoutesIcon from "@/assets/icons/NetworkRoutesIcon";
 import { useGroupRoute } from "@/contexts/GroupRouteProvider";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePeers } from "@/contexts/PeersProvider";
 import { useRoutes } from "@/contexts/RoutesProvider";
+import { useLocale } from "@/i18n/locale";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
 import { Route } from "@/interfaces/Route";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { RoutingPeerMasqueradeSwitch } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   route: Route;
@@ -121,10 +121,6 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
     return getOperatingSystem(routingPeer.os) != OperatingSystem.LINUX;
   }, [routingPeer]);
 
-  useEffect(() => {
-    if (isNonLinuxRoutingPeer) setMasquerade(true);
-  }, [isNonLinuxRoutingPeer]);
-
   const isMasqueradeDisabled = useMemo(() => {
     if (isExitNode) return true;
     return routeType === "domains";
@@ -197,6 +193,7 @@ function RouteUpdateModalContent({ onSuccess, route, cell }: ModalProps) {
   const [masquerade, setMasquerade] = useState<boolean>(
     route?.masquerade ?? true,
   );
+  if (isNonLinuxRoutingPeer && !masquerade) setMasquerade(true);
   const [isForced, setIsForced] = useState<boolean>(
     route?.skip_auto_apply === false,
   );

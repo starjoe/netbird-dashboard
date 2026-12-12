@@ -1,5 +1,6 @@
-import React from "react";
 import useFetchApi, { useApiCall } from "@utils/api";
+import React from "react";
+import { useLoggedInUser } from "@/contexts/UsersProvider";
 import {
   ALL_NOTIFICATION_EVENT_TYPES,
   NotificationChannel,
@@ -7,7 +8,6 @@ import {
   NotificationEventType,
   NotificationEventTypeMap,
 } from "@/interfaces/NotificationChannel";
-import { useLoggedInUser } from "@/contexts/UsersProvider";
 
 const DEFAULT_EMAIL_CHANNEL: Omit<NotificationChannel, "id"> = {
   type: NotificationChannelType.Email,

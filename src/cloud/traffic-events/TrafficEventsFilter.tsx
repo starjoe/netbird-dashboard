@@ -18,6 +18,7 @@ import {
 } from "@/cloud/traffic-events/interfaces/TrafficEvent";
 import { TrafficEventProtocol } from "@/cloud/traffic-events/interfaces/TrafficEventProtocol";
 import { getTrafficEventTypeText } from "@/cloud/traffic-events/TrafficEventsTable";
+import { useSyncedState } from "@/hooks/useSyncedState";
 import { useLocale } from "@/i18n/locale";
 
 interface Props {
@@ -82,7 +83,6 @@ export function TrafficEventsFilter({
   const filterItems = useMemo(() => getFixedTypeFilters(), []);
   const searchRef = React.useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [activeFilterIds, setActiveFilterIds] = useState<string[]>([]);
 
   const updateTableFilters = useCallback(
     (activeIds: string[]) => {
@@ -119,7 +119,7 @@ export function TrafficEventsFilter({
     [table, filterItems],
   );
 
-  useEffect(() => {
+  const filterIds = useMemo(() => {
     const activeIds: string[] = [];
 
     if (
@@ -127,9 +127,7 @@ export function TrafficEventsFilter({
       !filters.direction?.length &&
       !filters.protocol?.length
     ) {
-      setActiveFilterIds((prev) => (prev.length === 0 ? prev : []));
-      updateTableFilters([]);
-      return;
+      return activeIds;
     }
 
     filterItems.forEach((item) => {
@@ -159,9 +157,12 @@ export function TrafficEventsFilter({
       }
     });
 
-    setActiveFilterIds(activeIds);
-    updateTableFilters(activeIds);
-  }, [filters, filterItems, updateTableFilters]);
+    return activeIds;
+  }, [filters, filterItems]);
+  const [activeFilterIds, setActiveFilterIds] = useSyncedState(filterIds);
+  useEffect(() => {
+    updateTableFilters(filterIds);
+  }, [filterIds, updateTableFilters]);
 
   const [filteredItems, search, setSearch] = useSearch<FixedFilterItem>(
     filterItems,

@@ -31,10 +31,10 @@ import AgentNetworkIcon from "@/assets/icons/AgentNetworkIcon";
 import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Account, PostQuantumMode } from "@/interfaces/Account";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;

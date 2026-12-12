@@ -55,8 +55,8 @@ export const networksChinese = {
   "Add Exit Node": "添加出口节点",
   "Add Location": "添加位置",
   "Add Nameserver": "添加域名服务器",
-  "Add nameservers for domain name resolution in your NetBird network.":
-    "添加域名服务器，为 NetBird 网络解析域名。",
+  "Add nameservers for domain name resolution in your NetStar network.":
+    "添加域名服务器，为 NetStar 网络解析域名。",
   "Add Network": "添加网络",
   "Add Network Range": "添加网段",
   "Add new record to '{value}'?": "向「{value}」添加记录？",

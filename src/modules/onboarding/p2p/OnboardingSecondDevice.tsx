@@ -6,8 +6,8 @@ import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
 import { getInstallUrl } from "@utils/netbird";
 import { ArrowUpRightIcon, ShareIcon } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
 import * as React from "react";
-import { useEffect, useState } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
 import { Peer } from "@/interfaces/Peer";
 import { SetupKey } from "@/interfaces/SetupKey";
@@ -29,8 +29,9 @@ export const OnboardingSecondDevice = ({ secondDevice, onFinish }: Props) => {
   /**
    * Continue to next step once second device is recognized
    */
+  const finish = useEffectEvent(() => onFinish?.());
   useEffect(() => {
-    secondDevice && onFinish?.();
+    secondDevice && finish();
   }, [secondDevice]);
 
   const openNavigatorShare = () => {
@@ -78,7 +79,7 @@ export const OnboardingSecondDevice = ({ secondDevice, onFinish }: Props) => {
           {`Time to bring in your second device`}
         </h1>
         <div className="text-sm text-nb-gray-300 font-light mt-2 block text-center">
-            Each device (a.k.a. peer) in your NetBird network gets its own private IP and name to communicate securely in the network.
+            Each device (a.k.a. peer) in your NetStar network gets its own private IP and name to communicate securely in the network.
         </div>
         <div className="text-sm text-nb-gray-300 font-light mt-2 block text-center">
             To complete the setup, just share this link or email it to yourself to set up your next device

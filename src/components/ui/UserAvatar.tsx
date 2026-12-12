@@ -1,8 +1,8 @@
 import { getAvatarStyle } from "@utils/avatar";
 import { cn, generateColorFromUser } from "@utils/helpers";
+import Image from "next/image";
 import * as React from "react";
 import { useState } from "react";
-import Image from "next/image";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 
 type Props = {

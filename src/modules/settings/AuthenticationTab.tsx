@@ -1,4 +1,3 @@
-import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import FullTooltip from "@components/FullTooltip";
@@ -33,14 +32,15 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import { useSWRConfig } from "swr";
+import { useFeatureLockReason } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { AccountMFASettings } from "@/cloud/mfa/AccountMFASettings";
 import {
   SignInDomainsSettings,
   useCanViewSignInDomains,
 } from "@/cloud/sign-in-domains/SignInDomainsSettings";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { useFeatureLockReason } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { useHasChanges } from "@/hooks/useHasChanges";
+import { useLocale } from "@/i18n/locale";
 import { Account } from "@/interfaces/Account";
 import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";

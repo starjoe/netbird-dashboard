@@ -7,7 +7,7 @@ import dayjs from "dayjs";
 import { MailIcon } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import NetBirdIcon from "@/assets/icons/NetBirdIcon";
 import { useBilling } from "@/contexts/BillingProvider";
 
@@ -35,7 +35,6 @@ export const LimitsReachedModal = () => {
 };
 
 const LimitReachedContent = () => {
-  const [open, setOpen] = useState(false);
 
   const [firstTimeOpen, setFirstTimeOpen] = useLocalStorage<Date | undefined>(
     "netbird-limits-first-open",
@@ -72,24 +71,16 @@ const LimitReachedContent = () => {
 
   useEffect(() => {
     if (!firstTimeOpen) setFirstTimeOpen(dayjs().toDate());
-    if (!isPlansAndBillingPage && daysSinceFirstOpen >= 14) {
-      setOpen(true);
-      return;
-    }
-    if (!isPlansAndBillingPage && daysSinceLastClose >= 1) {
-      setOpen(true);
-      return;
-    }
-  }, [firstTimeOpen, isPlansAndBillingPage, daysSinceLastClose]);
+  }, [firstTimeOpen, setFirstTimeOpen]);
+  const open = !isPlansAndBillingPage && (!canClose || daysSinceLastClose >= 1);
 
   const onOpenChange = (open: boolean) => {
     if (!canClose) return;
-    setOpen(open);
+    if (open) return;
     setLastClose(dayjs().toDate());
   };
 
   const redirectToPlansAndBilling = () => {
-    setOpen(false);
     setLastClose(dayjs().toDate());
     router.push("/settings?tab=plans-and-billing");
   };

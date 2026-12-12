@@ -5,12 +5,12 @@ import {
 } from "@components/DropdownMenu";
 import FullTooltip from "@components/FullTooltip";
 import { IconChevronDown } from "@tabler/icons-react";
+import { cn } from "@utils/helpers";
 import * as React from "react";
 import { usePeer } from "@/contexts/PeerProvider";
+import { useLocale } from "@/i18n/locale";
 import { RDPButton } from "@/modules/remote-access/rdp/RDPButton";
 import { SSHButton } from "@/modules/remote-access/ssh/SSHButton";
-import { cn } from "@utils/helpers";
-import { useLocale } from "@/i18n/locale";
 
 export const PeerConnectButton = () => {
   const { peer } = usePeer();

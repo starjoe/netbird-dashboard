@@ -3,17 +3,17 @@
 import Paragraph from "@components/Paragraph";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import FullScreenLoading from "@components/ui/FullScreenLoading";
+import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
 import useFetchApi from "@utils/api";
 import React, { Suspense } from "react";
 import { CustomersProvider } from "@/cloud/distributor/contexts/CustomersProvider";
-import DistributorCustomersTable from "@/cloud/distributor/table/DistributorCustomersTable";
-import { DistributorDocsLink } from "@/cloud/distributor/DistributorDocsLink";
 import { useDistributor } from "@/cloud/distributor/contexts/DistributorProvider";
+import { DistributorDocsLink } from "@/cloud/distributor/DistributorDocsLink";
 import { DistributorCustomer } from "@/cloud/distributor/interfaces/Distributor";
-import PageContainer from "@/layouts/PageContainer";
-import { RestrictedAccess } from "@components/ui/RestrictedAccess";
+import DistributorCustomersTable from "@/cloud/distributor/table/DistributorCustomersTable";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import PageContainer from "@/layouts/PageContainer";
 
 export default function CustomersPage() {
   const { isDistributorInfoLoading } = useDistributor();

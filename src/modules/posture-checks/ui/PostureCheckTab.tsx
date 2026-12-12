@@ -5,13 +5,13 @@ import * as React from "react";
 import { useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useIsFeatureLocked } from "@/cloud/cloud-hooks/useIsFeatureLocked";
+import { useLocale } from "@/i18n/locale";
 import { PostureCheck } from "@/interfaces/PostureCheck";
 import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
 import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import { PostureCheckBrowseModal } from "@/modules/posture-checks/modal/PostureCheckBrowseModal";
 import PostureCheckModal from "@/modules/posture-checks/modal/PostureCheckModal";
 import PostureCheckMinimalTable from "@/modules/posture-checks/table/PostureCheckMinimalTable";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   postureChecks: PostureCheck[];

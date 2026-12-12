@@ -9,7 +9,7 @@
  * triggered the original `permission.event_streaming.read` crash and is now
  * covered by withDefaultModules in PermissionsProvider.
  */
-import { test, expect, type Browser, type Page } from "@playwright/test";
+import { type Browser, expect, type Page,test } from "@playwright/test";
 import { loginToApp, navigateTo } from "../helpers/auth";
 
 type Edition = "cloud" | "licensed" | "oss";

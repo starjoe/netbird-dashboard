@@ -1,6 +1,5 @@
 "use client";
 
-import { useLocale } from "@/i18n/locale";
 import Button from "@components/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "@components/Popover";
 import { AbsoluteDateTimeInput } from "@components/ui/AbsoluteDateTimeInput";
@@ -12,6 +11,7 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { de, es, fr, ja, ko, ptBR, zhCN, zhTW } from "react-day-picker/locale";
+import { useLocale } from "@/i18n/locale";
 
 const calendarLocales = {
   en: undefined,

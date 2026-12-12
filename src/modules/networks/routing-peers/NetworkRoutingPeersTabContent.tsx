@@ -1,18 +1,18 @@
+import InlineLink from "@components/InlineLink";
+import Paragraph from "@components/Paragraph";
 import SkeletonTable, {
   SkeletonTableHeader,
 } from "@components/skeletons/SkeletonTable";
+import useFetchApi from "@utils/api";
+import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { Suspense, useMemo } from "react";
-import { NetworkRouter } from "@/interfaces/Network";
-import NetworkRoutingPeersTable from "@/modules/networks/routing-peers/NetworkRoutingPeersTable";
-import useFetchApi from "@utils/api";
 import { useGroups } from "@/contexts/GroupsProvider";
-import { Peer } from "@/interfaces/Peer";
 import { useUsers } from "@/contexts/UsersProvider";
-import Paragraph from "@components/Paragraph";
-import InlineLink from "@components/InlineLink";
-import { ExternalLinkIcon } from "lucide-react";
 import { useLocale } from "@/i18n/locale";
+import { NetworkRouter } from "@/interfaces/Network";
+import { Peer } from "@/interfaces/Peer";
+import NetworkRoutingPeersTable from "@/modules/networks/routing-peers/NetworkRoutingPeersTable";
 
 export const NetworkRoutingPeersTabContent = ({
   routers,

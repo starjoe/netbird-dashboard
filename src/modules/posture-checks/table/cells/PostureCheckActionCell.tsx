@@ -7,8 +7,8 @@ import * as React from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { PostureCheck } from "@/interfaces/PostureCheck";
 import { useLocale } from "@/i18n/locale";
+import { PostureCheck } from "@/interfaces/PostureCheck";
 
 type Props = {
   check: PostureCheck;

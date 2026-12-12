@@ -9,9 +9,9 @@ import useFetchApi from "@utils/api";
 import { ExternalLinkIcon } from "lucide-react";
 import React, { lazy, Suspense } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { NameserverGroup } from "@/interfaces/Nameserver";
 import PageContainer from "@/layouts/PageContainer";
-import { useLocale } from "@/i18n/locale";
 
 const NameserverGroupTable = lazy(
   () => import("@/modules/dns/nameservers/table/NameserverGroupTable"),
@@ -34,7 +34,7 @@ export default function NameServers() {
         <h1 ref={headingRef}>{t("Nameservers")}</h1>
         <Paragraph>
           {t(
-            "Add nameservers for domain name resolution in your NetBird network.",
+            "Add nameservers for domain name resolution in your NetStar network.",
           )}{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/manage-dns-in-your-network"}

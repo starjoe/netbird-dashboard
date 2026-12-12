@@ -8,10 +8,10 @@ import integrationImage from "@/assets/integrations/firehose.png";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useIsLicensed } from "@/hooks/useIsLicensed";
+import { useLocale } from "@/i18n/locale";
 import { EventStream } from "@/interfaces/EventStream";
 import FirehoseSetup from "@/modules/integrations/event-streaming/amazon/firehose/FirehoseSetup";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { useLocale } from "@/i18n/locale";
 
 export default function Firehose() {
   const { t } = useLocale();

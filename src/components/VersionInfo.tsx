@@ -11,8 +11,8 @@ import * as React from "react";
 import Skeleton from "react-loading-skeleton";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { VersionInfo as VersionInfoType } from "@/interfaces/Instance";
 import { useLocale } from "@/i18n/locale";
+import { VersionInfo as VersionInfoType } from "@/interfaces/Instance";
 
 function formatVersion(version: string): string {
   if (!version) return "";

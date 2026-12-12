@@ -16,22 +16,22 @@ import {
   FolderGit2,
   UserCircle,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import React, { useEffect, useEffectEvent, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/generic-scim.png";
+import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import { useLocale } from "@/i18n/locale";
 import {
   IdentityProvider,
   ScimIntegration,
 } from "@/interfaces/IdentityProvider";
-import { GenericSCIMProps } from "@/modules/integrations/idp-sync/generic-scim/GenericSCIM";
 import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/EmbeddedIdentityProviderSelect";
+import { GenericSCIMProps } from "@/modules/integrations/idp-sync/generic-scim/GenericSCIM";
 import { GroupPrefixHelpText } from "@/modules/integrations/idp-sync/GroupPrefixHelpText";
 import { GroupPrefixInput } from "@/modules/integrations/idp-sync/GroupPrefixInput";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { useSSOConnections } from "@/modules/integrations/sso/useSSOConnections";
-import { useLocale } from "@/i18n/locale";
 
 interface Props extends GenericSCIMProps {
   open: boolean;
@@ -128,45 +128,48 @@ export function SetupContent({
     });
   };
 
-  useEffect(() => {
-    const getAuthToken = async () => {
-      if (!genericConnection && isAuth0()) return;
-      const integrationList = await integrations.get();
-      const genericIntegration = integrationList?.find(
-        (item) => item.provider === scimProvider,
-      );
+  const getAuthToken = useEffectEvent(async () => {
+    if (!genericConnection && isAuth0()) return;
+    const integrationList = await integrations.get();
+    const genericIntegration = integrationList?.find(
+      (item) => item.provider === scimProvider,
+    );
 
-      if (!isEmpty(genericIntegration)) {
-        const id = genericIntegration.id;
-        if (authToken != "") return authToken;
-        const res = await integrationRequest.post({}, `/${id}/token`);
-        if (!res) return "";
-        setIntegrationId(id);
-        return res.auth_token;
-      } else {
-        const res = await integrationRequest.post({
-          prefix: isAuth0()
-            ? `${genericConnection?.strategy}|${genericConnection?.name}`
-            : undefined,
-          provider: scimProvider,
-          group_prefixes: groupPrefixes
-            ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
-            : [],
-          user_group_prefixes: userGroupPrefixes
-            ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
-            : [],
-          ...(connectorId ? { connector_id: connectorId } : {}),
-        });
-        if (!res) return "";
-        setIntegrationId(res.id);
-        return res.auth_token;
-      }
-    };
-
-    if (step === 3 && authToken === "") {
-      getAuthToken().then((token) => {
-        if (token !== undefined && token !== "") setAuthToken(token);
+    if (!isEmpty(genericIntegration)) {
+      const id = genericIntegration.id;
+      const res = await integrationRequest.post({}, `/${id}/token`);
+      if (!res) return;
+      return { id, token: res.auth_token };
+    } else {
+      const res = await integrationRequest.post({
+        prefix: isAuth0()
+          ? `${genericConnection?.strategy}|${genericConnection?.name}`
+          : undefined,
+        provider: scimProvider,
+        group_prefixes: groupPrefixes
+          ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
+          : [],
+        user_group_prefixes: userGroupPrefixes
+          ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
+          : [],
+        ...(connectorId ? { connector_id: connectorId } : {}),
       });
+      if (!res) return;
+      return { id: res.id, token: res.auth_token };
+    }
+  });
+
+  useEffect(() => {
+    if (step === 3 && authToken === "") {
+      let cancelled = false;
+      getAuthToken().then((result) => {
+        if (cancelled || !result?.token) return;
+        setIntegrationId(result.id);
+        setAuthToken(result.token);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [step, authToken, genericConnection, groupPrefixes, userGroupPrefixes]);
 

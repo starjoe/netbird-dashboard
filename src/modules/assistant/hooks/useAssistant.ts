@@ -7,6 +7,8 @@ import { isTurnFailureEvent } from "eve/client";
 import type { EveMessage } from "eve/react";
 import type { ReactNode } from "react";
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useEventCallback } from "@/hooks/useEventCallback";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { useAssistantContext } from "../contexts/AssistantContext";
 import type { ChatStatus, StoredSession } from "../lib/chat-session";
 import {
@@ -134,27 +136,35 @@ function useAssistantEngine(): UseAssistantResult {
 
   const sessionIdRef = useRef<string | undefined>(initialSession?.sessionId);
   const statusRef = useRef<AssistantStatus>("ready");
-  const resumingStoredRef = useRef(initialSession !== undefined);
+  const [resumingStored, setResumingStored] = useState(initialSession !== undefined);
+
+  const [stoppedAt, setStoppedAt] = useState<EveMessage[] | null>(null);
+  const [sentAnswers, setSentAnswers] = useState<SentAnswers>(() => new Map());
+  const agentRef = useRef<ReturnType<typeof useChatSession> | null>(null);
 
   // Held in memory only, never stored.
   // Replaced, not cleared, when a chat ends: the old chat's tokens mean nothing in the next.
-  const [vault, setVault] = useState(() => new Vault());
+  const [vaultSnapshot, setVaultSnapshot] = useState(() => ({ vault: new Vault() }));
+  const { vault } = vaultSnapshot;
   const vaultRef = useRef(vault);
-  vaultRef.current = vault;
-  const [vaultRevision, setVaultRevision] = useState(vault.revision);
   const carriedRef = useRef<CarriedResult[]>([]);
 
   // A read mints a token per value, so the redraw is batched until the read finishes.
   useEffect(() => {
     let scheduled = false;
-    return vault.subscribe(() => {
+    let subscribed = true;
+    const unsubscribe = vault.subscribe(() => {
       if (scheduled) return;
       scheduled = true;
       queueMicrotask(() => {
         scheduled = false;
-        setVaultRevision(vault.revision);
+        if (subscribed && vaultRef.current === vault) setVaultSnapshot({ vault });
       });
     });
+    return () => {
+      subscribed = false;
+      unsubscribe();
+    };
   }, [vault]);
 
   const loop = useBrowserToolLoop({
@@ -162,14 +172,16 @@ function useAssistantEngine(): UseAssistantResult {
     getStatus: () => statusRef.current,
     getVault: () => vaultRef.current,
     respond: (responses, results) =>
-      agentRef.current.respond(responses, { clientContext: results }),
+      agentRef.current!.respond(responses, { clientContext: results }),
     onRead: (result) => {
       carriedRef.current = carriedWithin([...carriedRef.current.filter((r) => r.content !== result.content), result]);
     },
   });
 
   const loopRef = useRef(loop);
-  loopRef.current = loop;
+  useIsomorphicLayoutEffect(() => {
+    loopRef.current = loop;
+  });
 
   // The chat turns only `session.failed` into `agent.error`,
   // so `step.failed` and `turn.failed` would otherwise end the turn with no text and no error.
@@ -205,7 +217,7 @@ function useAssistantEngine(): UseAssistantResult {
     headers: chatHeaders,
     initialSession,
     onEvent: (ev) => {
-      resumingStoredRef.current = false;
+      setResumingStored(false);
       loopRef.current.handleEvent(ev);
       noteTurnFailure(ev);
     },
@@ -214,6 +226,8 @@ function useAssistantEngine(): UseAssistantResult {
     },
   });
 
+  useIsomorphicLayoutEffect(() => { agentRef.current = agent; });
+
   const pageHeaders = useCallback((): Record<string, string> => {
     const marker = ctx.pageContext();
     const pageContext = marker && redactPageContext(vaultRef.current, marker);
@@ -221,8 +235,10 @@ function useAssistantEngine(): UseAssistantResult {
     const encoded = pageContext ? encodeHeaderValue(pageContext) : undefined;
     return encoded === undefined ? {} : { [PAGE_CONTEXT_HEADER]: encoded };
   }, [ctx]);
-  statusRef.current = agent.status;
-  sessionIdRef.current = agent.session?.sessionId ?? sessionIdRef.current;
+  useIsomorphicLayoutEffect(() => {
+    statusRef.current = agent.status;
+    sessionIdRef.current = agent.session?.sessionId ?? sessionIdRef.current;
+  });
 
   const flushReplayed = loop.flushReplayed;
   useEffect(() => {
@@ -240,9 +256,9 @@ function useAssistantEngine(): UseAssistantResult {
     }
     sessionIdRef.current = undefined;
     chatIdRef.current = newChatId();
-    resumingStoredRef.current = false;
+    setResumingStored(false);
     vaultRef.current = new Vault();
-    setVault(vaultRef.current);
+    setVaultSnapshot({ vault: vaultRef.current });
     carriedRef.current = [];
     setTurnFailure(null);
     setStopFailure(null);
@@ -251,52 +267,30 @@ function useAssistantEngine(): UseAssistantResult {
     loopRef.current.reset();
     // Reset before repinning the key: eve reports the cleared session synchronously,
     // so the removal lands on the outgoing user's key.
-    agentRef.current.reset();
+    agentRef.current!.reset();
     sessionKeyRef.current = sessionKey;
   }, [currentUserId, sessionKey]);
 
   // The transcript as it stood when Stop was pressed: eve cancels asynchronously,
   // so the live one would keep streaming until the cancel is confirmed.
-  const [stoppedAt, setStoppedAt] = useState<EveMessage[] | null>(null);
   const agentRunning =
     agent.status === "submitted" || agent.status === "streaming" || loop.busy;
   if (stoppedAt !== null && !agentRunning) setStoppedAt(null);
   const isRunning = agentRunning && stoppedAt === null;
 
-  const [turnActive, setTurnActive] = useState(false);
-  const settleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Keep the turn visible across short gaps between model and tool activity.
+  const [turnActive, setTurnActive] = useState(isRunning);
+  if (isRunning && !turnActive) setTurnActive(true);
+  if (stoppedAt !== null && turnActive) setTurnActive(false);
   useEffect(() => {
-    if (stoppedAt !== null) {
-      if (settleRef.current !== null) clearTimeout(settleRef.current);
-      settleRef.current = null;
-      setTurnActive(false);
-      return;
-    }
-    if (isRunning) {
-      if (settleRef.current !== null) {
-        clearTimeout(settleRef.current);
-        settleRef.current = null;
-      }
-      setTurnActive(true);
-      return;
-    }
-    if (settleRef.current !== null) return;
-    settleRef.current = setTimeout(() => {
-      settleRef.current = null;
-      setTurnActive(false);
-    }, TURN_SETTLE_MS);
-  }, [isRunning, stoppedAt]);
-  useEffect(
-    () => () => {
-      if (settleRef.current !== null) clearTimeout(settleRef.current);
-    },
-    [],
-  );
+    if (isRunning || !turnActive) return;
+    const timer = setTimeout(() => setTurnActive(false), TURN_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [isRunning, turnActive]);
 
   const liveMessages = useMemo(
-    () => agent.messages.map((message) => restoreEveMessage(vault, message)),
-    // The revision stands for the vault's contents, which the reference alone does not track.
-    [agent.messages, vault, vaultRevision],
+    () => agent.messages.map((message) => restoreEveMessage(vaultSnapshot.vault, message)),
+    [agent.messages, vaultSnapshot],
   );
   const liveStatusLine = useAssistantStatus({
     messages: liveMessages,
@@ -306,15 +300,12 @@ function useAssistantEngine(): UseAssistantResult {
   });
   const statusLine = stoppedAt === null ? liveStatusLine : null;
 
-  const agentRef = useRef(agent);
-  agentRef.current = agent;
-
   // A browser result the agent refused or never received leaves the turn parked
   // on a request nothing will answer, so the turn is cancelled.
   const deliveryError = loop.deliveryError;
   useEffect(() => {
     if (!deliveryError) return;
-    agentRef.current.cancel().catch(() => {});
+    agentRef.current!.cancel().catch(() => {});
   }, [deliveryError]);
 
   const messageContext = useCallback(async (vault: Vault): Promise<MessageContext | undefined> => {
@@ -345,15 +336,15 @@ function useAssistantEngine(): UseAssistantResult {
     setStoppedAt(null);
     setStopFailure(null);
     loopRef.current.messageSent();
-    await agentRef.current.send(scrubbed, { clientContext, headers: pageHeaders() });
+    await agentRef.current!.send(scrubbed, { clientContext, headers: pageHeaders() });
   }, [messageContext, pageHeaders]);
 
   const onCancel = useCallback(async () => {
-    setStoppedAt(agentRef.current.messages);
+    setStoppedAt(agentRef.current!.messages);
     setStopFailure(null);
     const stop = loopRef.current.beginStop();
     try {
-      await agentRef.current.cancel();
+      await agentRef.current!.cancel();
     } catch (err) {
       loopRef.current.abortStop(stop);
       setStoppedAt(null);
@@ -363,11 +354,10 @@ function useAssistantEngine(): UseAssistantResult {
     loopRef.current.finishStop(stop);
   }, []);
 
-  const [sentAnswers, setSentAnswers] = useState<SentAnswers>(() => new Map());
   const shownMessages = stoppedAt ?? agent.messages;
   const transcript = useMemo(
-    () => withQuestionReplies(shownMessages, sentAnswers).map((message) => restoreEveMessage(vault, message)),
-    [shownMessages, sentAnswers, vault, vaultRevision],
+    () => withQuestionReplies(shownMessages, sentAnswers).map((message) => restoreEveMessage(vaultSnapshot.vault, message)),
+    [shownMessages, sentAnswers, vaultSnapshot],
   );
 
   const runtime = useExternalStoreRuntime<EveMessage>({
@@ -388,35 +378,29 @@ function useAssistantEngine(): UseAssistantResult {
     forgetChat(sessionKeyRef.current);
     sessionIdRef.current = undefined;
     chatIdRef.current = newChatId();
-    resumingStoredRef.current = false;
+    setResumingStored(false);
     vaultRef.current = new Vault();
-    setVault(vaultRef.current);
+    setVaultSnapshot({ vault: vaultRef.current });
     carriedRef.current = [];
     setTurnFailure(null);
     setStopFailure(null);
     setSentAnswers(new Map());
     setStoppedAt(null);
     loopRef.current.reset();
-    agentRef.current.reset();
+    agentRef.current!.reset();
   }, [ctx]);
   const newChat = useCallback(() => startChat(true), [startChat]);
 
   // A stored chat the agent will not resume starts a new chat instead of showing an error.
   // Only a failed resume recovers this way: in a live conversation the same code is shown, not wiped.
   // The recovery is remembered by error identity, so it does not loop.
-  const recoveredFromRef = useRef<unknown>(null);
-  const heldSessionId = sessionIdRef.current;
   const agentError = agent.error;
-  const unresumable =
-    agentError !== undefined &&
-    (recoveredFromRef.current === agentError ||
-      (isUnresumableSession(agentError) && heldSessionId !== undefined && resumingStoredRef.current));
-
+  const unresumable = agentError !== undefined && resumingStored &&
+    initialSession !== undefined && isUnresumableSession(agentError);
+  const recoverSession = useEventCallback(() => startChat(false));
   useEffect(() => {
-    if (!unresumable || recoveredFromRef.current === agentError) return;
-    recoveredFromRef.current = agentError;
-    startChat(false);
-  }, [unresumable, agentError, startChat]);
+    if (unresumable) recoverSession();
+  }, [unresumable, recoverSession]);
 
   const failure = agentError ?? (loop.deliveryError || undefined) ?? turnFailure ?? (stopFailure || undefined);
   const error = !failure || (failure === agentError && unresumable) ? null : describeAssistantError(failure);
@@ -437,7 +421,7 @@ function useAssistantEngine(): UseAssistantResult {
       setSentAnswers((sent) => new Map(sent).set(requestId, response));
       loopRef.current.messageSent();
       try {
-        await agentRef.current.respond([{ requestId, ...response }]);
+        await agentRef.current!.respond([{ requestId, ...response }]);
       } catch (err) {
         setSentAnswers((sent) => {
           const next = new Map(sent);
@@ -452,7 +436,7 @@ function useAssistantEngine(): UseAssistantResult {
   );
 
   const prewarm = useCallback(() => {
-    void agentRef.current.prewarm();
+    void agentRef.current!.prewarm();
   }, []);
 
   return {

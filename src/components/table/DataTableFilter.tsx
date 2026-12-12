@@ -130,7 +130,7 @@ export function DataTableFilter<TData>({
           } as FilterItem<TData>;
         });
       }),
-    [],
+    [filters, table],
   );
 
   const [filteredItems, search, setSearch] = useSearch<FilterItem<TData>>(
@@ -153,7 +153,7 @@ export function DataTableFilter<TData>({
 
   const getCurrentTableFilters = useCallback((columnId: string) => {
     return table.getColumn(columnId)?.getFilterValue() as string[] | undefined;
-  }, []);
+  }, [table]);
 
   const onSelect = (item: FilterItem<TData>) => {
     table.setPageIndex(0);

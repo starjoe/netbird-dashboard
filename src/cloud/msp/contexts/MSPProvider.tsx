@@ -166,7 +166,7 @@ export default function MSPProvider({ children }: Readonly<Props>) {
     const isInvited = mspInfo?.status === TenantStatus.Invited;
     if (isExisting || isInvited) return false;
     return Object.hasOwn(mspInfo, "parent_name");
-  }, [isMspInfoLoading, mspInfo, error]);
+  }, [isMspInfoLoading, hasReseller, error, mspInfo]);
 
   const contextData = useMemo(
     () => ({

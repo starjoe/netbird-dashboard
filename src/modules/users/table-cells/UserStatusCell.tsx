@@ -4,9 +4,9 @@ import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
 import { ExternalLinkIcon, HelpCircle } from "lucide-react";
 import React from "react";
+import { useLocale } from "@/i18n/locale";
 import { User } from "@/interfaces/User";
 import { useAccount } from "@/modules/account/useAccount";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   user: User;

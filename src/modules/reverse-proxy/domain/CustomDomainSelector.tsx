@@ -3,15 +3,15 @@ import {
   SelectOption,
 } from "@components/select/SelectDropdown";
 import { SmallBadge } from "@components/ui/SmallBadge";
+import TruncatedText from "@components/ui/TruncatedText";
+import { isNetBirdCloud } from "@utils/netbird";
 import { ArrowUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useMemo } from "react";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
-import { ReverseProxyDomainType } from "@/interfaces/ReverseProxy";
-import { isNetBirdCloud } from "@utils/netbird";
-import TruncatedText from "@components/ui/TruncatedText";
 import { useLocale } from "@/i18n/locale";
+import { ReverseProxyDomainType } from "@/interfaces/ReverseProxy";
 
 interface DomainSelectorProps {
   value: string;

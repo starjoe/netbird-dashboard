@@ -45,6 +45,7 @@ import React, {
   useState,
 } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useLocale } from "@/i18n/locale";
 import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
 import {
   type ProviderConnectInput,
@@ -58,7 +59,6 @@ import {
 import { useBootstrapCluster } from "@/modules/agent-network/useBootstrapCluster";
 import { useDiscoveredModels } from "@/modules/agent-network/useDiscoveredModels";
 import { useProviderCatalog } from "@/modules/agent-network/useProviderCatalog";
-import { useLocale } from "@/i18n/locale";
 
 // EXTRA_HEADER_UI owns the dashboard copy for catalog-declared extra
 // headers, keyed by ExtraHeader.name. Backend declares only the wire
@@ -371,45 +371,26 @@ export default function AIProviderModal({
   // If the user flips provider type while viewing the Mappings tab and
   // the new type doesn't show mappings, snap back to the Provider tab
   // so the wizard doesn't render an empty tab content.
-  React.useEffect(() => {
-    if (!showMappings && tab === "mappings") {
-      setTab("provider");
-    }
-  }, [showMappings, tab]);
+  if (!showMappings && tab === "mappings") setTab("provider");
 
-  // Seed the upstream URL from the catalog entry once it lands — the
-  // catalog is fetched async, so on first render `getById("openai_api")`
-  // is undefined and the URL field would otherwise stay empty.
-  React.useEffect(() => {
-    if (provider) return;
-    if (upstreamUrl) return;
-    if (!catalog) return;
-    if (!catalog.default_host) return;
-    // Vertex's catalog host is templated (<region>-…); skip the prefill so the
-    // clean https://aiplatform.googleapis.com placeholder shows instead.
-    if (catalog.id === "vertex_ai_api") return;
-    setUpstreamUrl(`https://${catalog.default_host}`);
-  }, [provider, upstreamUrl, catalog]);
-
-  // Seed identity-label defaults when the catalog lands and the
-  // current shape is customizable (HeaderPair OR JSONMetadata).
-  // Same async-availability concern as the URL effect above. Only
-  // fires for new providers (not edits) and only when the inputs
-  // are empty so an operator's intentional clear isn't clobbered.
-  React.useEffect(() => {
-    if (provider) return;
-    if (!customizableIdentity) return;
-    if (!identityHeaderUserId && identityDefaultUser) {
-      setIdentityHeaderUserId(identityDefaultUser);
+  // Catalog data may arrive after the form opens. Seed once per catalog
+  // entry so clearing a field does not immediately restore its default.
+  const [seededCatalog, setSeededCatalog] = useState<string>();
+  const catalogId = provider ? undefined : catalog?.id;
+  if (catalogId !== seededCatalog) {
+    setSeededCatalog(catalogId);
+    if (!provider && catalog) {
+      if (!upstreamUrl && catalog.default_host && catalog.id !== "vertex_ai_api") {
+        setUpstreamUrl(`https://${catalog.default_host}`);
+      }
+      if (customizableIdentity && !identityHeaderUserId && identityDefaultUser) {
+        setIdentityHeaderUserId(identityDefaultUser);
+      }
+      if (customizableIdentity && !identityHeaderGroups && identityDefaultGroups) {
+        setIdentityHeaderGroups(identityDefaultGroups);
+      }
     }
-    if (!identityHeaderGroups && identityDefaultGroups) {
-      setIdentityHeaderGroups(identityDefaultGroups);
-    }
-    // Intentionally exclude identityHeader* from the dep list — we
-    // only want to seed on catalog arrival, not bounce back when
-    // the operator clears a field. eslint disable kept narrow.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [provider, catalog]);
+  }
 
   const reset = () => {
     setTab("provider");
@@ -1930,13 +1911,10 @@ function OptionalPriceField({
   );
   // Re-sync when the value is set from outside (catalog model pick),
   // but not while the operator is mid-typing the same value.
-  useEffect(() => {
-    const parsed = optionalPriceFromInput(str);
-    if (parsed !== value) {
-      setStr(value === undefined ? "" : priceToInput(value));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  const formatted = value === undefined ? "" : priceToInput(value);
+  if (str !== formatted && optionalPriceFromInput(str) !== value) {
+    setStr(formatted);
+  }
 
   return (
     <div className={"flex-1 min-w-0"}>
@@ -1999,18 +1977,12 @@ function ModelRowEditor({
   );
   // Re-sync when the price is set from outside (e.g. picking a catalog model
   // fills its prices), but not while the operator is mid-typing the same value.
-  useEffect(() => {
-    if (priceFromInput(inputStr) !== row.inputPer1k) {
-      setInputStr(priceToInput(row.inputPer1k));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row.inputPer1k]);
-  useEffect(() => {
-    if (priceFromInput(outputStr) !== row.outputPer1k) {
-      setOutputStr(priceToInput(row.outputPer1k));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row.outputPer1k]);
+  if (inputStr !== priceToInput(row.inputPer1k) && priceFromInput(inputStr) !== row.inputPer1k) {
+    setInputStr(priceToInput(row.inputPer1k));
+  }
+  if (outputStr !== priceToInput(row.outputPer1k) && priceFromInput(outputStr) !== row.outputPer1k) {
+    setOutputStr(priceToInput(row.outputPer1k));
+  }
 
   // Whether this provider type ships a catalog of preset models.
   // Stable across keystrokes — we mustn't let this flip mid-typing or
@@ -2034,11 +2006,11 @@ function ModelRowEditor({
   // trapping an unknown id in a dropdown that can't represent it. Re-evaluate
   // once the catalog lands. Keyed on hasCatalog only: later catalog/row churn
   // must not undo the operator's own custom-mode choice.
-  useEffect(() => {
-    if (!hasCatalog || row.id === "") return;
-    if (!catalogModels.some((m) => m.id === row.id)) setCustomMode(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasCatalog]);
+  const [hadCatalog, setHadCatalog] = useState(hasCatalog);
+  if (hadCatalog !== hasCatalog) {
+    setHadCatalog(hasCatalog);
+    if (hasCatalog && row.id && !catalogModels.some((m) => m.id === row.id)) setCustomMode(true);
+  }
 
   // Catalog options excluding the ones already on other rows, plus the
   // custom-model escape hatch.

@@ -386,7 +386,7 @@ function BillingContextProvider({ children }: Readonly<Props>) {
     if (subscription?.plan_tier === "business") return false;
     if (subscription?.plan_tier === "enterprise") return false;
     return subscription?.remaining_trial === undefined;
-  }, [subscription, isSubscriptionLoading]);
+  }, [isSubscriptionLoading, subscription, isAWS]);
 
   const startTrial = async (
     plan: Plan,

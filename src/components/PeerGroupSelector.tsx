@@ -19,7 +19,6 @@ import { useSearch } from "@hooks/useSearch";
 import useSortedDropdownOptions from "@hooks/useSortedDropdownOptions";
 import { IconArrowBack } from "@tabler/icons-react";
 import useFetchApi from "@utils/api";
-import { usePermissions } from "@/contexts/PermissionsProvider";
 import { cn } from "@utils/helpers";
 import { Command, CommandGroup, CommandInput, CommandList } from "cmdk";
 import { sortBy, trim, unionBy } from "lodash";
@@ -41,7 +40,9 @@ import * as React from "react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useGroups } from "@/contexts/GroupsProvider";
+import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useLocale } from "@/i18n/locale";
 import type { Group, GroupPeer, GroupResource } from "@/interfaces/Group";
 import { NetworkResource } from "@/interfaces/Network";
 import type { Peer } from "@/interfaces/Peer";
@@ -49,7 +50,6 @@ import { Policy, PolicyRuleResource } from "@/interfaces/Policy";
 import { User } from "@/interfaces/User";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
 import { HorizontalUsersStack } from "@/modules/users/HorizontalUsersStack";
-import { useLocale } from "@/i18n/locale";
 
 export type PeerGroupSelectorTab =
   | "peers"
@@ -364,15 +364,12 @@ export function PeerGroupSelector({
 
   const [tab, setTab] = useState<PeerGroupSelectorTab>(getDefaultTab);
 
+  if (!open && slice !== 10) setSlice(10);
   useEffect(() => {
-    if (open) {
-      setTimeout(() => {
-        setSlice(dropdownOptions.length);
-      }, 100);
-    } else {
-      setSlice(10);
-    }
-  }, [open, dropdownOptions]);
+    if (!open) return;
+    const timer = setTimeout(() => setSlice(dropdownOptions.length), 100);
+    return () => clearTimeout(timer);
+  }, [open, dropdownOptions.length]);
 
   const onPeerAssignmentChange = (oldGroup: Group, newGroup: Group) => {
     const filtered = values.filter((group) => group.name !== oldGroup.name);
@@ -382,10 +379,9 @@ export function PeerGroupSelector({
 
   useEffect(() => {
     setSearch("");
-    setTimeout(() => {
-      searchRef.current?.focus();
-    }, 0);
-  }, [tab]);
+    const timer = setTimeout(() => searchRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [tab, setSearch]);
 
   const searchPlaceholder = useMemo(() => {
     if (tab === "groups") return placeholderForSearch;

@@ -44,10 +44,6 @@ import {
 } from "@/interfaces/EDR";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import {
-  HUNTRESS_DOCUMENTATION_URL,
-  matchAttributesReducer,
-} from "@/modules/integrations/edr/huntress/Huntress";
-import {
   DEFAULT_STALE_GRACE,
   EDRStaleGraceInput,
   isValidStaleGrace,
@@ -57,8 +53,12 @@ import {
   EDRSyncIntervalInput,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
-import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
+import {
+  HUNTRESS_DOCUMENTATION_URL,
+  matchAttributesReducer,
+} from "@/modules/integrations/edr/huntress/Huntress";
 import { HuntressMatchSettings } from "@/modules/integrations/edr/huntress/HuntressMatchSettings";
+import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 
 type Props = {
   open: boolean;

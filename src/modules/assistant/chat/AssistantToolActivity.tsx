@@ -3,11 +3,11 @@
 import { cn } from "@utils/helpers";
 import { Check, ChevronRight, Info, Loader2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTurnActive } from "@/modules/assistant/chat/AssistantTurnContext";
 import { isOmittedOutput } from "@/modules/assistant/lib/contract";
 import { CONTROL_CENTER_TOOLS } from "@/modules/assistant/lib/control-center";
-import { describeToolCall } from "@/modules/assistant/lib/tools";
-import { useTurnActive } from "@/modules/assistant/chat/AssistantTurnContext";
 import { navigateToPage } from "@/modules/assistant/lib/page-redirect";
+import { describeToolCall } from "@/modules/assistant/lib/tools";
 
 export interface ToolActivityProps {
   toolName: string;

@@ -10,6 +10,7 @@ import { usePortalElement } from "@hooks/usePortalElement";
 import { ExternalLinkIcon } from "lucide-react";
 import React, { Suspense } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import PageContainer from "@/layouts/PageContainer";
 import AIProviderModal from "@/modules/agent-network/AIProviderModal";
 import AIProvidersProvider, {
@@ -19,7 +20,6 @@ import EndpointBadge, {
   ENDPOINT_HELP_TEXT,
 } from "@/modules/agent-network/EndpointBadge";
 import AgentProvidersTable from "@/modules/agent-network/table/AgentProvidersTable";
-import { useLocale } from "@/i18n/locale";
 
 function EndpointHeader() {
   const { t } = useLocale();

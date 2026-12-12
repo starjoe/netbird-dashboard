@@ -17,10 +17,6 @@ import { notify } from "@components/Notification";
 import Paragraph from "@components/Paragraph";
 import { PeerGroupSelector } from "@components/PeerGroupSelector";
 import { PeerSelector } from "@components/PeerSelector";
-import {
-  isDraftPeerId,
-  isPlaceholderPeer,
-} from "@/modules/control-center/utils/helpers";
 import { SegmentedTabs } from "@components/SegmentedTabs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/Tabs";
 import { getOperatingSystem } from "@hooks/useOperatingSystem";
@@ -39,18 +35,22 @@ import {
   Settings2,
   Share2Icon,
 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkRouter } from "@/interfaces/Network";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
 import { SetupKey } from "@/interfaces/SetupKey";
+import {
+  isDraftPeerId,
+  isPlaceholderPeer,
+} from "@/modules/control-center/utils/helpers";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { RoutingPeerMasqueradeSwitch } from "@/modules/networks/routing-peers/RoutingPeerMasqueradeSwitch";
 import SetupModal from "@/modules/setup-netbird-modal/SetupModal";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   network: Network;
@@ -187,9 +187,7 @@ export function RoutingPeerModalContent({
     return getOperatingSystem(routingPeer.os) != OperatingSystem.LINUX;
   }, [routingPeer]);
 
-  useEffect(() => {
-    if (isNonLinuxRoutingPeer) setMasquerade(true);
-  }, [isNonLinuxRoutingPeer]);
+  if (isNonLinuxRoutingPeer && !masquerade) setMasquerade(true);
 
   const addRouter = async () => {
     const g1 = getAllRoutingGroupsToUpdate();

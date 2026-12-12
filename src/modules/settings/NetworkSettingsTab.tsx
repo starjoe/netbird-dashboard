@@ -19,9 +19,9 @@ import { useSWRConfig } from "swr";
 import { TrafficEventSetting } from "@/cloud/traffic-events/TrafficEventSetting";
 import { useGroups } from "@/contexts/GroupsProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useLocale } from "@/i18n/locale";
 import { Account } from "@/interfaces/Account";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   account: Account;

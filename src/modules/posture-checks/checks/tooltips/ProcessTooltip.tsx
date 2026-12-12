@@ -6,8 +6,8 @@ import { TerminalIcon } from "lucide-react";
 import * as React from "react";
 import AppleIcon from "@/assets/icons/AppleIcon";
 import WindowsIcon from "@/assets/icons/WindowsIcon";
-import { ProcessCheck } from "@/interfaces/PostureCheck";
 import { useLocale } from "@/i18n/locale";
+import { ProcessCheck } from "@/interfaces/PostureCheck";
 
 type Props = {
   check?: ProcessCheck;

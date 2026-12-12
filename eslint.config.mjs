@@ -18,6 +18,7 @@ const config = [
       ".next/**",
       "out/**",
       "build/**",
+      "storybook-static/**",
       "next-env.d.ts",
       "playwright-report/**",
       "test-logs/**",

@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useReducer, useState } from "react";
 import { validator } from "@utils/helpers";
-import { uniqueId } from "lodash";
+import { useMemo, useReducer, useState } from "react";
 import { AuthType } from "@/cloud/webhooks/WebhookAuthenticationSettings";
 import {
-  ActionType,
   ConfigHeader,
   httpHeadersReducer,
 } from "@/cloud/webhooks/WebhookHeadersInput";
@@ -20,44 +18,30 @@ export function useWebhookConfig({
   initialHeaders,
 }: UseWebhookConfigOptions = {}) {
   const [url, setUrl] = useState(initialUrl);
-  const [authenticationType, setAuthenticationType] = useState<string>(
-    AuthType.None,
-  );
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [bearerToken, setBearerToken] = useState("");
+  const [initial] = useState(() => {
+    const headers = { ...initialHeaders };
+    const authorization = headers.Authorization;
+    const basic = authorization?.startsWith("Basic ");
+    const bearer = authorization?.startsWith("Bearer ");
+    if (basic || bearer) delete headers.Authorization;
+    return {
+      type: basic ? AuthType.Basic : bearer ? AuthType.Bearer : AuthType.None,
+      masked: basic ? "****" : "",
+      token: bearer ? authorization.substring(7) : "",
+      headers: Object.entries(headers).map(([key, value], index) => ({
+        key, value, id: 'initial-header-' + index, error: "",
+      })),
+    };
+  });
+  const [authenticationType, setAuthenticationType] = useState<string>(initial.type);
+  const [username, setUsername] = useState(initial.masked);
+  const [password, setPassword] = useState(initial.masked);
+  const [bearerToken, setBearerToken] = useState(initial.token);
   const [customAuthName, setCustomAuthName] = useState("");
   const [customAuthValue, setCustomAuthValue] = useState("");
-  const [httpHeaders, setHttpHeaders] = useReducer(httpHeadersReducer, []);
+  const [httpHeaders, setHttpHeaders] = useReducer(httpHeadersReducer, initial.headers);
   const [headerError, setHeaderError] = useState(false);
   const isEditing = !!initialUrl;
-
-  useEffect(() => {
-    if (!initialHeaders) return;
-    try {
-      const headersObj = { ...initialHeaders };
-      const authHeader = headersObj["Authorization"];
-      if (authHeader?.startsWith("Basic ")) {
-        setAuthenticationType(AuthType.Basic);
-        setUsername("****");
-        setPassword("****");
-        delete headersObj["Authorization"];
-      } else if (authHeader?.startsWith("Bearer ")) {
-        setAuthenticationType(AuthType.Bearer);
-        setBearerToken(authHeader.substring(7));
-        delete headersObj["Authorization"];
-      }
-      const headers = Object.entries(headersObj).map(([key, value]) => ({
-        key,
-        value,
-        id: uniqueId("header"),
-        error: "",
-      }));
-      setHttpHeaders({ type: ActionType.SET_ALL, headers });
-    } catch (e) {
-      /* empty */
-    }
-  }, []);
 
   const urlError = useMemo(() => {
     if (url === "") return "";

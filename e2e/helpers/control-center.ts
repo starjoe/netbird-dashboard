@@ -1,4 +1,4 @@
-import { Page, Locator, expect, test } from "@playwright/test";
+import { expect, Locator, Page, test } from "@playwright/test";
 import { navigateTo } from "./auth";
 import { clearScrollLock, setTestEdition } from "./utils";
 

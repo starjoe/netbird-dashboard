@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { distributeColumnWidths } from "@hooks/useEvenColumnWidths";
+import { describe, expect, it } from "vitest";
 
 const column = (
   natural: number,

@@ -42,6 +42,7 @@ import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -83,7 +84,6 @@ import {
 } from "@/modules/reverse-proxy/targets/useReverseProxyTargetOptions";
 import ReverseProxyDomainInput from "./domain/ReverseProxyDomainInput";
 import { useReverseProxyDomain } from "./domain/useReverseProxyDomain";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
@@ -378,21 +378,7 @@ export default function ReverseProxyModal({
       (!isListenPortSupported || isValidPort(listenPort));
     const hasAnyEndpoint = hasHttpEndpoint || hasL4Endpoint;
     return isSubdomainValid && hasAnyEndpoint;
-  }, [
-    subdomain,
-    baseDomain,
-    domainAlreadyExists,
-    selectedDomain,
-    serviceMode,
-    targets.length,
-    isL4Mode,
-    l4Target,
-    l4IsValidCidrHost,
-    port,
-    isListenPortSupported,
-    listenPort,
-    isPrivate,
-  ]);
+  }, [subdomain, baseDomain, domainAlreadyExists, selectedDomain, targets.length, isL4Mode, l4Target, l4IsValidCidrHost, port, isListenPortSupported, listenPort, isPrivate]);
 
   // canSaveService is the Save / Add Service button gate. Layers the
   // private-service requirement on top of canContinueToSettings: a
@@ -712,7 +698,7 @@ export default function ReverseProxyModal({
                           NetBird-Only Access requires a proxy cluster with at
                           least one connected embedded proxy (
                           <code>netbird proxy</code>). The selected cluster
-                          doesn't have one. Connect an embedded proxy to this
+                          doesn&apos;t have one. Connect an embedded proxy to this
                           cluster to enable this option.
                         </div>
                       }
@@ -906,7 +892,7 @@ export default function ReverseProxyModal({
                           Direct Upstream is only configurable on clusters with
                           at least one connected embedded proxy (
                           <code>netbird proxy</code>). The selected cluster
-                          doesn't have one.
+                          doesn&apos;t have one.
                         </div>
                       }
                     >

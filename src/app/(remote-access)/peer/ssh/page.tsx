@@ -2,6 +2,10 @@
 
 import { PageNotFound } from "@components/ui/PageNotFound";
 import useFetchApi, { ErrorResponse } from "@utils/api";
+import {
+  isNetbirdSSHProtocolSupported,
+  usesStandardSSHPort,
+} from "@utils/version";
 import { CircleXIcon, InfoIcon, Loader2Icon } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import type { Peer } from "@/interfaces/Peer";
@@ -12,10 +16,6 @@ import {
   NetBirdStatus,
   useNetBirdClient,
 } from "@/modules/remote-access/useNetBirdClient";
-import {
-  usesStandardSSHPort,
-  isNetbirdSSHProtocolSupported,
-} from "@utils/version";
 
 export default function SSHPage() {
   const { peerId, username, port, ipVersion } = useSSHQueryParams();
@@ -66,8 +66,9 @@ type Props = {
 
 function SSHTerminal({ username, port, peer, ipVersion }: Props) {
   const client = useNetBirdClient();
+  const { connectTemporary, status: clientStatus } = client;
   const connected = useRef(false);
-  const sshConnectedOnce = useRef(false);
+  const [sshConnectedOnce, setSshConnectedOnce] = React.useState(false);
   // The startup below awaits the overlay and the dial. A terminal that was
   // replaced meanwhile (the IP version changed) must not leave a connection
   // behind that nothing owns.
@@ -151,7 +152,7 @@ function SSHTerminal({ username, port, peer, ipVersion }: Props) {
         return;
       }
       if (res === SSHStatus.CONNECTED) {
-        sshConnectedOnce.current = true;
+        setSshConnectedOnce(true);
       }
     } catch (error) {
       console.error("Retry failed:", error);
@@ -164,7 +165,7 @@ function SSHTerminal({ username, port, peer, ipVersion }: Props) {
     // A terminal that replaced another one finds the overlay already up and
     // adopts it. Once this terminal has started, or while Reconnect is
     // bringing the overlay up itself, a connected client is left alone.
-    const overlayUp = client.status === NetBirdStatus.CONNECTED;
+    const overlayUp = clientStatus === NetBirdStatus.CONNECTED;
     if (overlayUp && (connected.current || reconnecting.current)) return;
 
     const connect = async () => {
@@ -179,7 +180,7 @@ function SSHTerminal({ username, port, peer, ipVersion }: Props) {
           : "tcp";
         const rules = [`${protocol}/${aclPort}`];
         if (!overlayUp) {
-          await client?.connectTemporary(peer.id, rules);
+          await connectTemporary(peer.id, rules);
         }
         if (unmounted.current) return;
         const res = await ssh({
@@ -193,7 +194,7 @@ function SSHTerminal({ username, port, peer, ipVersion }: Props) {
           return;
         }
         if (res === SSHStatus.CONNECTED) {
-          sshConnectedOnce.current = true;
+          setSshConnectedOnce(true);
         }
       } catch (error) {
         console.error("Connection error:", error);
@@ -214,8 +215,8 @@ function SSHTerminal({ username, port, peer, ipVersion }: Props) {
     sshHost,
     sshIpVersion,
     username,
-    client.connectTemporary,
-    client.status,
+    connectTemporary,
+    clientStatus,
   ]);
 
   if (client.error) {
@@ -231,7 +232,7 @@ function SSHTerminal({ username, port, peer, ipVersion }: Props) {
     );
   }
 
-  if (isSSHDisconnected && sshConnectedOnce.current) {
+  if (isSSHDisconnected && sshConnectedOnce) {
     return (
       <DisconnectedMessage
         username={username}

@@ -1,6 +1,6 @@
-import { test, expect } from "../helpers/fixtures";
-import { navigateTo } from "../helpers/auth";
 import { isLicensedManagement } from "../helpers/api";
+import { navigateTo } from "../helpers/auth";
+import { expect,test } from "../helpers/fixtures";
 import { isDeployedTarget } from "../helpers/target";
 
 test.describe.serial("Settings - Authentication @settings", () => {

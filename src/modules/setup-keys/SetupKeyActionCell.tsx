@@ -13,8 +13,8 @@ import * as React from "react";
 import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { SetupKey } from "@/interfaces/SetupKey";
 import { useLocale } from "@/i18n/locale";
+import { SetupKey } from "@/interfaces/SetupKey";
 
 type Props = {
   setupKey: SetupKey;

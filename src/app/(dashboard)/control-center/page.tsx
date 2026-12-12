@@ -15,12 +15,8 @@ import React, { useState } from "react";
 import { useSWRConfig } from "swr";
 import GroupsProvider from "@/contexts/GroupsProvider";
 import PeersProvider from "@/contexts/PeersProvider";
-import { useTheme } from "@/contexts/ThemeProvider";
-import {
-  canvasBackground,
-  canvasDotColor,
-} from "@/modules/control-center/utils/canvas-theme";
 import PoliciesProvider from "@/contexts/PoliciesProvider";
+import { useTheme } from "@/contexts/ThemeProvider";
 import { Network } from "@/interfaces/Network";
 import PageContainer from "@/layouts/PageContainer";
 import AIProvidersProvider from "@/modules/agent-network/AIProvidersProvider";
@@ -63,6 +59,10 @@ import { useNodeRemoval } from "@/modules/control-center/hooks/useNodeRemoval";
 import { CanvasContextMenu } from "@/modules/control-center/menus/CanvasContextMenu";
 import { NodeContextMenu } from "@/modules/control-center/menus/NodeContextMenu";
 import { groupPanelCloseGuard } from "@/modules/control-center/panels/DestinationGroupPanel";
+import {
+  canvasBackground,
+  canvasDotColor,
+} from "@/modules/control-center/utils/canvas-theme";
 import { EDGE_TYPES } from "@/modules/control-center/utils/edges";
 import { isFrameNode } from "@/modules/control-center/utils/helpers";
 import {
@@ -189,7 +189,7 @@ function ControlCenterCanvas() {
     } else {
       closeGroupPanel();
     }
-  }, [canvas, setSelectedPeerPanel]);
+  }, [canvas, setComponentsPanelOpen, setSelectedPeerPanel]);
 
   const stableOnConnect = useStableHandler(draft.onNodeConnect);
   const stableOnNodeClick = useStableHandler(ui.onNodeClick);

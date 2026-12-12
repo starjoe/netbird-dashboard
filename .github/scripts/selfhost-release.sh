@@ -8,6 +8,22 @@ mode=$1 tag=$2 upstream=$3 revision=$4
 api="repos/$GITHUB_REPOSITORY"
 site="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
 marker="<!-- selfhost-release $UPSTREAM_REPOSITORY $upstream -->"
+begin="<!-- netstar-images -->"
+end="<!-- /netstar-images -->"
+
+# A scheduled check can run before the matching image build has finished.
+refresh_images() {
+  local body images current
+  body=$(gh api "$api/releases/$id" --jq '.body // ""')
+  [[ $body == *"$marker"* && $body == *"$begin"*"$end"* ]] || return 0
+  images=$(bash .github/scripts/netstar-images.sh "$tag" "$target") || return 0
+  [[ -n $images ]] || return 0
+  current=${body#*"$begin"}
+  current=${current%%"$end"*}
+  [[ $current != $'\n'"$images"$'\n' ]] || return 0
+  gh api --method PATCH "$api/releases/$id" --silent \
+    -f body="${body%%"$begin"*}$begin"$'\n'"$images"$'\n'"$end${body#*"$end"}"
+}
 
 # Listing releases with the repository token includes unpublished drafts.
 existing=$(gh api --paginate "$api/releases?per_page=100" \
@@ -15,8 +31,9 @@ existing=$(gh api --paginate "$api/releases?per_page=100" \
 if [[ -n $existing ]]; then
   [[ $existing != *$'\n'* ]] || { echo "::error::Multiple releases use $tag."; exit 1; }
   read -r id draft target managed <<< "$existing"
-  if [[ $draft == false || $mode == draft || $managed != true ]]; then
-    echo "Keeping the existing release for $tag."
+  [[ $managed == true ]] || exit 0
+  if [[ $draft == false || $mode == draft ]]; then
+    if [[ $target =~ ^[0-9a-f]{40}$ ]]; then refresh_images; fi
     exit 0
   fi
   # A staged release stays pinned if the branch has gained more commits.
@@ -42,22 +59,28 @@ elif [[ $mode == publish ]]; then
 fi
 
 if [[ -n $existing ]]; then
+  refresh_images
   gh api --method PATCH "$api/releases/$id" -F draft=false --silent
   exit 0
 fi
 
 notes=$(mktemp)
 trap 'rm -f "$notes"' EXIT
+images=$(bash .github/scripts/netstar-images.sh "$tag" "$revision") || images=
 cat > "$notes" <<EOF
-This self-hosted event edition is independently maintained by $GITHUB_REPOSITORY_OWNER. It tracks the upstream stable version $tag.
+NetStar Dashboard is independently maintained by $GITHUB_REPOSITORY_OWNER and based on NetBird Dashboard $tag.
 
 - [Upstream release]($GITHUB_SERVER_URL/$UPSTREAM_REPOSITORY/releases/tag/$tag) at \`$upstream\`
 - [Fork source and build instructions]($site/tree/$revision) at \`$revision\`
 - [Download the fork source]($site/archive/$revision.tar.gz) · [Dated changes from upstream]($site/compare/$upstream...$revision)
-- [Dashboard license]($site/blob/$revision/LICENSE) · [Browser key generation file notice]($site/blob/$revision/src/utils/wireguard.ts)
+- [Dashboard AGPLv3]($site/blob/$revision/LICENSE) · [Browser key generator GPL-2.0-only]($site/blob/$revision/src/utils/wireguard.ts) · [Notices and redistribution review]($site/blob/$revision/NETSTAR-NOTICE.md)
+- [Image builds]($site/actions/workflows/selfhost-build.yml) include the source, image digests in BUILD.txt and file checksums in SHA256SUMS.
+$begin
+$images
+$end
 
 $marker
 EOF
-args=(--repo "$GITHUB_REPOSITORY" --target "$revision" --title "$tag · $GITHUB_REPOSITORY_OWNER self-hosted edition" --notes-file "$notes")
+args=(--repo "$GITHUB_REPOSITORY" --target "$revision" --title "$tag · NetStar Dashboard" --notes-file "$notes")
 if [[ $mode == draft ]]; then args+=(--draft); else args+=(--verify-tag); fi
 gh release create "$tag" "${args[@]}"

@@ -1,8 +1,9 @@
 "use client";
 
 import { Input } from "@components/Input";
+import { useEffect, useRef } from "react";
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useSyncedState } from "@/hooks/useSyncedState";
 
 // TextInputPicker — single-value free-text filter. Use for columns
 // where the user types a token (e.g. a port number) and the table
@@ -18,16 +19,12 @@ export function TextInputPicker({ value, onChange, placeholder }: Props) {
   // Mirror the current filter value in a local input state so the
   // input stays controlled while the user types. Apply downstream
   // immediately so the table updates as they type.
-  const [local, setLocal] = useState(value ?? "");
+  const [local, setLocal] = useSyncedState(value ?? "");
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     ref.current?.focus();
   }, []);
-
-  useEffect(() => {
-    setLocal(value ?? "");
-  }, [value]);
 
   const apply = (next: string) => {
     setLocal(next);

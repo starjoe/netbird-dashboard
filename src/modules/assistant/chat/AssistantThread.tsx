@@ -21,14 +21,11 @@ import {
   useRef,
   useState,
 } from "react";
-import NetBirdLogoMark from "@/assets/netbird.svg";
+import netStarMark from "@/assets/netstar.png";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
 import useCopyToClipboard from "@/hooks/useCopyToClipboard";
 import type { PageContextEntry } from "@/interfaces/Assistant";
 import { CHAT_PAD } from "@/interfaces/Assistant";
-import { useAssistant } from "@/modules/assistant/hooks/useAssistant";
-import { acceptsFreeText, type PendingInputRequest } from "@/modules/assistant/hooks/useBrowserToolLoop";
-import { describeAssistantError } from "@/modules/assistant/lib/session-client";
 import {
   AssistantApprovalGate,
   AssistantOpenQuestionCard,
@@ -47,6 +44,9 @@ import {
 import { AssistantToolActivity } from "@/modules/assistant/chat/AssistantToolActivity";
 import { TurnActiveContext } from "@/modules/assistant/chat/AssistantTurnContext";
 import { useArmingDelay } from "@/modules/assistant/chat/useArmingDelay";
+import { useAssistant } from "@/modules/assistant/hooks/useAssistant";
+import { acceptsFreeText, type PendingInputRequest } from "@/modules/assistant/hooks/useBrowserToolLoop";
+import { describeAssistantError } from "@/modules/assistant/lib/session-client";
 
 const SCROLLBAR_WIDTH = 10;
 
@@ -267,7 +267,7 @@ function WorkingIndicator({ status }: Readonly<{ status: string | null }>) {
     <div className={cn("flex items-center gap-2 py-1", followsText && "mt-3")}>
       <span className="flex h-4 w-4 shrink-0 items-center justify-center">
         <Image
-          src={NetBirdLogoMark}
+          src={netStarMark}
           alt=""
           width={14}
           height={14}
@@ -343,7 +343,7 @@ function EmptyState({ bottomOffset }: Readonly<{ bottomOffset: number }>) {
       >
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-2.5">
-            <Image src={NetBirdLogoMark} alt="" width={22} height={22} />
+            <Image src={netStarMark} alt="" width={22} height={22} />
             {/* Hidden from the outline: the page beside the panel has its own heading. */}
             <h1 aria-hidden="true" className="text-xl">
               {firstName
@@ -668,11 +668,12 @@ export function AssistantThread({
   const openQuestion =
     pendingInput && isOpenQuestion(pendingInput) ? pendingInput : null;
 
+  const openQuestionId = openQuestion?.requestId;
   const questionId = question?.id ?? null;
   // Refocuses the composer when the user is being waited on, but never takes
   // focus from another field: the user may be typing on the page beside it.
   useEffect(() => {
-    if (turnActive && !questionId && !openQuestion) return;
+    if (turnActive && !questionId && !openQuestionId) return;
 
     const frame = requestAnimationFrame(() => {
       const input =
@@ -689,7 +690,7 @@ export function AssistantThread({
       input.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [turnActive, questionId, openQuestion?.requestId]);
+  }, [turnActive, questionId, openQuestionId]);
 
   return (
     <ThreadPrimitive.Root

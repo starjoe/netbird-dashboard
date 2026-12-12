@@ -8,6 +8,7 @@ import { Label } from "@components/Label";
 import { SegmentedTabs } from "@components/SegmentedTabs";
 import { SelectDropdown } from "@components/select/SelectDropdown";
 import { cn } from "@utils/helpers";
+import { shuffle } from "lodash";
 import {
   BriefcaseIcon,
   FolderIcon,
@@ -21,8 +22,8 @@ import {
   Waypoints,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
-import { useLoggedInUser } from "@/contexts/UsersProvider";
 import { HubspotFormField } from "@/contexts/AnalyticsProvider";
+import { useLoggedInUser } from "@/contexts/UsersProvider";
 
 type Props = {
   domainCategory: string;
@@ -107,8 +108,8 @@ export const OnboardingSurvey = ({ domainCategory, onSubmit }: Props) => {
   const { oidcUser: user } = useOidcUser();
   const name = user?.given_name || user?.name || user?.preferred_username;
   const welcomeMessage = name
-    ? `Welcome to NetBird, ${name}!`
-    : "Welcome to NetBird!";
+    ? `Welcome to NetStar, ${name}!`
+    : "Welcome to NetStar!";
 
   const isPrivate = domainCategory === "private";
   const [personalOrBusiness, setPersonalOrBusiness] = useState(
@@ -216,9 +217,7 @@ export const OnboardingSurvey = ({ domainCategory, onSubmit }: Props) => {
     hasHowDidYouHearAboutUsSelected,
   ]);
 
-  const randomizedOptions = useMemo(() => {
-    return referralSourceOptions.sort(() => Math.random() - 0.5);
-  }, []);
+  const [randomizedOptions] = useState(() => shuffle(referralSourceOptions));
 
   const submitForm = () => {
     let fields: HubspotFormField[] = [];
@@ -315,7 +314,7 @@ export const OnboardingSurvey = ({ domainCategory, onSubmit }: Props) => {
             <div className={"flex w-full flex-col gap-2"}>
               <div>
                 <Label>
-                  How many people in your company will use NetBird?
+                  How many people in your company will use NetStar?
                   <RequiredAsterisk />
                 </Label>
               </div>
@@ -340,7 +339,7 @@ export const OnboardingSurvey = ({ domainCategory, onSubmit }: Props) => {
 
           <div className={"flex w-full flex-col gap-2"}>
             <Label>
-              How did you hear about NetBird?
+              How did you hear about NetStar?
               <RequiredAsterisk />
             </Label>
             <SelectDropdown
@@ -356,7 +355,7 @@ export const OnboardingSurvey = ({ domainCategory, onSubmit }: Props) => {
           <div className={"flex w-full flex-col gap-2"}>
             <div>
               <Label>
-                How do you plan to use NetBird?
+                How do you plan to use NetStar?
                 <RequiredAsterisk />
               </Label>
               <HelpText className={"mt-1.5"}>

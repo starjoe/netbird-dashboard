@@ -11,6 +11,7 @@ import * as React from "react";
 import { useMemo, useState } from "react";
 import TeamIcon from "@/assets/icons/TeamIcon";
 import { DataTable } from "@/components/table/DataTable";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { Peer } from "@/interfaces/Peer";
 import { User } from "@/interfaces/User";
@@ -20,7 +21,6 @@ import { PeerOSCell } from "@/modules/peers/PeerOSCell";
 import UserNameCell from "@/modules/users/table-cells/UserNameCell";
 import UserRoleCell from "@/modules/users/table-cells/UserRoleCell";
 import UserStatusCell from "@/modules/users/table-cells/UserStatusCell";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   group: Group;

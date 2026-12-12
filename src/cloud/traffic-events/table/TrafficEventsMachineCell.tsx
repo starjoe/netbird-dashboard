@@ -26,9 +26,9 @@ import {
 } from "@/cloud/traffic-events/interfaces/TrafficEvent";
 import { stripZeroPort } from "@/cloud/traffic-events/utils/parseAddress";
 import { useCountries } from "@/contexts/CountryProvider";
+import { useLocale } from "@/i18n/locale";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { OSLogo } from "@/modules/peers/PeerOSCell";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   event: TrafficEvent;

@@ -85,6 +85,16 @@ fi
 # A permanent banner for this deployment, shown to every user; empty for none.
 export NETBIRD_ANNOUNCEMENT=${NETBIRD_ANNOUNCEMENT}
 
+# The backend can be upgraded independently of the Dashboard.
+if [[ -n "${NETSTAR_SERVER_REVISION}" ]]; then
+    if [[ ! "${NETSTAR_SERVER_REVISION}" =~ ^[a-f0-9]{40}$ ]]; then
+        echo "NETSTAR_SERVER_REVISION must be a full lowercase Git commit SHA" >&2
+        exit 1
+    fi
+    source_url="https://github.com/starjoe/netstar-server"
+    sed -i -E "s#href=\"(${source_url}/(tree/selfhost-traffic|archive/[a-f0-9]{40}\.tar\.gz)|server-source\.tar\.gz)\"#href=\"${source_url}/archive/${NETSTAR_SERVER_REVISION}.tar.gz\"#" /usr/share/nginx/html/licenses/index.html
+fi
+
 # The build ships a robots.txt that disallows everything.
 # Deployments that want their homepage and install page in search results opt in here.
 if [[ "${NETBIRD_ALLOW_SEARCH_INDEXING}" == "true" ]]; then

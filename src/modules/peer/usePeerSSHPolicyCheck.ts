@@ -1,7 +1,7 @@
 import useFetchApi from "@utils/api";
+import { usesStandardSSHPort } from "@utils/version";
 import { Peer } from "@/interfaces/Peer";
 import { Policy } from "@/interfaces/Policy";
-import { usesStandardSSHPort } from "@utils/version";
 
 export const usePeerSSHPolicyCheck = (peer?: Peer) => {
   const { data: policies, isLoading } = useFetchApi<Policy[]>(

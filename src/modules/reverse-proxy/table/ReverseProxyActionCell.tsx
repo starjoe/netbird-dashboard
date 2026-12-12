@@ -11,8 +11,8 @@ import * as React from "react";
 import { useState } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useReverseProxies } from "@/contexts/ReverseProxiesProvider";
-import { ReverseProxy } from "@/interfaces/ReverseProxy";
 import { useLocale } from "@/i18n/locale";
+import { ReverseProxy } from "@/interfaces/ReverseProxy";
 
 type Props = {
   reverseProxy: ReverseProxy;

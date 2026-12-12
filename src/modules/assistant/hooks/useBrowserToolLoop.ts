@@ -2,6 +2,7 @@
 
 import type { InputResponse, MessageStreamEvent } from "eve/client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { useAssistantContext } from "../contexts/AssistantContext";
 import { beginAgentTurn } from "../lib/canvas";
 import type { ChatStatus } from "../lib/chat-session";
@@ -277,7 +278,9 @@ export function useBrowserToolLoop({
   const [pendingInputs, setPendingInputs] = useState<PendingInputRequest[]>([]);
 
   const optsRef = useRef({ getSessionId, getStatus, getVault, respond, onRead });
-  optsRef.current = { getSessionId, getStatus, getVault, respond, onRead };
+  useIsomorphicLayoutEffect(() => {
+    optsRef.current = { getSessionId, getStatus, getVault, respond, onRead };
+  });
 
   const replayedRef = useRef(new Map<string, BrowserCall>());
   const callOrderRef = useRef(new Map<string, number>());
@@ -392,7 +395,9 @@ export function useBrowserToolLoop({
   );
 
   const executeRef = useRef(execute);
-  executeRef.current = execute;
+  useIsomorphicLayoutEffect(() => {
+    executeRef.current = execute;
+  });
 
   const makeQueue = useCallback(
     () =>

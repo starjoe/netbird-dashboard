@@ -4,8 +4,8 @@ import { MonitorSmartphoneIcon } from "lucide-react";
 import * as React from "react";
 import { useMemo } from "react";
 import { useGroups } from "@/contexts/GroupsProvider";
-import { GroupedRoute } from "@/interfaces/Route";
 import { useLocale } from "@/i18n/locale";
+import { GroupedRoute } from "@/interfaces/Route";
 
 type Props = {
   groupedRoute: GroupedRoute;

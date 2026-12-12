@@ -62,6 +62,7 @@ export const DraftRoutingPeerModal = () => {
         }
       : routingPeerModal?.router;
 
+  const modalOpen = !!routingPeerModal;
   const placeholderPeers = React.useMemo(
     () =>
       isDraft
@@ -73,7 +74,7 @@ export const DraftRoutingPeerModal = () => {
         : [],
     // Read once per modal open, so the selection does not shift under the user.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isDraft, !!routingPeerModal],
+    [isDraft, modalOpen],
   );
 
   // A placeholder can finish installing while the modal is open,

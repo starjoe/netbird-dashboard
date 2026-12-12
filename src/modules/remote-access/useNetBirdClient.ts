@@ -29,6 +29,8 @@ export enum WASMStatus {
 }
 
 type NetBirdState = {
+  client: any;
+  ironRDPBridge: IronRDPWASMBridge | null;
   status: NetBirdStatus;
   wasmStatus: WASMStatus;
   error: string;
@@ -47,6 +49,8 @@ export type TemporaryConnectResult = {
 
 class NetBirdStore {
   private state: NetBirdState = {
+    client: null,
+    ironRDPBridge: null,
     status: NetBirdStatus.DISCONNECTED,
     wasmStatus: WASMStatus.UNINITIALIZED,
     error: "",
@@ -79,10 +83,6 @@ export const useNetBirdClient = () => {
   );
   const { status, wasmStatus, error } = state;
   const peerRequest = useApiCall(`/peers`);
-
-  const rdpComponents = useRef<{
-    bridge: IronRDPWASMBridge | null;
-  }>({ bridge: null });
 
   const loadWASMRuntime = useCallback((): Promise<void> => {
     if (document.querySelector(`script[src="${WASM_CONFIG.SCRIPT_PATH}"]`)) {
@@ -119,12 +119,10 @@ export const useNetBirdClient = () => {
   }, []);
 
   const initIronRDP = useCallback(() => {
-    if (rdpComponents.current.bridge) return;
+    if (netBirdStore.getState().ironRDPBridge) return;
 
     installWebSocketProxy();
-    rdpComponents.current = {
-      bridge: new IronRDPWASMBridge(),
-    };
+    netBirdStore.setState({ ironRDPBridge: new IronRDPWASMBridge() });
   }, []);
 
   const initialize = useCallback(async (): Promise<WASMStatus> => {
@@ -158,9 +156,10 @@ export const useNetBirdClient = () => {
   }, [loadWASMRuntime, loadGoClient, initIronRDP]);
 
   const initializeIronRDP = useCallback(async (): Promise<boolean> => {
-    if (!rdpComponents.current.bridge) return false;
+    const bridge = netBirdStore.getState().ironRDPBridge;
+    if (!bridge) return false;
     try {
-      await rdpComponents.current.bridge.initialize();
+      await bridge.initialize();
       return true;
     } catch {
       return false;
@@ -190,7 +189,7 @@ export const useNetBirdClient = () => {
 
         await netBirdClient.current.start();
         (window as any).netbird = netBirdClient.current;
-        netBirdStore.setState({ status: NetBirdStatus.CONNECTED });
+        netBirdStore.setState({ status: NetBirdStatus.CONNECTED, client: netBirdClient.current });
         return true;
       } catch (error) {
         netBirdStore.setState({
@@ -209,7 +208,7 @@ export const useNetBirdClient = () => {
       throw new Error("Go client not ready");
     }
 
-    netBirdStore.setState({ status: NetBirdStatus.DISCONNECTED });
+    netBirdStore.setState({ status: NetBirdStatus.DISCONNECTED, client: null });
     await netBirdClient.current.stop();
     netBirdClient.current = null;
     delete (window as any).netbird;
@@ -360,8 +359,8 @@ export const useNetBirdClient = () => {
     status,
     wasmStatus,
     error,
-    client: netBirdClient.current,
-    ironRDPBridge: rdpComponents.current.bridge,
+    client: state.client,
+    ironRDPBridge: state.ironRDPBridge,
     initialize,
     initializeIronRDP,
     connect,

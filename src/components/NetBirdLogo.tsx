@@ -1,54 +1,27 @@
 import { cn } from "@utils/helpers";
 import Image from "next/image";
 import * as React from "react";
-import NetBirdLogoMark from "@/assets/netbird.svg";
-import NetBirdLogoFull from "@/assets/netbird-full.svg";
-import NetBirdLogoFullLight from "@/assets/netbird-full-light.svg";
+import netStarMark from "@/assets/netstar.png";
 
 type Props = {
   size?: "default" | "large";
   mobile?: boolean;
 };
 
-const sizes = {
-  default: {
-    desktop: 20,
-    mobile: 30,
-  },
-  large: {
-    desktop: 24,
-    mobile: 40,
-  },
-};
-
 export const NetBirdLogo = ({ size = "default", mobile = true }: Props) => {
+  const large = size === "large";
   return (
-    <>
-      {/* Full wordmark — hidden on mobile screens when `mobile` is set.
-          Inner images toggle by theme: dark-text variant in light mode,
-          light-text variant in dark mode. */}
-      <span className={cn("relative", mobile && "hidden md:block")}>
-        <Image
-          src={NetBirdLogoFullLight}
-          height={sizes[size].desktop}
-          alt={"NetBird Logo"}
-          className={"block dark:hidden"}
-        />
-        <Image
-          src={NetBirdLogoFull}
-          height={sizes[size].desktop}
-          alt={"NetBird Logo"}
-          className={"hidden dark:block"}
-        />
-      </span>
-      {mobile && (
-        <Image
-          src={NetBirdLogoMark}
-          width={sizes[size].mobile}
-          alt={"NetBird Logo"}
-          className={cn("md:hidden ml-4")}
-        />
+    <span
+      className={cn(
+        "inline-flex items-center font-semibold tracking-[-0.045em] leading-none text-zinc-950 dark:text-white",
+        large ? "gap-2 text-[30px]" : "gap-1.5 text-[23px]",
+        mobile && "ml-2 md:ml-0",
       )}
-    </>
+    >
+      <Image src={netStarMark} width={large ? 40 : 31} alt="" />
+      <span className={cn(mobile && "sr-only md:not-sr-only")}>
+        NetStar
+      </span>
+    </span>
   );
 };

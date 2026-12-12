@@ -1,5 +1,4 @@
-import { Page, expect } from "@playwright/test";
-import { test } from "../helpers/fixtures";
+import { expect,Page } from "@playwright/test";
 import { listGroups, listPeers } from "../helpers/api";
 import {
   canvasNode,
@@ -9,6 +8,7 @@ import {
   readDraftChanges,
   resetDraftState,
 } from "../helpers/control-center";
+import { test } from "../helpers/fixtures";
 
 type Step = { ok: boolean; detail: string; nodeId?: string };
 

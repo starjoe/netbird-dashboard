@@ -15,7 +15,9 @@ import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 const VirtuosoScroller = forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->((props, ref) => <ScrollAreaViewport ref={ref} {...props} />);
+>(function VirtuosoScroller(props, ref) {
+  return <ScrollAreaViewport ref={ref} {...props} />;
+});
 
 type Props<T extends { id?: string }> = {
   items: T[];
@@ -63,9 +65,13 @@ export function VirtualScrollAreaList<T extends { id?: string }>({
   const initialSelected = autoSelectFirst ? 0 : -1;
   const [selected, setSelected] = useState(initialSelected);
 
-  useEffect(() => {
+  const [previousItems, setPreviousItems] = useState(items);
+  const [previousDefault, setPreviousDefault] = useState(initialSelected);
+  if (items !== previousItems || previousDefault !== initialSelected) {
+    setPreviousItems(items);
+    setPreviousDefault(initialSelected);
     setSelected(initialSelected);
-  }, [items, initialSelected]);
+  }
 
   const scrollToItem = useCallback((index: number) => {
     virtuosoRef.current?.scrollIntoView({
@@ -99,7 +105,7 @@ export function VirtualScrollAreaList<T extends { id?: string }>({
         onSelect?.(items[selected]);
       }
     },
-    [items, scrollToItem, selected],
+    [items, scrollToItem, selected, onSelect],
   );
 
   useEffect(() => {
@@ -158,6 +164,7 @@ export function VirtualScrollAreaList<T extends { id?: string }>({
       style={scrollAreaHeight}
     >
       <Virtuoso
+        role="listbox"
         ref={virtuosoRef}
         overscan={50}
         data={items}
@@ -244,7 +251,7 @@ export const VirtualScrollListItemWrapper = memo(
             itemClassName,
           )}
           aria-selected={ariaSelected}
-          role={"listitem"}
+          role="option"
           tabIndex={0}
         >
           {children}

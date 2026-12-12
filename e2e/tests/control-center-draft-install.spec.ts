@@ -1,11 +1,9 @@
 import { expect } from "@playwright/test";
-import { test } from "../helpers/fixtures";
 import {
   deleteGroupsByPrefix,
   deleteSetupKeysByPrefix,
   listPeers,
 } from "../helpers/api";
-import { generateRandomName } from "../helpers/utils";
 import {
   canvasNode,
   createViaCanvasMenu,
@@ -14,7 +12,9 @@ import {
   resetDraftState,
   reviewButton,
 } from "../helpers/control-center";
+import { test } from "../helpers/fixtures";
 import { routeMockPeer } from "../helpers/mock-peer";
+import { generateRandomName } from "../helpers/utils";
 
 test.describe.serial("Control Center Draft Install @control-center", () => {
   test.beforeEach(async ({ dashboardAsOwner: page }) => {

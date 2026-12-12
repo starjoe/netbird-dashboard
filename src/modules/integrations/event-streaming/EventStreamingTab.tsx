@@ -4,14 +4,14 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
 import { useSelfhostCapabilities } from "@/hooks/useSelfhostCapabilities";
-import { EventStreamingCard } from "@/modules/integrations/event-streaming/EventStreamingCard";
+import { useLocale } from "@/i18n/locale";
 import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
 import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import Firehose from "@/modules/integrations/event-streaming/amazon/firehose/Firehose";
 import S3 from "@/modules/integrations/event-streaming/amazon/s3/S3";
 import Datadog from "@/modules/integrations/event-streaming/datadog/Datadog";
+import { EventStreamingCard } from "@/modules/integrations/event-streaming/EventStreamingCard";
 import GenericHTTP from "@/modules/integrations/event-streaming/generic-http/GenericHTTP";
-import { useLocale } from "@/i18n/locale";
 
 export default function EventStreamingTab() {
   const { t } = useLocale();
@@ -22,7 +22,7 @@ export default function EventStreamingTab() {
         <h1>{t("Event Streaming")}</h1>
         <Paragraph>
           {t(
-            "Event Streaming allows you to stream NetBirds audit & traffic events to different third-party services.",
+            "Stream NetStar audit and traffic events to third-party services.",
           )}
         </Paragraph>
         <Paragraph>

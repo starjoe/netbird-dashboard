@@ -1,11 +1,4 @@
-import {
-  type Dispatch,
-  type SetStateAction,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useState } from "react";
 import { useEventCallback } from "@/hooks/useEventCallback";
 import { useEventListener } from "@/hooks/useEventListener";
 
@@ -24,7 +17,7 @@ export function useLocalStorage<T>(
   overrideValue?: T,
 ): [T, SetValue<T>] {
   const [tempValue, setTempValue] = useState(overrideValue ?? initialValue);
-  const isInitialRender = useRef(true);
+  const [initialOverride] = useState(() => overrideValue);
 
   // Get from local storage then
   // parse stored json or return initialValue
@@ -32,11 +25,6 @@ export function useLocalStorage<T>(
     // Prevent build error "window is undefined" but keeps working
     if (typeof window === "undefined") {
       return initialValue;
-    }
-
-    if (isInitialRender.current && overrideValue !== undefined) {
-      isInitialRender.current = false;
-      return overrideValue;
     }
 
     try {
@@ -51,7 +39,7 @@ export function useLocalStorage<T>(
   // State to store our value
   // Pass initial state function to useState so logic is only executed once
   const [storedValue, setStoredValue] = useState<T>(
-    enabled ? readValue : initialValue,
+    () => initialOverride ?? (enabled ? readValue() : initialValue),
   );
 
   // Return a wrapped version of useState's setter function that ...
@@ -90,11 +78,12 @@ export function useLocalStorage<T>(
     }
   });
 
+  const [initialKey] = useState(key);
   useEffect(() => {
-    if (!enabled) return;
-    setStoredValue(readValue());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (enabled && key === initialKey && initialOverride !== undefined) {
+      setValue(initialOverride);
+    }
+  }, [enabled, key, initialKey, initialOverride, setValue]);
 
   const handleStorageChange = useCallback(
     (event: StorageEvent | CustomEvent) => {
@@ -104,15 +93,8 @@ export function useLocalStorage<T>(
       }
       setStoredValue(readValue());
     },
-    [key, readValue],
+    [enabled, key, readValue],
   );
-
-  useEffect(() => {
-    if (overrideValue) {
-      setValue(overrideValue);
-      setStoredValue(overrideValue);
-    }
-  }, []);
 
   // this only works for other documents, not the current one
   useEventListener("storage", handleStorageChange);

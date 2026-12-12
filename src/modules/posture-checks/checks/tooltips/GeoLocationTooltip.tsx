@@ -3,9 +3,9 @@ import { ScrollArea } from "@components/ScrollArea";
 import useFetchApi from "@utils/api";
 import * as React from "react";
 import RoundedFlag from "@/assets/countries/RoundedFlag";
+import { useLocale } from "@/i18n/locale";
 import { Country } from "@/interfaces/Country";
 import { GeoLocationCheck } from "@/interfaces/PostureCheck";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   children: React.ReactNode;

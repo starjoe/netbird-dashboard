@@ -1,3 +1,4 @@
+import FullTooltip from "@components/FullTooltip";
 import InlineLink from "@components/InlineLink";
 import {
   Tooltip,
@@ -7,17 +8,16 @@ import {
 } from "@components/Tooltip";
 import MemoizedNetBirdIcon from "@components/ui/MemoizedNetBirdIcon";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
-import { useOverflowTooltip } from "@hooks/useOverflowTooltip";
 import { getOperatingSystem } from "@hooks/useOperatingSystem";
+import { useOverflowTooltip } from "@hooks/useOverflowTooltip";
 import { compareVersions } from "@utils/version";
 import { ArrowRightIcon, ArrowUpCircleIcon } from "lucide-react";
 import * as React from "react";
 import { useMemo } from "react";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
+import { useLocale } from "@/i18n/locale";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { PeerOperatingSystemIcon } from "@/modules/peers/PeerOperatingSystemIcon";
-import FullTooltip from "@components/FullTooltip";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   version: string;

@@ -40,6 +40,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useUsers } from "@/contexts/UsersProvider";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useLocale } from "@/i18n/locale";
 import { Group } from "@/interfaces/Group";
 import { User } from "@/interfaces/User";
 import AgentPolicyLimitsTab from "@/modules/agent-network/AgentPolicyLimitsTab";
@@ -51,7 +52,6 @@ import {
 } from "@/modules/agent-network/data/mockData";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;

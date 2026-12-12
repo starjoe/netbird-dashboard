@@ -4,8 +4,8 @@ import { Label } from "@components/Label";
 import { validator } from "@utils/helpers";
 import { isValidIP } from "@utils/ip";
 import { GlobeIcon, NetworkIcon, WorkflowIcon } from "lucide-react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import * as React from "react";
-import { useEffect, useMemo } from "react";
 
 type Props = {
   value: string;
@@ -60,8 +60,9 @@ export const ResourceSingleAddressInput = ({
     return ""; // Valid CIDR
   }, [value, hasChars, isCIDRBlock]);
 
+  const reportError = useEffectEvent(() => onError?.(error));
   useEffect(() => {
-    onError?.(error);
+    reportError();
   }, [error]);
 
   return (

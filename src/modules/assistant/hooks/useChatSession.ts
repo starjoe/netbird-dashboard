@@ -1,7 +1,9 @@
 "use client";
 
 import type { MessageStreamEvent } from "eve/client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEventCallback } from "@/hooks/useEventCallback";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { ChatSession, type ChatSnapshot, type StoredSession } from "../lib/chat-session";
 
 interface UseChatSessionOptions {
@@ -22,16 +24,13 @@ export interface UseChatSessionResult extends ChatSnapshot {
 }
 
 export function useChatSession(options: UseChatSessionOptions): UseChatSessionResult {
-  const latest = useRef(options);
-  latest.current = options;
-
+  const headers = useEventCallback(options.headers);
   const [chat] = useState(
-    () => new ChatSession({ host: options.host, headers: () => latest.current.headers() }, options.initialSession),
+    () => new ChatSession({ host: options.host, headers }, options.initialSession),
   );
-  chat.setCallbacks({
-    onEvent: (event) => latest.current.onEvent?.(event),
-    onSessionChange: (session) => latest.current.onSessionChange?.(session),
-  });
+  useIsomorphicLayoutEffect(() => {
+    chat.setCallbacks({ onEvent: options.onEvent, onSessionChange: options.onSessionChange });
+  }, [chat, options.onEvent, options.onSessionChange]);
 
   useEffect(() => {
     chat.start();

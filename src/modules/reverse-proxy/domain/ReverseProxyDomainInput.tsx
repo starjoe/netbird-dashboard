@@ -1,12 +1,12 @@
+import { Callout } from "@components/Callout";
 import HelpText from "@components/HelpText";
+import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
-import { Callout } from "@components/Callout";
-import React from "react";
-import { CustomDomainSelector } from "./CustomDomainSelector";
 import { isNetBirdCloud } from "@utils/netbird";
-import InlineLink from "@components/InlineLink";
+import React from "react";
 import { useLocale } from "@/i18n/locale";
+import { CustomDomainSelector } from "./CustomDomainSelector";
 
 type Props = {
   subdomain: string;

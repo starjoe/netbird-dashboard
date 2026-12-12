@@ -1,9 +1,9 @@
 "use client";
 
-import { DropdownInput } from "@components/DropdownInput";
 import { DropdownInfoText } from "@components/DropdownInfoText";
-import { VirtualScrollAreaList } from "@components/VirtualScrollAreaList";
+import { DropdownInput } from "@components/DropdownInput";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
+import { VirtualScrollAreaList } from "@components/VirtualScrollAreaList";
 import { useSearch } from "@hooks/useSearch";
 import { sortBy, uniqBy } from "lodash";
 import { UserCircle2 } from "lucide-react";

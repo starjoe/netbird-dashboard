@@ -66,8 +66,8 @@ export const adminChinese = {
     "确定删除此注册密钥？此操作无法撤销。",
   "Are you sure you want to delete this identity provider? This action cannot be undone.":
     "确定删除此身份提供商？此操作无法撤销。",
-  "Are you sure you want to delete your NetBird account? This action cannot be undone.":
-    "确定删除 NetBird 账户？此操作无法撤销。",
+  "Are you sure you want to delete your NetStar account? This action cannot be undone.":
+    "确定删除 NetStar 账户？此操作无法撤销。",
   "Are you sure you want to revoke the setup key? This action cannot be undone.":
     "确定撤销此注册密钥？此操作无法撤销。",
   "Ask the owner of the account to approve your access.":
@@ -121,14 +121,14 @@ export const adminChinese = {
     "配置 NetBird 客户端接收更新通知的方式。启用后会提示用户安装所选版本。需要至少使用 NetBird",
   "Configure identity providers for user authentication in your network.":
     "为网络中的用户配置身份提供商。",
-  "Configure your preferred Identity Provider (IdP) to synchronize your users and groups to NetBird.":
-    "配置身份提供商（IdP），以便将用户和分组同步到 NetBird。",
+  "Configure your preferred Identity Provider (IdP) to synchronize your users and groups to NetStar.":
+    "配置身份提供商（IdP），以便将用户和分组同步到 NetStar。",
   "Confirm new password": "再次输入新密码",
   "Confirm New Password": "确认新密码",
   "Connect AI providers and gateways like LiteLLM, OpenAI, and Anthropic through one keyless endpoint, accessible only via NetBird’s tunnel.":
     "使用统一端点连接 LiteLLM、OpenAI、Anthropic 等提供商或网关。客户端无需密钥，仅可通过 NetBird 隧道访问。",
-  "Connect an AI assistant to manage your NetBird account.":
-    "连接 AI 助手以管理 NetBird 账户。",
+  "Connect an AI assistant to manage your NetStar account.":
+    "连接 AI 助手以管理 NetStar 账户。",
   "Connect directly to this peer via": "直接连接此设备，使用",
   "Connect Jumpcloud": "连接 JumpCloud",
   "Connect Okta": "连接 Okta",
@@ -167,7 +167,7 @@ export const adminChinese = {
   "Delete Groups": "删除分组",
   "Delete Identity Provider": "删除身份提供商",
   "Delete invite for '{value}'?": "删除发给「{value}」的邀请？",
-  "Delete NetBird account": "删除 NetBird 账户",
+  "Delete NetStar account": "删除 NetStar 账户",
   "Delete selected groups": "删除所选分组",
   "Deleting identity provider...": "正在删除身份提供商…",
   "Deleting the account...": "正在删除账户…",
@@ -325,7 +325,7 @@ export const adminChinese = {
   "Name & Key": "名称与密钥",
   Navigate: "选择",
   "Need help?": "需要帮助？",
-  "NetBird account was successfully deleted.": "NetBird 账户已删除。",
+  "NetStar account was successfully deleted.": "NetStar 账户已删除。",
   "NetBird authenticates you through your identity provider and authorizes each request against your access policies.":
     "NetBird 通过身份提供商验证你的身份，并按访问策略为每个请求授权。",
   "NetBird's Reverse Proxy is currently in beta and available at no cost during this period. Features, functionality, and pricing are subject to change upon release.":

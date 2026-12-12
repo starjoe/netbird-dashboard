@@ -26,6 +26,7 @@ import {
   Text,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useLocale } from "@/i18n/locale";
 import AIProviderLogo from "@/modules/agent-network/AIProviderLogo";
 import { useAIProviders } from "@/modules/agent-network/AIProvidersProvider";
 import {
@@ -35,7 +36,6 @@ import {
   EMPTY_GUARDRAIL_CHECKS,
 } from "@/modules/agent-network/data/mockData";
 import { PostureCheckCard } from "@/modules/posture-checks/ui/PostureCheckCard";
-import { useLocale } from "@/i18n/locale";
 
 type Props = {
   open: boolean;
