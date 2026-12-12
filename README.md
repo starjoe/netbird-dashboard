@@ -4,6 +4,8 @@
 
 ## Self-hosted event edition
 
+This fork is independently maintained by starjoe. NetBird GmbH maintains the upstream project.
+
 This edition manages peers, network resources, access policies, and DNS. The companion Server adds traffic events, HTTPS webhooks for traffic and audit events, and approval for newly registered peers. The independent `netbird-events` service receives, stores, and delivers events. [Companion Server repository](https://github.com/starjoe/netbird-server)
 
 Open the avatar menu and select **Language / 界面语言**. The browser remembers your choice of English, Simplified Chinese, Traditional Chinese, Spanish, French, German, Brazilian Portuguese, Japanese, or Korean.
@@ -32,6 +34,8 @@ The Compose overlay targets a single-organization deployment with `netbird-serve
 4. Sign in with your existing account and verify peers, policies, and Setup Keys before enabling events or peer approval. The companion guide covers legacy deployments, custom reverse proxies, and rollback. [Full deployment and migration guide in Simplified Chinese](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md#从官方自托管覆盖升级)
 
 ### Release sync and Docker images
+
+Once a stable upstream version reaches the fork branch, the hourly sync prepares a source release draft with the same tag. The draft pins the fork commit and links to the upstream release and changes. Published versions appear on the [fork releases page](https://github.com/starjoe/netbird-dashboard/releases).
 
 GitHub Actions checks for stable upstream Dashboard releases hourly. A new release opens a pull request against `selfhost-traffic`. The PR merges automatically after unit tests and the static build pass. Conflicts or failed checks leave the PR open for a maintainer. After resolving a conflict, mark the draft ready for review, then open **Actions → Sync official releases → Run workflow** and enter its PR number. The same input runs the required compatibility check for other PRs. [Upstream sync runs](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-upstream.yml)
 

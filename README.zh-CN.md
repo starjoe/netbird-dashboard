@@ -4,6 +4,8 @@
 
 ## 自托管事件版
 
+本分支由 starjoe 独立维护。NetBird GmbH 维护上游项目。
+
 Dashboard 管理设备、网络资源、访问策略和 DNS。配套 Server 提供流量事件、流量与审计事件的 HTTPS Webhook 推送，以及新注册设备审批。独立的 `netbird-events` 服务负责接收、存储和推送事件。[配套 Server 仓库](https://github.com/starjoe/netbird-server)
 
 在右上角头像菜单选择 **Language / 界面语言**。浏览器会记住你的选择。支持英文、简体中文、繁体中文、西班牙语、法语、德语、巴西葡萄牙语、日语和韩语。
@@ -32,6 +34,8 @@ Compose 覆盖文件适用于包含 `netbird-server` 和 `dashboard` 的单组�
 4. 使用原账号登录，确认设备、策略和注册密钥，再按需启用事件或审批。旧版迁移、自有反向代理和回滚步骤见 [完整部署与迁移指南](https://github.com/starjoe/netbird-server/blob/selfhost-traffic/SELFHOST.md#从官方自托管覆盖升级)。
 
 ### 上游同步与 Docker 镜像
+
+上游稳定版合入二开分支后，每小时的同步任务会用同名标签准备源码 Release 草稿，并记录二开提交、上游版本和修改记录。正式发布的版本可在[二开 Releases](https://github.com/starjoe/netbird-dashboard/releases) 下载。
 
 GitHub Actions 每小时检查一次 Dashboard 上游正式版。发现新版时为 `selfhost-traffic` 创建 PR，单元测试和静态构建通过后自动合并。遇到冲突或检查失败，PR 会保留供维护者处理。解决冲突后将草稿标为待审核，再在 **Actions → Sync official releases → Run workflow** 输入 PR 编号重新检查。其他 PR 也可以用同样的方法触发合并前的兼容性检查。[上游同步记录](https://github.com/starjoe/netbird-dashboard/actions/workflows/selfhost-upstream.yml)
 
