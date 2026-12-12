@@ -4,9 +4,12 @@ import { join } from "node:path";
 
 const target = join(process.argv[2], "licenses");
 mkdirSync(target, { recursive: true });
+// A previous export or dev build can leave the retired generator's terms here.
+rmSync(join(target, "GPL-2.0-only.txt"), { force: true });
 for (const [source, name] of [
   ["LICENSE", "AGPL-3.0.txt"],
-  ["GPL-2.0-only.txt", "GPL-2.0-only.txt"],
+  ["node_modules/@noble/curves/LICENSE", "noble-curves-MIT.txt"],
+  ["node_modules/@noble/hashes/LICENSE", "noble-hashes-MIT.txt"],
   ["AUTHORS", "AUTHORS.txt"],
   ["NETSTAR-NOTICE.md", "NOTICE.txt"],
   ["src/utils/wireguard.ts", "wireguard.ts.txt"],

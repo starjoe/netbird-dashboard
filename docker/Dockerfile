@@ -25,7 +25,8 @@ RUN sed -i 's/\r$//' /usr/local/init_react_envs.sh && chmod +x /usr/local/init_r
 COPY docker/supervisord.conf /etc/supervisord.conf
 # copy build files
 COPY out/ /usr/share/nginx/html/
-RUN test -s licenses/AGPL-3.0.txt && test -s licenses/GPL-2.0-only.txt && \
+RUN test -s licenses/AGPL-3.0.txt && test -s licenses/noble-curves-MIT.txt && \
+    test -s licenses/noble-hashes-MIT.txt && test -s licenses/NOTICE.txt && \
     test -s licenses/THIRD-PARTY.txt && ln -s /usr/share/nginx/html/licenses /licenses
 LABEL org.opencontainers.image.title="NetStar Dashboard" \
       org.opencontainers.image.source="https://github.com/starjoe/netstar-dashboard"

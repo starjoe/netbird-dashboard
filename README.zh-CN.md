@@ -53,7 +53,7 @@ GitHub Actions 每小时检查一次 Dashboard 上游正式版。发现新版时
 
 顶部的 **源码与许可** 打开 `/licenses/index.html`。NetStar 构建包附带控制台源码、第三方条款、修改声明、构建记录和 SHA-256 校验值。请将 `NETSTAR_SERVER_REVISION` 设置为实际部署后端的完整提交号。本地构建可在 `npm run build` 前将 `NETSTAR_SOURCE_ARCHIVE` 和 `NETSTAR_SERVER_SOURCE_ARCHIVE` 分别指向对应的控制台和后端源码包。[修改和许可说明](NETSTAR-NOTICE.md)
 
-控制台采用 [AGPLv3](LICENSE)。[浏览器密钥生成代码](src/utils/wireguard.ts) 单独声明 [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0.html)，由 [NetBird Dashboard PR #490](https://github.com/netbirdio/dashboard/pull/490) 从 WireGuard Tools 示例移植。组合分发 JavaScript 前需确认额外授权覆盖下游，或替换该实现。保留版权、许可与注明日期的修改记录。分发二进制时附上对应源码和构建脚本，向所有远程用户显著提供运行版本的免费源码入口。
+控制台及[浏览器密钥生成接口](src/utils/wireguard.ts)采用 [AGPLv3](LICENSE)。浏览器使用 `@noble/curves` 的 X25519。它和 `@noble/hashes` 均采用 MIT 许可。历史构建使用 [NetBird Dashboard v2.101.0 的 GPL-2.0-only 实现](https://github.com/netbirdio/dashboard/blob/v2.101.0/src/utils/wireguard.ts)，请通过[修改说明](NETSTAR-NOTICE.md)和镜像中的 `/licenses` 核对版本。保留版权、许可与注明日期的修改记录。分发二进制时附上对应源码和构建脚本，向所有远程用户显著提供运行版本的免费源码入口。
 
 ## 上游 NetBird Dashboard
 
